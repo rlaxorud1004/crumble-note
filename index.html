@@ -619,7 +619,7 @@ const firebaseConfig = {
 };
 
 /* Firebase is loaded in the background so a CDN failure cannot blank the whole site. */
-let fbAuth = null, fbDb = null, firebaseLoadFailed = false;
+let fbAuth = null, fbDb = null, firebaseLoadFailed = false, firebaseLoadError = '';
 let createUserWithEmailAndPassword = null, signInWithEmailAndPassword = null;
 let signOut = null, updateProfile = null, onAuthStateChanged = null;
 let collection = null, doc = null, setDoc = null, deleteDoc = null;
@@ -640,7 +640,9 @@ const firebaseBoot = Promise.all([
   return true;
 }).catch(err => {
   firebaseLoadFailed = true;
+  firebaseLoadError = err?.message || String(err || '알 수 없는 오류');
   console.error("Firebase SDK 로드 실패", err);
+  
   return false;
 });
 
@@ -1636,7 +1638,9 @@ const AUTH={
   const box=$('#auth-box');if(!box)return;
   const u=this.user();
   if(!fbAuth){
-   box.innerHTML=`<span class="fine" title="Firebase SDK 연결 상태">${firebaseLoadFailed?'계정 서버 연결 실패':'계정 서버 연결 중'}</span>`;
+   box.innerHTML=firebaseLoadFailed
+    ? `<span class="fine" title="${esc(firebaseLoadError)}">계정 서버 연결 실패 · 오류 확인 필요</span>`
+    : `<span class="fine" title="Firebase SDK 연결 상태">계정 서버 연결 중</span>`;
   }else if(u){
    box.innerHTML=`<button type="button" class="user-chip" data-act="auth-profile" title="내 계정 관리">🍪 ${esc(u.nick)}</button><button type="button" class="btn xs ghost" data-act="auth-logout">로그아웃</button>`;
   }else{
@@ -3072,7 +3076,7 @@ clearTimeout(window.__crumbleBootWatch);
 
 /* Connect the community services after the page has already rendered. */
 firebaseBoot.then(ok=>{
- if(!ok){AUTH.renderHeader();return;}
+ if(!ok){AUTH.renderHeader();toast('Firebase 연결 실패: '+(firebaseLoadError||'네트워크 또는 SDK 로드 오류'));return;}
  onAuthStateChanged(fbAuth,user=>{
   AUTH.fbUser=user;
   AUTH.renderHeader();
