@@ -625,25 +625,44 @@ let signOut = null, updateProfile = null, onAuthStateChanged = null;
 let collection = null, doc = null, setDoc = null, deleteDoc = null;
 let updateDoc = null, increment = null, onSnapshot = null;
 
-const firebaseBoot = Promise.all([
-  import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
-  import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
-  import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")
-]).then(async ([appSdk, authSdk, firestoreSdk]) => {
-  const app = appSdk.initializeApp(firebaseConfig);
-  fbAuth = authSdk.getAuth(app);
-  fbDb = firestoreSdk.getFirestore(app);
-  ({createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, updateProfile, onAuthStateChanged} = authSdk);
-  ({collection, doc, setDoc, deleteDoc, updateDoc, increment, onSnapshot} = firestoreSdk);
-  try { await authSdk.setPersistence(fbAuth, authSdk.browserLocalPersistence); }
-  catch (err) { console.warn("Firebase 로그인 유지 설정 실패", err); }
-  return true;
-}).catch(err => {
-  firebaseLoadFailed = true;
-  firebaseLoadError = err?.message || String(err || '알 수 없는 오류');
-  console.error("Firebase SDK 로드 실패", err);
-  
-  return false;
+function loadClassicScript(src){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=src;script.async=true;
+  script.onload=()=>resolve(true);
+  script.onerror=()=>reject(new Error('스크립트 로드 실패: '+src));
+  document.head.appendChild(script);
+ });
+}
+const firebaseBoot = (async()=>{
+ const base='https://www.gstatic.com/firebasejs/13.4.0/';
+ await loadClassicScript(base+'firebase-app-compat.js');
+ await loadClassicScript(base+'firebase-auth-compat.js');
+ await loadClassicScript(base+'firebase-firestore-compat.js');
+ const app=firebase.initializeApp(firebaseConfig);
+ const auth=firebase.auth();
+ const db=app.firestore?app.firestore():firebase.firestore();
+ fbAuth=auth;fbDb=db;
+ createUserWithEmailAndPassword=(a,email,pw)=>a.createUserWithEmailAndPassword(email,pw);
+ signInWithEmailAndPassword=(a,email,pw)=>a.signInWithEmailAndPassword(email,pw);
+ signOut=a=>a.signOut();
+ updateProfile=(user,profile)=>user.updateProfile(profile);
+ onAuthStateChanged=(a,callback)=>a.onAuthStateChanged(callback);
+ collection=(d,name)=>d.collection(name);
+ doc=(d,name,id)=>id===undefined?d.collection(name):d.collection(name).doc(id);
+ setDoc=(ref,data)=>ref.set(data);
+ deleteDoc=ref=>ref.delete();
+ updateDoc=(ref,data)=>ref.update(data);
+ increment=n=>firebase.firestore.FieldValue.increment(n);
+ onSnapshot=(ref,callback,error)=>ref.onSnapshot(callback,error);
+ try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}
+ catch(err){console.warn('Firebase 로그인 유지 설정 실패',err);}
+ return true;
+})().catch(err=>{
+ firebaseLoadFailed=true;
+ firebaseLoadError=err?.message||String(err||'알 수 없는 오류');
+ console.error('Firebase SDK 로드 실패',err);
+ return false;
 });
 
 const DATA=(function(){
