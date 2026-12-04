@@ -2075,9 +2075,12 @@ async function handleVote(type,id,dir){
  const item=(type==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
  const vk=type+':'+id+':'+user.id,cur=DB.votes[vk]||0,next=cur===dir?0:dir;
  try{await DB.setVote('post',type,id,'',user.id,next);}catch(e){toast('투표를 저장하지 못했어요. Firestore 규칙을 확인해 주세요.');return;}
- if(cur===1)item.likes=Math.max(0,(item.likes||0)-1);if(cur===-1)item.dislikes=Math.max(0,(item.dislikes||0)-1);
- if(next===1)item.likes=(item.likes||0)+1;if(next===-1)item.dislikes=(item.dislikes||0)+1;
- if(next)DB.votes[vk]=next;else delete DB.votes[vk];DB.saveLocal();
+ if((DB.votes[vk]||0)!==next){
+  if(cur===1)item.likes=Math.max(0,(item.likes||0)-1);if(cur===-1)item.dislikes=Math.max(0,(item.dislikes||0)-1);
+  if(next===1)item.likes=(item.likes||0)+1;if(next===-1)item.dislikes=(item.dislikes||0)+1;
+  if(next)DB.votes[vk]=next;else delete DB.votes[vk];
+ }
+ DB.saveLocal();
  toast(next===0?'투표를 취소했어요.':next===1?'이 글을 추천했어요!':'이 글을 비추천했어요.');
  if(type==='g')openGalleryPost(id,false);else openDeckPost(id,false);redraw(S.view);
 }
@@ -2089,9 +2092,12 @@ async function handleCmtVote(type,id,cid,dir){
  const cm=(item.comments||[]).find(x=>x.id===cid);if(!cm)return;
  const vk='cmt:'+type+':'+id+':'+cid+':'+user.id,cur=DB.votes[vk]||0,next=cur===dir?0:dir;
  try{await DB.setVote('comment',type,id,cid,user.id,next);}catch(e){toast('댓글 투표를 저장하지 못했어요. Firestore 규칙을 확인해 주세요.');return;}
- if(cur===1)cm.likes=Math.max(0,(cm.likes||0)-1);if(cur===-1)cm.dislikes=Math.max(0,(cm.dislikes||0)-1);
- if(next===1)cm.likes=(cm.likes||0)+1;if(next===-1)cm.dislikes=(cm.dislikes||0)+1;
- if(next)DB.votes[vk]=next;else delete DB.votes[vk];DB.saveLocal();
+ if((DB.votes[vk]||0)!==next){
+  if(cur===1)cm.likes=Math.max(0,(cm.likes||0)-1);if(cur===-1)cm.dislikes=Math.max(0,(cm.dislikes||0)-1);
+  if(next===1)cm.likes=(cm.likes||0)+1;if(next===-1)cm.dislikes=(cm.dislikes||0)-1;
+  if(next)DB.votes[vk]=next;else delete DB.votes[vk];
+ }
+ DB.saveLocal();
  toast(next===0?'댓글 투표를 취소했어요.':next===1?'댓글을 추천했어요!':'댓글을 비추천했어요.');
  if(type==='g')openGalleryPost(id,false);else openDeckPost(id,false);
 }
@@ -2368,6 +2374,7 @@ ACT['dd-push-p']=()=>{const v=$('#dd-add-p').value;if(v==='')return;const idx=+v
 ACT['dd-rm']=t=>{const arr=S.draftDeck[t.dataset.t],k=arr.indexOf(+t.dataset.i);if(k>=0)arr.splice(k,1);renderDraftDeck();};
 
 SUB['new-deck']=async f=>{
+ const user=AUTH.user();if(!user){toast('로그인이 필요해요.');openAuthModal('login');return;}
  if(!S.draftDeck.c.length){toast('최소 1명 이상의 쿠키를 편성해 주세요');return;}
  const el=f.elements;
  const ldr=S.draftDeck.leader!=null&&S.draftDeck.c.includes(S.draftDeck.leader)?S.draftDeck.leader:S.draftDeck.c[0];
@@ -2375,8 +2382,8 @@ SUB['new-deck']=async f=>{
   id:'d'+Date.now().toString(36),
   mode:el.mode.value,
   title:el.title.value.trim(),
-  author:AUTH.user().nick,
-  ownerUid:AUTH.user().id,
+  author:user.nick,
+  ownerUid:user.id,
   c:[...S.draftDeck.c],
   p:[...S.draftDeck.p],
   leader:ldr,
