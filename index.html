@@ -1558,7 +1558,7 @@ const hasPortrait=(k,slug)=>!!(CUSTOM_IMGS[k+':'+slug]||OFFICIAL_PORTRAITS[k+':'
 const imgTag=(k,slug)=>{
  const src=CUSTOM_IMGS[k+':'+slug]||OFFICIAL_PORTRAITS[k+':'+slug];
  if(src)return `<img class="av-img" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.remove('has-img');this.remove()">`;
- return `<img class="av-img" src="img/${k}/${slug}.webp" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.remove('has-img');this.remove()">`;
+ return ''; // 확인된 사진이 없으면 내장 SVG 초상화를 그대로 사용합니다.
 };
 const avatar=(c,sz=64,cls='')=>`<span class="av el-${c.el} rar-${c.rarity} ${cls}${hasPortrait('cookies',c.slug)?' has-img':''}" style="--sz:${sz}px">${c.svgArt}${imgTag('cookies',c.slug)}</span>`;
 const petAvatar=(p,sz=48,cls='')=>`<span class="av pav rar-${p.rarity} ${cls}${hasPortrait('pets',p.slug)?' has-img':''}" style="--sz:${sz}px">${p.svgArt}${imgTag('pets',p.slug)}</span>`;
@@ -2155,7 +2155,7 @@ function cookieDetail(c){
     <label class="btn sm">${IC.img} 내 기기에서 사진 선택<input type="file" accept="image/*" hidden data-chg="custom-img" data-t="cookies" data-slug="${c.slug}"></label>
     ${hasCustom?`<button type="button" class="btn sm ghost" data-act="del-custom-img" data-t="cookies" data-slug="${c.slug}">등록 사진 삭제</button>`:''}
    </div>
-   <p class="fine" style="margin-top:6px">사진을 선택하면 이 브라우저에 저장되어 도감·라인업·덱 공유에 즉시 적용됩니다. 폴더 배포 시 <code>img/cookies/${c.slug}.webp</code>를 넣어도 동일하게 적용됩니다.</p>
+   <p class="fine" style="margin-top:6px">사진을 선택하면 이 브라우저에 저장되어 도감·라인업·덱 공유에 적용됩니다. 직접 등록한 사진이나 공식 사진이 없는 캐릭터는 기본 초상화로 표시됩니다.</p>
   </section>
 
   <section class="dr-sec"><div class="row"><button class="btn pri" type="button" data-act="team-toggle" data-t="c" data-i="${c.idx}">${inTeam?'라인업에서 빼기':'라인업에 추가'}</button><a class="btn" href="#builder">라인업 빌더 열기</a>${ownBtn('c',c,'btn ownl')}</div></section>
@@ -2193,7 +2193,7 @@ ACT['del-custom-img']=t=>{
 };
 ACT['slug-guide']=()=>{
  openModal(`<div class="card-h"><h2>사진 파일명(slug) 안내</h2><button type="button" class="dr-x" style="position:static" data-act="modal-close">${IC.close}</button></div>
- <p class="fine" style="margin-bottom:12px"><code>img/cookies/</code> 또는 <code>img/pets/</code> 폴더에 아래 이름의 <code>.webp</code>(또는 <code>.png</code>) 파일을 넣으면 자동으로 표시됩니다.</p>
+ <p class="fine" style="margin-bottom:12px">공식 초상화가 연결된 캐릭터는 공식 이미지를 사용합니다. 그 외 캐릭터는 기본 초상화를 표시하며, 캐릭터 상세 화면에서 사진을 직접 등록해 이 브라우저에 저장할 수 있습니다.</p>
  <div class="tbl-wrap" style="max-height:55vh"><table class="tbl sm"><thead><tr><th>구분</th><th>이름</th><th>파일명 (slug)</th></tr></thead><tbody>
  ${D.cookies.map(c=>`<tr><td>쿠키 (${c.rarity})</td><td>${esc(c.name)}</td><td><code>${c.slug}.webp</code></td></tr>`).join('')}
  ${D.pets.map(p=>`<tr><td>펫 (${p.rarity})</td><td>${esc(p.name)}</td><td><code>${p.slug}.webp</code></td></tr>`).join('')}
