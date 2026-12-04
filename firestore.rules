@@ -13,8 +13,11 @@ service cloud.firestore {
       return signedIn()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.author is string
+        && request.resource.data.author.size() <= 16
         && request.resource.data.title is string
+        && request.resource.data.title.size() <= 80
         && request.resource.data.body is string
+        && request.resource.data.body.size() <= 5000
         && request.resource.data.images is list
         && request.resource.data.images.size() <= 3;
     }
@@ -43,7 +46,9 @@ service cloud.firestore {
       allow create: if validPost()
         && request.resource.data.mode is string
         && request.resource.data.c is list
-        && request.resource.data.p is list;
+        && request.resource.data.p is list
+        && request.resource.data.c.size() <= 12
+        && request.resource.data.p.size() <= 3;
       allow update: if (owns(resource.data)
           && request.resource.data.ownerUid == resource.data.ownerUid)
         || (signedIn()
