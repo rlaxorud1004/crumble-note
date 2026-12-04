@@ -9,6 +9,11 @@ service cloud.firestore {
       return signedIn() && data.ownerUid == request.auth.uid;
     }
 
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'rlaxorud101004@crumble-note.firebaseapp.com';
+    }
+
     function validImages() {
       return request.resource.data.images is list
         && request.resource.data.images.size() <= 3
@@ -89,7 +94,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images','cat'])
           && validBasePost())
         || validViewIncrement();
-      allow delete: if owns(resource.data);
+      allow delete: if owns(resource.data) || isAdmin();
     }
 
     match /decks/{postId} {
@@ -123,7 +128,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images'])
           && validBasePost())
         || validViewIncrement();
-      allow delete: if owns(resource.data);
+      allow delete: if owns(resource.data) || isAdmin();
     }
 
     match /comments/{commentId} {
@@ -147,7 +152,7 @@ service cloud.firestore {
         && request.resource.data.postType in ['g', 'd']
         && parentExists(request.resource.data.postType, request.resource.data.postId);
       allow update: if false;
-      allow delete: if owns(resource.data);
+      allow delete: if owns(resource.data) || isAdmin();
     }
 
     function validVote(postType, postId, targetType, targetId) {
@@ -184,7 +189,7 @@ service cloud.firestore {
              && voteId == 'p_' + request.resource.data.postType + '_' + request.resource.data.postId + '_' + request.auth.uid)
           || (request.resource.data.targetType == 'comment'
              && voteId == 'c_' + request.resource.data.postType + '_' + request.resource.data.postId + '_' + request.resource.data.targetId + '_' + request.auth.uid));
-      allow delete: if signedIn() && resource.data.voterUid == request.auth.uid;
+      allow delete: if (signedIn() && resource.data.voterUid == request.auth.uid) || isAdmin();
     }
 
     match /{document=**} {
