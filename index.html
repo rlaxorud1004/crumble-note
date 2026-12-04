@@ -2046,30 +2046,6 @@ function sortPosts(list,sort){
  else a.sort((x,y)=>y.createdAt-x.createdAt);
  return a;
 }
-function openCloudConfig(){
- openModal(`<div class="card-h"><h2>실시간 클라우드 DB 연결 설정</h2><button type="button" class="dr-x" style="position:static" data-act="modal-close">${IC.close}</button></div>
- <p style="font-size:14px;margin-bottom:10px">현재는 이 브라우저(<code>localStorage</code>)에 게시글과 댓글이 저장됩니다. 여러 방문자와 실시간으로 글·사진·댓글·추천을 공유하려면 무료 <b>Firebase Realtime Database</b> URL을 입력하세요.</p>
- <div class="field" style="margin-bottom:12px"><label for="db-url-inp">Firebase Realtime Database URL</label><input class="inp-n" id="db-url-inp" placeholder="https://your-project-default-rtdb.firebaseio.com" value="${esc(DB.url)}"></div>
- <div class="row" style="margin-bottom:14px">
-  <button type="button" class="btn pri" data-act="db-save">저장 및 동기화</button>
-  <button type="button" class="btn" data-act="db-sync">지금 새로고침</button>
-  ${DB.url?'<button type="button" class="btn ghost" data-act="db-clear">연결 해제 (로컬 모드)</button>':''}
- </div>
- <div class="notice info" style="margin-bottom:12px"><span><b>무료 연결 방법:</b> Firebase 콘솔 → Realtime Database 생성(테스트 모드) → 상단 주소(<code>https://...firebaseio.com</code>)를 복사해 위 칸에 붙여넣으면 별도 서버 없이 즉시 다중 사용자 게시판이 작동합니다.</span></div>
- <div class="row"><button type="button" class="btn sm" data-act="db-export">게시판 JSON 백업 복사</button></div>`);
-}
-ACT['db-config']=()=>openCloudConfig();
-ACT['db-save']=async()=>{
- const u=($('#db-url-inp').value||'').trim();
- DB.url=u;store.set('db_url',u);
- if(u){const ok=await DB.syncFromCloud();toast(ok?'클라우드 DB와 동기화되었어요!':'URL을 저장했습니다 (새 글 작성 시 자동 업로드)');}
- else toast('로컬 저장 모드로 전환했어요');
- closeModal();redraw(S.view);
-};
-ACT['db-sync']=async()=>{const ok=await DB.syncFromCloud();toast(ok?'최신 게시글을 불러왔어요':'동기화할 클라우드 데이터가 없거나 연결을 확인하세요');redraw(S.view);};
-ACT['db-clear']=()=>{DB.url='';store.set('db_url','');toast('클라우드 연결을 해제했어요');closeModal();redraw(S.view);};
-ACT['db-export']=async()=>{const ok=await copyText(JSON.stringify({gallery:DB.gallery,decks:DB.decks}));toast(ok?'게시판 데이터를 클립보드에 복사했어요':'복사 실패');};
-
 async function handleVote(type,id,dir){
  const user=AUTH.user();if(!user){toast('추천/비추천은 로그인 후 이용할 수 있어요!');openAuthModal('login');return;}
  const item=(type==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
@@ -2430,7 +2406,7 @@ ACT['del-post']=async t=>{
 
 V.decks={
  html(){
-  return `<section class="page-head"><div class="page-head-row"><div><span class="eyebrow">덱 공유</span><h1>콘텐츠별 덱 공유 게시판</h1></div><div class="row"><button type="button" class="btn sm" data-act="db-config">${IC.cloud} ${DB.url?'클라우드 연결됨':'DB 연결 설정'}</button><button type="button" class="btn pri" data-act="deck-write">+ 내 덱 공유하기</button></div></div><p class="lede">메인 스테이지, 일일던전, 크럼블 던전, 길드 토벌전, 부스러기 쟁탈전 등 콘텐츠별 추천 덱을 공유하고, 조회수·따봉·댓글로 검증된 덱을 빌더에 바로 불러오세요.</p></section>
+  return `<section class="page-head"><div class="page-head-row"><div><span class="eyebrow">덱 공유</span><h1>콘텐츠별 덱 공유 게시판</h1></div><div class="row"><span class="fine">Firebase 실시간 게시판</span><button type="button" class="btn pri" data-act="deck-write">+ 내 덱 공유하기</button></div></div><p class="lede">메인 스테이지, 일일던전, 크럼블 던전, 길드 토벌전, 부스러기 쟁탈전 등 콘텐츠별 추천 덱을 공유하고, 조회수·따봉·댓글로 검증된 덱을 빌더에 바로 불러오세요.</p></section>
   <div class="card board-bar">
    <div class="board-top">
     <div class="seg" role="tablist" aria-label="기간 필터">${[['all','전체'],['month','월'],['week','주'],['day','일']].map(x=>`<button type="button" role="tab" data-act="deck-period" data-v="${x[0]}" aria-selected="${S.deckPeriod===x[0]}">${x[1]}</button>`).join('')}</div>
