@@ -1496,6 +1496,7 @@ function autoLeaderEffect(c){
  return 'elem_'+c.el+'_22';
 }
 
+const V={},ACT={},INP={},CHG={},SUB={};
 /* ---------- User Authentication (회원가입 / 로그인) ---------- */
 const AUTH={
  users:store.get('kn_users',[
@@ -1583,7 +1584,6 @@ SUB['auth-signup']=f=>{
 
 
 /* ---------- Registries & State ---------- */
-const V={},ACT={},INP={},CHG={},SUB={};
 const view=$('#view');
 let lastFocus=null,toastT=0;
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400);}
