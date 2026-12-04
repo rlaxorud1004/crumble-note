@@ -1430,7 +1430,7 @@ const OFFICIAL_PORTRAITS={
 const hasPortrait=(k,slug)=>!!(CUSTOM_IMGS[k+':'+slug]||OFFICIAL_PORTRAITS[k+':'+slug]);
 const imgTag=(k,slug)=>{
  const src=CUSTOM_IMGS[k+':'+slug]||OFFICIAL_PORTRAITS[k+':'+slug];
- if(src)return `<img class="av-img" src="${src}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.remove('has-img');this.remove()">`;
+ if(src)return `<img class="av-img" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.remove('has-img');this.remove()">`;
  return `<img class="av-img" src="img/${k}/${slug}.webp" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.remove('has-img');this.remove()">`;
 };
 const avatar=(c,sz=64,cls='')=>`<span class="av el-${c.el} rar-${c.rarity} ${cls}${hasPortrait('cookies',c.slug)?' has-img':''}" style="--sz:${sz}px">${c.svgArt}${imgTag('cookies',c.slug)}</span>`;
