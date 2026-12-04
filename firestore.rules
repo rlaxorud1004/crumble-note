@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(data) {
+      return signedIn() && data.ownerUid == request.auth.uid;
+    }
+
+    function validPost() {
+      return signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.author is string
+        && request.resource.data.title is string
+        && request.resource.data.body is string
+        && request.resource.data.images is list
+        && request.resource.data.images.size() <= 3;
+    }
+
+    function parentExists(postType, postId) {
+      return postType == 'g'
+        ? exists(/databases/$(database)/documents/gallery/$(postId))
+        : postType == 'd'
+          && exists(/databases/$(database)/documents/decks/$(postId));
+    }
+
+    match /gallery/{postId} {
+      allow read: if true;
+      allow create: if validPost()
+        && request.resource.data.cat is string;
+      allow update: if (owns(resource.data)
+          && request.resource.data.ownerUid == resource.data.ownerUid)
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+          && request.resource.data.views == resource.data.views + 1);
+      allow delete: if owns(resource.data);
+    }
+
+    match /decks/{postId} {
+      allow read: if true;
+      allow create: if validPost()
+        && request.resource.data.mode is string
+        && request.resource.data.c is list
+        && request.resource.data.p is list;
+      allow update: if (owns(resource.data)
+          && request.resource.data.ownerUid == resource.data.ownerUid)
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+          && request.resource.data.views == resource.data.views + 1);
+      allow delete: if owns(resource.data);
+    }
+
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.author is string
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 300
+        && request.resource.data.postId is string
+        && request.resource.data.postType in ['g', 'd']
+        && parentExists(request.resource.data.postType, request.resource.data.postId);
+      allow update: if owns(resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if owns(resource.data);
+    }
+
+    match /votes/{voteId} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.voterUid == request.auth.uid
+        && request.resource.data.direction in [-1, 1]
+        && ((request.resource.data.targetType == 'post'
+             && request.resource.data.postType in ['g', 'd']
+             && parentExists(request.resource.data.postType, request.resource.data.postId)
+             && voteId == 'p_' + request.resource.data.postType + '_' + request.resource.data.postId + '_' + request.auth.uid)
+          || (request.resource.data.targetType == 'comment'
+             && request.resource.data.postType in ['g', 'd']
+             && parentExists(request.resource.data.postType, request.resource.data.postId)
+             && voteId == 'c_' + request.resource.data.postType + '_' + request.resource.data.postId + '_' + request.resource.data.targetId + '_' + request.auth.uid));
+      allow delete: if signedIn() && resource.data.voterUid == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
