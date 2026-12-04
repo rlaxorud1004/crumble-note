@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="canonical" href="https://crumble-note.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:title" content="크럼블 노트 - 쿠키런 크럼블 도감·갤러리·덱 공유·계산기"><meta property="og:description" content="쿠키런: 크럼블 비공식 팬 사이트 — 쿠키·펫 완전 도감, 스킬 계수 계산기, 커뮤니티 갤러리, 콘텐츠별 덱 공유, 시너지 빌더, 쿠폰 모음"><meta property="og:url" content="https://crumble-note.vercel.app/">
 <style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
@@ -42,29 +42,31 @@
 --f-display:"Do Hyeon","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
 color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
---bg:#150F13;--surface:#201720;--surface-2:#2A1F28;--surface-3:#362733;
---line:#3A2C36;--line-2:#54424F;
---ink:#F6EDF1;--ink-2:#DBCBD3;--muted:#B5A3AD;--faint:#86747F;
---accent:#FF7DA9;--accent-ink:#2A0914;--accent-soft:#3A1A27;--accent-line:#6D2E48;
---ok:#58D08A;--warn:#F0B14A;--bad:#FF8070;
---ok-soft:#173826;--warn-soft:#3A2B12;--bad-soft:#40201C;
---fire:#FF7C4D;--water:#5DB3FF;--grass:#62D68A;--light:#FFD84A;--dark:#B692FF;--on-el:#1A0F14;
---r-C:#9A929E;--r-U:#C98B52;--r-R:#6FA6D3;--r-SR:#E6BC3A;--r-SSR:#FF9548;--r-SP:#FF77B5;--on-rc:#2A1305;
---speck:rgba(246,237,241,.07);
---shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);
-color-scheme:dark}}
+--bg:#090A0C;--surface:#111318;--surface-2:#191D24;--surface-3:#222833;
+--line:#292F3A;--line-2:#3A4350;
+--ink:#F4F5F7;--ink-2:#D6DAE1;--muted:#A1A7B2;--faint:#727987;
+--accent:#E2B65D;--accent-ink:#15100A;--accent-soft:#2A2317;--accent-line:#5D4A29;
+--ok:#63CE91;--warn:#F0B44E;--bad:#FF817A;
+--ok-soft:#183326;--warn-soft:#372A14;--bad-soft:#3C201F;
+--fire:#FF784C;--water:#5DB5FF;--grass:#69D58D;--light:#FFD76A;--dark:#B99AFF;--on-el:#101317;
+--r-C:#A3A7B0;--r-U:#D39A66;--r-R:#79B3DF;--r-SR:#E6C15B;--r-SSR:#FF9A5C;--r-SP:#FF82BD;--on-rc:#22160B;
+--speck:rgba(245,245,250,.055);
+--shadow:0 2px 8px rgba(0,0,0,.35),0 18px 46px rgba(0,0,0,.42);
+color-scheme:dark
+}}
 :root[data-theme="dark"]{
---bg:#150F13;--surface:#201720;--surface-2:#2A1F28;--surface-3:#362733;
---line:#3A2C36;--line-2:#54424F;
---ink:#F6EDF1;--ink-2:#DBCBD3;--muted:#B5A3AD;--faint:#86747F;
---accent:#FF7DA9;--accent-ink:#2A0914;--accent-soft:#3A1A27;--accent-line:#6D2E48;
---ok:#58D08A;--warn:#F0B14A;--bad:#FF8070;
---ok-soft:#173826;--warn-soft:#3A2B12;--bad-soft:#40201C;
---fire:#FF7C4D;--water:#5DB3FF;--grass:#62D68A;--light:#FFD84A;--dark:#B692FF;--on-el:#1A0F14;
---r-C:#9A929E;--r-U:#C98B52;--r-R:#6FA6D3;--r-SR:#E6BC3A;--r-SSR:#FF9548;--r-SP:#FF77B5;--on-rc:#2A1305;
---speck:rgba(246,237,241,.07);
---shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35);
-color-scheme:dark}
+--bg:#090A0C;--surface:#111318;--surface-2:#191D24;--surface-3:#222833;
+--line:#292F3A;--line-2:#3A4350;
+--ink:#F4F5F7;--ink-2:#D6DAE1;--muted:#A1A7B2;--faint:#727987;
+--accent:#E2B65D;--accent-ink:#15100A;--accent-soft:#2A2317;--accent-line:#5D4A29;
+--ok:#63CE91;--warn:#F0B44E;--bad:#FF817A;
+--ok-soft:#183326;--warn-soft:#372A14;--bad-soft:#3C201F;
+--fire:#FF784C;--water:#5DB5FF;--grass:#69D58D;--light:#FFD76A;--dark:#B99AFF;--on-el:#101317;
+--r-C:#A3A7B0;--r-U:#D39A66;--r-R:#79B3DF;--r-SR:#E6C15B;--r-SSR:#FF9A5C;--r-SP:#FF82BD;--on-rc:#22160B;
+--speck:rgba(245,245,250,.055);
+--shadow:0 2px 8px rgba(0,0,0,.35),0 18px 46px rgba(0,0,0,.42);
+color-scheme:dark
+}
 
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -1350,38 +1352,7 @@ function makeSeedImg(title,sub,c1,c2){
 }
 
 const NOW=Date.now(),H=36e5,DAY=864e5;
-const SEED_GALLERY=[
- {id:'g1',cat:'공략/팁',title:'[필독] 바삭튼튼 우유맛 쿠키 복지 효과 공격력 세팅 완벽 정리',author:'크럼블장인',pin:'1234',createdAt:NOW-2*H,views:482,likes:64,dislikes:1,
-  body:'많은 분들이 리더 자리에 두면 복지 효과를 받는 줄 아시는데, 실제로는 아군 중 "현재 공격력 수치가 가장 높은 쿠키"에게 복지 버프가 들어갑니다!\n\n1. 우유맛 쿠키(소아과 의사)의 보호막과 치유량은 본인 공격력 계수 비례입니다.\n2. 슈가 룬에서 공격력% 옵션을 우유맛 쿠키에게 몰아주고, 메인 딜러보다 공격력을 살짝 높게 맞추면 복지 버프까지 받아서 240스테이지 이후 생존력이 차원이 달라집니다.\n3. 석류맛 쿠키는 계수 의존도가 낮으니 100레벨 우선순위에서 뒤로 미루세요!',
-  images:[makeSeedImg('복지 효과 타겟팅 핵심 요약','최고 공격력 쿠키 = 바삭튼튼 우유맛 쿠키 세팅','#C4235C','#7240CB')],
-  comments:[
-   {id:'c101',author:'오븐뉴비',pin:'1111',createdAt:NOW-1.5*H,text:'와 이거 모르고 메인딜러한테 공격력 다 줬다가 보스 광역기에 계속 녹았는데 바로 깼습니다 감사합니다!'},
-   {id:'c102',author:'달빛수호자',pin:'1111',createdAt:NOW-45*60000,text:'개추 드립니다. 크럼블 던전 40인 순서도 전투력 순이라 레벨 조절 필수죠.'}
-  ]},
- {id:'g2',cat:'스크린샷/자랑',title:'드디어 초승달 달빛술사 + 바다요정 TSSR 동시 뽑기 성공했습니다!!',author:'별빛반죽',pin:'1234',createdAt:NOW-6*H,views:319,likes:41,dislikes:5,
-  body:'180뽑 천장 직전 160뽑에서 무지개 빛 터지더니 도시를 지키는 초승달 달빛술사랑 달빛에 흔들리는 잔물결 바다요정 둘 다 떴네요 ㅠㅠ\n다들 기운 받아가세요!',
-  images:[makeSeedImg('v1.7 TSSR 픽업 대박 인증!','초승달 달빛술사 + 잔물결 바다요정 동시 획득','#1E7FD6','#B86CF5')],
-  comments:[
-   {id:'c201',author:'무과금러',pin:'1111',createdAt:NOW-4*H,text:'비추천 누르고 싶지만 참았습니다 축하드려요...'},
-   {id:'c202',author:'바리공주오너',pin:'1111',createdAt:NOW-2*H,text:'범위+지속+연쇄 시너지 한 번에 맞춰지겠네요 부럽습니다!'}
-  ]},
- {id:'g3',cat:'공략/팁',title:'v1.7 부스러기 쟁탈전 정찰 시간 & 지역 승급 실패 페널티 정리',author:'쟁탈전분석가',pin:'1234',createdAt:NOW-3*DAY,views:895,likes:112,dislikes:2,
-  body:'부스러기 쟁탈전 처음 하시는 분들을 위한 핵심 요약입니다.\n\n- 해금 조건: 퀘스트 100 (메인 스테이지 3-30 클리어)\n- 하루 무료 포탈 공격: 10회 / 보상은 최대 12시간 누적\n- 정찰 거리 200m 초과 시 1m당 3초 소요 (예: 500m면 추가 300m × 3초 = 15분)\n- 승급전 실패 시 지역 포인트 50% 차감되니 전투력 체크 후 도전하세요!\n- 명성, 놈 연구소, 길드 연구센터, 스텔라 링크, 결의는 쟁탈전 전투력에 미반영됩니다.',
-  images:[],
-  comments:[
-   {id:'c301',author:'길드마스터',pin:'1111',createdAt:NOW-2*DAY,text:'미반영 스탯 목록 덕분에 장비랑 슈거 룬 위주로 먼저 세팅했습니다.'}
-  ]},
- {id:'g4',cat:'질문',title:'오븐방랑자 vs 바리공주 100레벨 누구 먼저 찍는게 좋을까요?',author:'쿠린이99',pin:'1234',createdAt:NOW-5*DAY,views:240,likes:19,dislikes:0,
-  body:'현재 둘 다 명함 보유 중이고 연쇄 시너지 파츠(라임, 피겨여왕, 플러피 치즈 캣)랑 범위 시너지 파츠(마카롱, 바나나 라이언) 다 있습니다. 스테이지 등반 기준 누구 먼저 100레벨 찍을까요?',
-  images:[],
-  comments:[
-   {id:'c401',author:'크럼블장인',pin:'1111',createdAt:NOW-4.8*DAY,text:'보스전과 스테이지 범용성은 오븐방랑자 연쇄 덱이 한 수 위입니다. 오븐방랑자 먼저 찍으시고 바리공주를 서브 범위 딜러로 같이 넣으세요!'}
-  ]},
- {id:'g5',cat:'자유/잡담',title:'어메이징 디지털 서커스 콜라보 폼니·케인 아직도 현역인가요?',author:'서커스단원',pin:'1234',createdAt:NOW-14*DAY,views:615,likes:53,dislikes:3,
-  body:'v1.6 콜라보 때 뽑아둔 케인이랑 폼니 여전히 지속·범위 시너지 덱에서 밥값 톡톡히 하네요. 특히 케인은 지속 시너지 제공자라 버프 유지력이 엄청 좋습니다.',
-  images:[makeSeedImg('어메이징 디지털 서커스 콜라보 리뷰','케인(지속 제공) + 폼니(범위·지속 수혜) 활용기','#E04E1A','#2A9648')],
-  comments:[]}
-];
+const SEED_GALLERY=[];
 
 const SEED_DECKS=[
  {id:'d1',mode:'메인 스테이지',title:'[종결] 오븐방랑자 + 바리공주 연쇄·범위 쌍두마차 12인 덱',author:'크럼블장인',pin:'1234',createdAt:NOW-3*H,views:742,likes:98,dislikes:1,
@@ -1434,7 +1405,7 @@ function hydrateDeckSeed(d){
 
 const DB={
  url:store.get('db_url',''),
- gallery:store.get('gallery_posts',null)||SEED_GALLERY,
+ gallery:(store.get('gallery_posts',[])||[]).filter(p=>!/^g[1-5]$/.test(String(p.id))),
  decks:store.get('deck_posts',null)||SEED_DECKS.map(hydrateDeckSeed),
  votes:store.get('votes',{}),
  saveLocal(){
@@ -1450,9 +1421,10 @@ const DB={
    if(!res.ok)return false;
    const data=await res.json();
    if(data){
-    if(Array.isArray(data.gallery))this.gallery=data.gallery;
+    if(Array.isArray(data.gallery))this.gallery=data.gallery.filter(p=>!/^g[1-5]$/.test(String(p.id)));
     if(Array.isArray(data.decks))this.decks=data.decks;
     this.saveLocal();
+    if(Array.isArray(data.gallery)&&this.gallery.length!==data.gallery.length)await this.pushToCloud();
    }
    return true;
   }catch(e){return false;}
