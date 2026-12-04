@@ -1487,59 +1487,13 @@ function makeSeedImg(title,sub,c1,c2){
 const NOW=Date.now(),H=36e5,DAY=864e5;
 const SEED_GALLERY=[];
 
-const SEED_DECKS=[
- {id:'d1',mode:'메인 스테이지',title:'[종결] 오븐방랑자 + 바리공주 연쇄·범위 쌍두마차 12인 덱',author:'크럼블장인',pin:'1234',createdAt:NOW-3*H,views:742,likes:98,dislikes:1,
-  leader:'Oven Wanderer',leaderEff:'chain_amp_25',
-  cookies:['Oven Wanderer','Princess Bari',"Moonlight's Crescent Guardian","Sea Fairy's Rippling Moonlight",'Readyberry',"Milk Cookie's Crunchy Strong Pediatrician",'Lime','Skating Queen','Macaron','Pinot Noir','Dark Choco','Pomegranate'],
-  pets:['Fluffy Cheese Cat','Banana Lion','Octo Wasabi'],
-  body:'현재 v1.7 기준 최고 효율을 보여주는 스테이지 등반 종결 덱입니다.\n\n[시너지 구성]\n- 연쇄(Chain): 라임 + 피겨여왕 + 플러피 치즈 캣이 제공하고 오븐방랑자·초승달 달빛술사·피노누아가 수혜를 받습니다.\n- 범위(Range): 초승달 달빛술사 + 마카롱 + 바나나 라이언이 제공하여 바리공주·바다요정·레디베리의 광역 범위를 극대화합니다.\n- 지속(Duration): 우유맛 쿠키 + 옥토 와사비가 제공하여 다크초코 방깎과 바다요정 기절을 연장합니다.',
-  comments:[
-   {id:'dc1',author:'스테이지240',pin:'1111',createdAt:NOW-2*H,text:'이 덱 그대로 복사해서 220스테이지 막히던 구간 원트 클리어했습니다!'},
-   {id:'dc2',author:'뉴비탈출',pin:'1111',createdAt:NOW-1*H,text:'바다요정 없으면 에스프레소맛 쿠키 넣어도 범위 시너지 받아서 잘 굴러갑니다.'}
-  ]},
- {id:'d2',mode:'길드 토벌전',title:'길드 토벌전(피냐타) 단일 극딜 관통·연쇄 하이브리드 덱',author:'길드랭커',pin:'1234',createdAt:NOW-18*H,views:530,likes:76,dislikes:0,
-  cookies:['Wind Archer','Brightseeker','Oven Wanderer','Rockstar','Strawberry Shortcake','Lime','Skating Queen','Pinot Noir','Pomegranate',"Milk Cookie's Crunchy Strong Pediatrician",'Caine','Dark Choco'],
-  pets:['Fluffy Cheese Cat','Octo Wasabi','Furball Pup'],
-  body:'길드 토벌전 보스 "지나치게 무거워진 피냐타" 상대 단일 DPS 극대화 조합입니다.\n- 바람궁수(관통 수혜) + 락스타/딸기쇼트케이크(관통 제공)로 보스 방어력을 뚫고,\n- 브라이트시커(새틀라이트 쇼크) + 케인/우유맛/옥토 와사비(지속 제공)로 위성 레이저 타수를 최대로 늘립니다.',
-  comments:[]},
- {id:'d3',mode:'크럼블 던전',title:'크럼블 던전 황금갓방울 고득점 핵심 1군 12인 편성 가이드',author:'갓방울사냥꾼',pin:'1234',createdAt:NOW-4*DAY,views:610,likes:84,dislikes:2,
-  cookies:['Oven Wanderer','Wind Archer','Brightseeker',"Sea Fairy's Rippling Moonlight",'Princess Bari',"Moonlight's Crescent Guardian",'Readyberry','Lime','Rockstar','Caine','Pomegranate','Espresso'],
-  pets:['Fluffy Cheese Cat','Banana Lion','Chargemellow'],
-  body:'크럼블 던전은 희귀도가 아닌 "개인 표시 전투력 상위 40명" 순서로 자동 입장합니다!\n핵심 딜러 12명이 가장 먼저 투입되도록 불필요한 저등급 쿠키의 레벨은 초기화해 전투력을 낮춰두세요.',
-  comments:[
-   {id:'dc3',author:'던전초보',pin:'1111',createdAt:NOW-3*DAY,text:'전투력 순으로 40명 끊기는 거 처음 알았네요. 바로 레벨 초기화로 순서 맞췄습니다.'}
-  ]},
- {id:'d4',mode:'부스러기 쟁탈전',title:'부스러기 쟁탈전 럭셔리 대도시 공성/수성 밸런스 덱',author:'쟁탈전분석가',pin:'1234',createdAt:NOW-6*DAY,views:445,likes:61,dislikes:1,
-  cookies:['Princess Bari',"Moonlight's Crescent Guardian","Sea Fairy's Rippling Moonlight",'Oven Wanderer','Tea Knight','Madeleine','Dark Choco','Strawberry Crepe',"Milk Cookie's Crunchy Strong Pediatrician",'Readyberry','Macaron','Herb'],
-  pets:['Banana Lion','Octo Wasabi','Fluffy Cheese Cat'],
-  body:'쟁탈전에서는 장비·슈거 룬·플레이트 코팅·용병 훈련 스탯이 핵심입니다. 전열 탱커 4인(실론나이트·마들렌·다크초코·딸기크레페)으로 시간을 버는 동안 초승달 달빛술사와 바다요정의 광역 CC로 상대 후열을 제압합니다.',
-  comments:[]},
- {id:'d5',mode:'일일던전',title:'무과금·초보자용 SR/SSR 중심 전천후 시너지 추천 덱',author:'반죽선생',pin:'1234',createdAt:NOW-12*DAY,views:920,likes:134,dislikes:1,
-  cookies:['Espresso','Tiger Lily','Herb','Cheesecake','Macaron','Pomegranate','Alchemist','Licorice','Dark Choco','Madeleine','Orange','Rye'],
-  pets:['Banana Lion','Furball Pup','Chargemellow'],
-  body:'TSSR이 아직 없는 초반 유저분들을 위한 고효율 시너지 덱입니다.\n- 다발(Volley): 정글전사·치즈케이크·허브가 제공하고 감초·석류·라임이 받습니다.\n- 탄속(Projectile): 연금술사·석류가 제공하고 마들렌·에스프레소가 효율을 받습니다.\n- 연타(Rapid Fire): 오렌지가 제공하고 호밀·허브·마카롱이 받습니다.',
-  comments:[
-   {id:'dc4',author:'시작3일차',pin:'1111',createdAt:NOW-10*DAY,text:'TSSR 하나도 없어서 막막했는데 이 덱 맞추고 일일던전 100층 넘게 뚫었습니다!'}
-  ]}
-];
-
-function hydrateDeckSeed(d){
- const cList=d.cookies.map(k=>D.find(k)).filter(Boolean).map(x=>x.idx);
- const ldrObj=d.leader?D.find(d.leader):null;
- const ldrIdx=ldrObj?ldrObj.idx:(cList[0]??null);
- return{
-  ...d,
-  c:cList,
-  p:d.pets.map(k=>D.petByKey[k]).filter(Boolean).map(x=>x.idx),
-  leader:ldrIdx,
-  leaderEff:d.leaderEff||autoLeaderEffect(ldrIdx!=null?D.cookies[ldrIdx]:null)
- };
-}
+const SEED_DECK_IDS=['d1','d2','d3','d4','d5'];
+const SEED_COMMENT_IDS=['dc1','dc2','dc3','dc4'];
 
 const DB={
  url:'',
  gallery:(store.get('gallery_posts',[])||[]).filter(p=>!/^g[1-5]$/.test(String(p.id))).map(p=>{const x={...p};delete x.pin;x.comments=(x.comments||[]).map(c=>{const y={...c};delete y.pin;return y;});return x;}),
- decks:(store.get('deck_posts',null)||SEED_DECKS.map(hydrateDeckSeed)).map(p=>{const x={...p};delete x.pin;x.comments=(x.comments||[]).map(c=>{const y={...c};delete y.pin;return y;});return x;}),
+ decks:(store.get('deck_posts',[])||[]).filter(p=>!SEED_DECK_IDS.includes(String(p.id))).map(p=>{const x={...p};delete x.pin;x.comments=(x.comments||[]).map(c=>{const y={...c};delete y.pin;return y;});return x;}),
  votes:store.get('votes',{}),cloudComments:[],cloudVotes:[],listeners:[],
  saveLocal(){store.set('gallery_posts',this.gallery);store.set('deck_posts',this.decks);store.set('votes',this.votes);},
  attachComments(){
@@ -1607,6 +1561,15 @@ const DB={
   if(type==='g')this.gallery=this.gallery.filter(p=>p.id!==id);else this.decks=this.decks.filter(p=>p.id!==id);
   this.saveLocal();
  },
+ async removeSeedDecks(){
+  if(!AUTH.isAdmin())throw new Error('관리자 계정만 샘플 덱을 정리할 수 있어요.');
+  if(!fbDb||!deleteDoc||!doc)throw new Error('게시판 서버에 연결되지 않았어요.');
+  const removals=[...SEED_DECK_IDS.map(id=>deleteDoc(doc(fbDb,'decks',id))),...SEED_COMMENT_IDS.map(id=>deleteDoc(doc(fbDb,'comments',id)))];
+  await Promise.all(removals);
+  this.decks=this.decks.filter(p=>!SEED_DECK_IDS.includes(String(p.id)));
+  this.saveLocal();
+  return {decks:SEED_DECK_IDS.length,comments:SEED_COMMENT_IDS.length};
+ },
  async createComment(type,postId,comment){
   if(!fbDb||!setDoc||!doc)throw new Error('게시판 서버 연결에 실패했어요.');
   const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
@@ -1664,6 +1627,7 @@ const V={},ACT={},INP={},CHG={},SUB={};
 const AUTH_USERNAME_DOMAIN='@crumble-note.firebaseapp.com';
 const AUTH={
  fbUser:null,
+ isAdmin(){return !!this.fbUser&&String(this.fbUser.email||'').toLowerCase()==='rlaxorud101004@crumble-note.firebaseapp.com';},
  user(){
   const u=this.fbUser;
   if(!u)return null;
@@ -1680,7 +1644,7 @@ const AUTH={
   const box=$('#auth-box');if(!box)return;
   const u=this.user();
   if(u){
-   box.innerHTML=`<button type="button" class="user-chip" data-act="auth-profile" title="내 계정 관리">🍪 ${esc(u.nick)}</button><button type="button" class="btn xs ghost" data-act="auth-logout">로그아웃</button>`;
+   box.innerHTML=`${this.isAdmin()?'<span class="pill acc" aria-label="관리자 권한">관리자</span>':''}<button type="button" class="user-chip" data-act="auth-profile" title="내 계정 관리">🍪 ${esc(u.nick)}</button><button type="button" class="btn xs ghost" data-act="auth-logout">로그아웃</button>`;
   }else{
    const status=firebaseLoadFailed?'계정 서버 연결 실패':(!fbAuth?'계정 서버 연결 중':'');
    box.innerHTML=`<button type="button" class="btn xs" data-act="auth-open" data-tab="login" title="${esc(status)}">로그인</button><button type="button" class="btn xs pri" data-act="auth-open" data-tab="signup" title="${esc(status)}">회원가입</button>`;
@@ -1747,6 +1711,7 @@ ACT['auth-profile']=()=>{
    </div>
    <p class="fine">가입일: ${fmtDate(u.joinedAt)}</p>
    <p class="fine">로그인 아이디: <b>${esc(u.username||'확인 불가')}</b></p>
+   ${AUTH.isAdmin()?'<p class="fine"><b>관리자 권한 활성화</b> · 게시글과 댓글을 관리할 수 있습니다.</p>':''}
    <div class="row" style="justify-content:flex-end"><button type="button" class="btn warn" data-act="auth-logout">로그아웃</button><button type="button" class="btn pri" data-act="modal-close">닫기</button></div>
   </div>
  `);
@@ -2231,7 +2196,7 @@ function openGalleryPost(id,incView=true){
   </div>
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <span class="fine">이 글 순 추천수: <b>${p.likes-p.dislikes}</b> · ${u?`<b>${esc(u.nick)}</b>님 계정으로 이 글당 1회 투표 가능 (재클릭 시 취소)`:`<a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 이 글에 추천 가능`}</span>
-   ${u&&p.ownerUid===u.id?`<button type="button" class="btn xs ghost" data-act="del-post" data-t="g" data-id="${p.id}">글 삭제</button>`:''}
+   ${u&&(AUTH.isAdmin()||p.ownerUid===u.id)?`<button type="button" class="btn xs ghost" data-act="del-post" data-t="g" data-id="${p.id}">${AUTH.isAdmin()&&p.ownerUid!==u.id?'관리자 삭제':'글 삭제'}</button>`:''}
   </div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h3 style="margin-bottom:8px">댓글 ${cmts.length}개</h3>
@@ -2386,7 +2351,7 @@ function openDeckPost(id,incView=true){
   </div>
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <span class="fine">이 덱 순 추천수: <b>${d.likes-d.dislikes}</b> · ${u?`<b>${esc(u.nick)}</b>님 계정으로 덱당 1회 투표 가능`:`<a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 추천 가능`}</span>
-   ${u&&d.ownerUid===u.id?`<button type="button" class="btn xs ghost" data-act="del-post" data-t="d" data-id="${d.id}">덱 글 삭제</button>`:''}
+   ${u&&(AUTH.isAdmin()||d.ownerUid===u.id)?`<button type="button" class="btn xs ghost" data-act="del-post" data-t="d" data-id="${d.id}">${AUTH.isAdmin()&&d.ownerUid!==u.id?'관리자 삭제':'덱 글 삭제'}</button>`:''}
   </div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h3 style="margin-bottom:8px">댓글 ${cmts.length}개</h3>
@@ -2502,17 +2467,26 @@ ACT['del-cmt']=async t=>{
  if(!u){toast('로그인이 필요해요.');return;}
  const item=(ty==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
  const cm=(item.comments||[]).find(x=>x.id===cid);if(!cm)return;
- if(cm.ownerUid!==u.id){toast('내가 작성한 댓글만 삭제할 수 있어요.');return;}
+ if(cm.ownerUid!==u.id&&!AUTH.isAdmin()){toast('내가 작성한 댓글만 삭제할 수 있어요.');return;}
  try{await DB.deleteComment(cid);}catch(e){toast('댓글을 삭제하지 못했어요.');return;}
  if(ty==='g')openGalleryPost(id,false);else openDeckPost(id,false);
  redraw(S.view);toast('댓글을 삭제했어요');
+};
+ACT['admin-clean-seed-decks']=async()=>{
+ if(!AUTH.isAdmin()){toast('관리자 계정으로 로그인해 주세요.');return;}
+ if(!window.confirm('기본 예시로 넣었던 가짜 덱 5개(d1~d5)와 예시 댓글 4개(dc1~dc4)만 삭제할까요? 실제 사용자가 작성한 날짜형 ID의 덱은 삭제하지 않습니다.'))return;
+ try{
+  await DB.removeSeedDecks();
+  redraw('decks');
+  toast('기본 샘플 덱과 예시 댓글을 정리했어요.');
+ }catch(e){console.error('샘플 덱 정리 실패',e);toast('삭제 실패: 최신 Firestore 관리자 규칙이 게시됐는지 확인해 주세요.');}
 };
 ACT['del-post']=async t=>{
  const ty=t.dataset.t,id=t.dataset.id,u=AUTH.user();
  if(!u){toast('로그인이 필요해요.');return;}
  const list=ty==='g'?DB.gallery:DB.decks;
  const item=list.find(x=>x.id===id);if(!item)return;
- if(item.ownerUid!==u.id){toast('내가 작성한 게시글만 삭제할 수 있어요.');return;}
+ if(item.ownerUid!==u.id&&!AUTH.isAdmin()){toast('내가 작성한 게시글만 삭제할 수 있어요.');return;}
  try{await DB.deletePost(ty,id);}catch(e){toast('게시글을 삭제하지 못했어요.');return;}
  closeModal();redraw(S.view);toast('게시글을 삭제했어요');
 };
@@ -2530,12 +2504,15 @@ V.decks={
     <div class="search">${IC.search}<input class="inp" type="search" value="${esc(S.deckQ)}" placeholder="덱 제목·포함 쿠키·공략 내용·초성 검색" data-inp="sv" data-key="deckQ" data-re="decks"></div>
    </div>
   </div>
+  <div id="deck-admin-tools"></div>
   <div class="result-bar"><span id="deck-cnt"></span><span class="fine">카드를 누르면 상세 시너지 분석·댓글·빌더 불러오기가 열립니다.</span></div>
   <div class="post-list" id="deck-list"></div>`;
  },
  mount(){this.draw();},
  draw(){
-  $$('[data-act="deck-period"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.deckPeriod?'true':'false'));
+  const adminTools=$('#deck-admin-tools');
+  if(adminTools)adminTools.innerHTML=AUTH.isAdmin()?'<div class="card" style="margin:10px 0;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px"><span class="fine">관리자 도구 · 기본 예시로 넣었던 가짜 덱 5개와 예시 댓글 4개만 정리합니다.</span><button type="button" class="btn sm warn" data-act="admin-clean-seed-decks">가짜 샘플 정리</button></div>':'';
+  $('[data-act="deck-period"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.deckPeriod?'true':'false'));
   $$('[data-act="deck-sort"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.deckSort?'true':'false'));
   $$('[data-act="deck-mode"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.deckMode?'true':'false'));
   let list=filterByPeriod(DB.decks,S.deckPeriod);
