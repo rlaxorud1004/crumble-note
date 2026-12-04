@@ -1295,8 +1295,8 @@ let CUSTOM_IMGS=store.get('custom_imgs',{});
 function saveCustomImgs(){store.set('custom_imgs',CUSTOM_IMGS);}
 const imgTag=(k,slug)=>{
  const custom=CUSTOM_IMGS[k+':'+slug];
- if(custom)return `<img class="av-img" src="${custom}" alt="" loading="lazy">`;
- return `<img class="av-img" src="img/${k}/${slug}.webp" alt="" loading="lazy" decoding="async">`;
+ if(custom)return `<img class="av-img" src="${custom}" alt="" loading="lazy" onerror="this.remove()">`;
+ return `<img class="av-img" src="img/${k}/${slug}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">`;
 };
 const avatar=(c,sz=64,cls='')=>`<span class="av el-${c.el} rar-${c.rarity} ${cls}${CUSTOM_IMGS['cookies:'+c.slug]?' has-img':''}" style="--sz:${sz}px">${c.svgArt}${imgTag('cookies',c.slug)}</span>`;
 const petAvatar=(p,sz=48,cls='')=>`<span class="av pav rar-${p.rarity} ${cls}${CUSTOM_IMGS['pets:'+p.slug]?' has-img':''}" style="--sz:${sz}px">${p.svgArt}${imgTag('pets',p.slug)}</span>`;
