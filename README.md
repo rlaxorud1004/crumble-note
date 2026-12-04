@@ -20,6 +20,12 @@
 - 공개된 공식 홈페이지에서 도감 전체 90종 쿠키와 63종 펫의 개별 공식 초상화를 모두 확인할 수는 없었습니다. 따라서 확인되지 않은 이미지 주소나 팬 제작 이미지를 공식 이미지인 것처럼 사용하지 않습니다. 전체 개별 초상화는 공식 공개 자료를 확인할 수 있는 범위에서 순차 반영 대상입니다.
 - 이미지와 게임 콘텐츠의 저작권은 데브시스터즈 및 각 권리자에게 있습니다. 크럼블 노트는 비공식 팬 프로젝트입니다.
 
+## 샘플 덱 정리
+
+- 데모용 하드코딩 덱 `d1`~`d5` 5개는 기본 데이터에서 제거했습니다.
+- 기존 브라우저 캐시에서도 해당 다섯 ID만 제외합니다.
+- 관리자 로그인 후 덱 공유의 관리자 도구에서 Firestore의 동일한 샘플 문서와 예시 댓글 `dc1`~`dc4`를 정리할 수 있습니다. 실제 사용자 글은 날짜 기반 ID라 삭제 대상에 포함되지 않습니다.
+
 ## 주요 기능
 
 1. 쿠키·펫 도감: 원소, 역할, 시너지, 효과 조회
@@ -45,11 +51,19 @@
 - Cloud Firestore: 갤러리, 덱, 댓글, 투표 저장 및 실시간 동기화
 - 사진: 브라우저에서 WebP로 압축해 Firestore 문서에 저장합니다. Firebase Storage는 현재 연결하지 않았습니다. 사진은 최대 3장, 장당 문자열 길이 200KB 이내로 제한합니다.
 
+## 관리자 계정
+
+- 관리자 아이디: `rlaxorud101004`
+- Firebase Auth 내부 이메일 별칭 `rlaxorud101004@crumble-note.firebaseapp.com`을 인증 토큰에서 확인합니다.
+- 관리자 권한은 화면 표시뿐 아니라 `firestore.rules`의 `isAdmin()` 조건으로도 검사합니다.
+- 관리자는 타인의 게시글·덱·댓글·투표 기록을 삭제할 수 있고, 일반 사용자는 본인 글/댓글만 삭제할 수 있습니다.
+- 최신 관리자 규칙을 Firebase Console에 게시해야 서버에서 권한이 활성화됩니다.
+
 ## 보안 상태와 남은 작업
 
 - Firestore 읽기는 공개 게시판을 위해 허용하고, 쓰기는 인증된 사용자에게만 허용합니다.
 - `firestore.rules`는 게시글·댓글·투표의 소유자, 문서 ID, 필드, 길이, 사진 크기를 검증하도록 작성돼 있습니다.
-- **중요:** GitHub의 규칙 파일을 수정했다고 Firebase에 자동 적용되지는 않습니다. Firebase Console의 Firestore Database → Rules에 파일 내용을 반영하고 **게시(Publish)** 해야 실제 서비스에 적용됩니다. 현재 Firebase에 게시됐는지는 별도 확인이 필요합니다.
+- **중요:** GitHub의 규칙 파일을 수정했다고 Firebase에 자동 적용되지는 않습니다. 관리자 권한 규칙을 포함한 최신 `firestore.rules`를 Firebase Console의 Firestore Database → Rules에 반영하고 **게시(Publish)** 해야 실제 서비스에 적용됩니다.
 - 게시글 이미지 렌더링은 WebP 데이터 URL 또는 HTTPS 주소만 허용하며, 이미지 첨부는 JPG/PNG/WEBP를 처리합니다.
 - Vercel 응답 헤더에는 CSP, HSTS, X-Content-Type-Options, Referrer-Policy, X-Frame-Options 및 Permissions-Policy가 설정돼 있습니다. CSP에는 기존 인라인 코드 호환을 위한 `unsafe-inline`이 남아 있습니다.
 - Firebase App Check는 아직 등록·강제 적용되지 않았습니다. Firebase 콘솔에서 웹용 App Check를 설정하고 Firestore에 적용하는 후속 작업이 필요합니다.
