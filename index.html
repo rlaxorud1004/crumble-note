@@ -1499,10 +1499,7 @@ function autoLeaderEffect(c){
 const V={},ACT={},INP={},CHG={},SUB={};
 /* ---------- User Authentication (회원가입 / 로그인) ---------- */
 const AUTH={
- users:store.get('kn_users',[
-  {id:'u_master',nick:'크럼블장인',pw:'1234',joinedAt:NOW-30*DAY},
-  {id:'u_ranker',nick:'길드랭커',pw:'1234',joinedAt:NOW-20*DAY}
- ]),
+ users:store.get('kn_users',[]).filter(u=>!['u_master','u_ranker'].includes(u.id)),
  curId:store.get('kn_cur_user',null),
  save(){
   store.set('kn_users',this.users);
@@ -1536,14 +1533,15 @@ function openAuthModal(tab='login'){
   ${tab==='login'?`
   <form data-sub="auth-login" class="stack">
    <div class="field"><label>닉네임 (아이디)</label><input class="inp-n" name="nick" placeholder="예: 크럼블장인" required maxlength="16"></div>
-   <div class="field"><label>비밀번호</label><input class="inp-n" name="pw" type="password" placeholder="비밀번호 입력 (테스트 계정: 1234)" required maxlength="20"></div>
-   <p class="fine">로그인하면 글/덱/댓글 작성 시 닉네임이 자동 입력되며, <b>게시글 및 댓글마다 1인 1추천·취소</b>가 계정별로 정확히 기록됩니다.</p>
+   <div class="field"><label>비밀번호</label><input class="inp-n" name="pw" type="password" placeholder="이 사이트 전용 임시 비밀번호" required maxlength="20"></div>
+   <p class="fine">현재 계정은 이 브라우저에만 저장되는 임시 프로필입니다. 서버 인증이 연결되기 전까지 실제로 사용하는 비밀번호는 입력하지 마세요.</p>
    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="modal-close">취소</button><button type="submit" class="btn pri">로그인</button></div>
   </form>`:`
   <form data-sub="auth-signup" class="stack">
    <div class="field"><label>사용할 닉네임</label><input class="inp-n" name="nick" placeholder="2~16자 닉네임" required minlength="2" maxlength="16"></div>
    <div class="field"><label>비밀번호</label><input class="inp-n" name="pw" type="password" placeholder="4자 이상 비밀번호" required minlength="4" maxlength="20"></div>
    <div class="field"><label>비밀번호 확인</label><input class="inp-n" name="pw2" type="password" placeholder="비밀번호 재입력" required minlength="4" maxlength="20"></div>
+   <p class="fine">계정 정보는 이 기기의 브라우저에만 저장되며 다른 방문자와 공유되지 않습니다. 실제 비밀번호를 재사용하지 마세요.</p>
    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="modal-close">취소</button><button type="submit" class="btn pri">가입 완료 및 로그인</button></div>
   </form>`}
  `);
