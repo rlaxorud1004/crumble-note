@@ -2657,7 +2657,7 @@ V.decks={
    else if(AUTH.user())adminTools.innerHTML='<div class="admin-hint">현재 로그인 아이디: <b>'+esc(AUTH.adminInfo().username)+'</b> · 관리자 아이디와 일치하지 않습니다.</div>';
    else adminTools.innerHTML='';
   }
-  $('[data-act="deck-period"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.deckPeriod?'true':'false'));
+  $$('[data-act="deck-period"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.deckPeriod?'true':'false'));
   $$('[data-act="deck-sort"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.deckSort?'true':'false'));
   $$('[data-act="deck-mode"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.deckMode?'true':'false'));
   let list=filterByPeriod(DB.decks,S.deckPeriod);
