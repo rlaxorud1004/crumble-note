@@ -556,7 +556,7 @@ main{padding-bottom:64px;min-height:70vh}
 <header class="top">
  <div class="wrap top-in">
   <a class="brand" href="#home" aria-label="크럼블 노트 홈">
-   <img class="brand-logo" src="https://assets.devsisters.com/cc/common/logo/logo.ko.png" alt="쿠키런: 크럼블 공식 로고" width="82" height="42" decoding="async">
+   <img class="brand-logo" src="https://assets.devsisters.com/cc/common/logo/logo.ko.png" alt="쿠키런: 크럼블 공식 로고" width="82" height="42" decoding="async" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">
    <span class="brand-t"><b>크럼블 노트</b><small>쿠키런: 크럼블 도감 · 커뮤니티</small></span>
   </a>
   <nav class="nav" id="nav" aria-label="주 메뉴"></nav>
@@ -1180,18 +1180,16 @@ const clashApplied=['보유 펫','컬렉션','장비','용병 근력·정신 훈
 const clashNot=['명성','놈 연구소','길드 연구센터','스텔라 링크 (Stellar Link)','결의 (Resolve)'];
 
 const sources=[
- {name:'쿠키런: 크럼블 공식 홈페이지',url:'https://cookieruncrumble.com/ko',use:'공식 게임 소개·캐릭터·콘텐츠 이미지 및 세계관'},
- {name:'데브시스터즈 공식 출시 안내',url:'https://www.devsisters.com/stories/news/CC-global-launch',use:'출시 정보·지원 플랫폼·공식 콘텐츠 설명'},
- {name:'Google Play 공식 게임 페이지',url:'https://play.google.com/store/apps/details?id=com.devsisters.cc&hl=ko',use:'최신 공개 업데이트 내역과 게임 정보 확인'},
- {name:'쿠키런: 크럼블 공식 네이버 카페',url:'https://cafe.naver.com/ccrumble',use:'한국어 공지·이벤트·업데이트 안내'},
+ {name:'쿠키런: 크럼블 공식 홈페이지',url:'https://cookieruncrumble.com/ko',use:'공식 게임 소개·오븐방랑자 쿠키 설명·크럼블 던전 및 공식 이미지 원본 링크'},
+ {name:'데브시스터즈 공식 업데이트 공지 (2026.09.23)',url:'https://www.devsisters.com/stories/news/CK-CC-Update-Chuseok',use:'바리공주맛 쿠키·감감술래 놀이 달토끼맛 쿠키·색동주머니·차원의 이면·와글와글 아레나 확인'},
+ {name:'Google Play 공식 게임 페이지 (2026.11.18 업데이트 기록)',url:'https://play.google.com/store/apps/details?id=com.devsisters.cc&hl=ko',use:'달빛술사·바다요정 포함 신규 쿠키, 부스러기 쟁탈전, 용병단 훈련 등 공개 업데이트 항목 확인'},
+ {name:'데브시스터즈 공식 출시 안내 (2026.07.30)',url:'https://www.devsisters.com/stories/news/CC-global-launch',use:'출시일·출시 당시 쿠키 69종·펫 54종·지원 플랫폼 및 공식 안내'},
+ {name:'쿠키런: 크럼블 공식 네이버 카페',url:'https://cafe.naver.com/ccrumble',use:'한국어 공식 공지·이벤트·업데이트 안내 확인'},
  {name:'쿠키런: 크럼블 공식 유튜브',url:'https://www.youtube.com/@CookieRunCrumble',use:'공식 영상·캐릭터 소개·콘텐츠 미리보기'},
- {name:'한국어 11월 19일 업데이트 안내',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=99824',use:'v1.7 세부 업데이트 보조 확인(비공식 커뮤니티 자료)'},
- {name:'크럼블 한국어 도감',url:'https://crumbles.fun',use:'토마토 찹찹·멈추지 마요의 동행 효과와 보유 효과 교차 확인'},
- {name:'한국어 10주년 연동 이벤트 안내',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=93771',use:'토마토 찹찹·멈추지 마요의 획득 이벤트 확인'},
- {name:'Cookie Run Wiki',url:'https://cookierun.wiki',use:'쿠키 목록 · 원소 · 역할 · 시너지 · 펫 목록 · 가챠 확률 · 업데이트 이력'},
- {name:'Crumb.gg',url:'https://crumb.gg',use:'부스러기 쟁탈전 일정·규칙 · 시너지 및 덱 분석 구조 참고'},
- {name:'PocketGamer',url:'https://www.pocketgamer.com',use:'출시 시점 펫 효과'},
- {name:'인벤 · 게임톡 · ZDNet',url:'https://www.inven.co.kr',use:'콘텐츠 명칭 · 업데이트 보도 · 커뮤니티 공략'}];
+ {name:'한국어 11월 19일 업데이트 정리 (비공식 커뮤니티)',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=99824',use:'v1.7 세부 업데이트 보조 자료. 공식 공지 원문과 구분해 참고'},
+ {name:'크럼블 한국어 도감',url:'https://crumbles.fun',use:'쿠키·펫의 한국어 명칭과 효과를 교차 확인한 보조 자료'},
+ {name:'한국어 10주년 연동 이벤트 안내 (커뮤니티)',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=93771',use:'토마토 찹찹·멈추지 마요 관련 이벤트 정보의 보조 확인'}
+];
 
 return{asOf:'2026-12-04',version:'1.7',EL,ROLE,RARITY,PET_RARITY,cookies,byKey,find,pets,petByKey,syn,synById,cookieBySlug,petBySlug,matchups,pairLD,gacha,clash,banners,bannerEnd,coupons,updates,upcoming,modes,dungeon,regions,clashApplied,clashNot,sources,slug,norm,errs,kEff,cho,SYN_KO};
 })();
@@ -1903,7 +1901,7 @@ V.home={
    ['#gacha','가챠 계산기 · 플래너','확률표, 시뮬레이터, 180뽑 마일스톤 계산기, 크리스탈 모으기 계획까지.','계산하기'],
    ['#coupons','쿠폰 코드 모음','공식 출처에서 유효성이 확인된 코드만 안내합니다.','쿠폰 확인']
   ];
-  return `<section class="hero"><img class="hero-official-art" src="https://assets.devsisters.com/cc/world-intro/cookie-portrait-oven-wanderer-new.png" alt="오븐방랑자 쿠키 공식 일러스트" loading="lazy" decoding="async"><div class="hero-in">
+  return `<section class="hero"><img class="hero-official-art" src="https://assets.devsisters.com/cc/world-intro/cookie-portrait-oven-wanderer-new.png" alt="오븐방랑자 쿠키 공식 일러스트" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div class="hero-in">
   <span class="eyebrow">쿠키런: 크럼블 종합 도감 · 커뮤니티 · v${D.version}</span>
   <h1>쿠키런: 크럼블<br>도감 · 갤러리 · 덱 공유 · 계산기</h1>
   <p class="lede">쿠키 ${D.cookies.length}종의 스킬 계수·데미지 퍼센트와 펫 ${D.pets.length}종 능력, 유저 갤러리·콘텐츠별 덱 공유 게시판, 시너지 빌더, 복지 효과 계산기를 한곳에서 이용하세요.</p>
@@ -1912,7 +1910,7 @@ V.home={
   <div class="hero-stats"><div class="stat"><b>${D.cookies.length}</b><span>쿠키 (스킬 계수 포함)</span></div><div class="stat"><b>${D.pets.length}</b><span>펫</span></div><div class="stat"><b>${D.syn.length}</b><span>시너지</span></div><div class="stat"><b>${DB.gallery.length+DB.decks.length}</b><span>커뮤니티 글·덱</span></div></div>
   <p class="official-credit">캐릭터 일러스트 및 로고 저작권: © Devsisters Corp. · 비공식 팬 사이트</p>
   </div></section>
-  <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · <a href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></p></div></article></section>
+  <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · <a href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></p></div></article></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><div class="grid2">${clashCard()}${bannerCard()}</div></section>
   <section class="sect"><div class="sect-h"><h2>인기 갤러리 & 추천 덱</h2><a href="#gallery">갤러리 전체 →</a></div>
    <div class="grid2">
