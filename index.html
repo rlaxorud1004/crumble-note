@@ -1910,6 +1910,7 @@ V.home={
   <form class="hsearch" data-sub="hsearch" role="search"><div class="search">${IC.search}<input class="inp" name="q" type="search" placeholder="쿠키·펫·스킬·초성 검색 (예: 오븐방랑자, ㅂㄹㄱㅈ)" autocomplete="off" aria-label="검색"></div><button class="btn pri" type="submit">검색</button></form>
   <div class="quick"><span>바로가기</span><a href="#cookies">쿠키 도감</a><a href="#pets">펫 도감</a><a href="#gallery">갤러리</a><a href="#decks">덱 공유</a><a href="#builder">라인업 빌더</a><a href="#coupons">쿠폰 모음</a></div>
   <div class="hero-stats"><div class="stat"><b>${D.cookies.length}</b><span>쿠키 (스킬 계수 포함)</span></div><div class="stat"><b>${D.pets.length}</b><span>펫</span></div><div class="stat"><b>${D.syn.length}</b><span>시너지</span></div><div class="stat"><b>${DB.gallery.length+DB.decks.length}</b><span>커뮤니티 글·덱</span></div></div>
+  <p class="official-credit">캐릭터 일러스트 및 로고 저작권: © Devsisters Corp. · 비공식 팬 사이트</p>
   </div></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · <a href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></p></div></article></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><div class="grid2">${clashCard()}${bannerCard()}</div></section>
@@ -2274,8 +2275,8 @@ CHG['gal-files']=async t=>{
  const files=Array.from(t.files||[]);
  for(const f of files.slice(0,3)){
   try{const url=await compressImageFile(f,720,0.68);
-   if(S.draftImgs.length<3&&S.draftImgs.reduce((n,x)=>n+x.length,0)+url.length<600000)S.draftImgs.push(url);
-   else toast('사진은 최대 3장, 합계 용량 제한 안에서 첨부할 수 있어요.');}catch(e){toast(e.message||'사진을 처리하지 못했어요.');}
+   if(url.length<=200000&&S.draftImgs.length<3&&S.draftImgs.reduce((n,x)=>n+x.length,0)+url.length<=600000)S.draftImgs.push(url);
+   else toast('사진은 최대 3장, 장당 200KB 및 합계 600KB 이내로 첨부해 주세요.');}catch(e){toast(e.message||'사진을 처리하지 못했어요.');}
  }
  renderDraftImgs();
 };
