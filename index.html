@@ -1115,6 +1115,8 @@ const store={
  get(k,d){try{const v=localStorage.getItem('kn:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
  set(k,v){try{localStorage.setItem('kn:'+k,JSON.stringify(v));return true;}catch(e){return false;}}
 };
+store.set('kn_users',[]);
+store.set('kn_cur_user',null);
 const RK={};D.RARITY.forEach((r,i)=>{RK[r]=i;});
 const EO={fire:0,water:1,grass:2,light:3,dark:4};
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -1465,7 +1467,7 @@ const DB={
    const target=v.targetType==='comment'?(post?.comments||[]).find(c=>c.id===v.targetId):post;
    if(target){if(dir===1)target.likes=(target.likes||0)+1;else target.dislikes=(target.dislikes||0)+1;}
   }
-  this.votes={...this.votes,...nextVotes};this.saveLocal();
+  this.votes=nextVotes;this.saveLocal();
  },
  startRealtime(){
   if(this.listeners.length)return;
@@ -1491,9 +1493,16 @@ const DB={
  async createPost(type,post){
   const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
   const data={...post,ownerUid:user.id,comments:[]};delete data.pin;
-  if(JSON.stringify(data).length>800000)throw new Error('사진 용량이 너무 커요. 사진 수를 줄여 다시 등록해 주세요.');
+  const imageSize=(data.images||[]).reduce((n,x)=>n+String(x).length,0);
+  if((data.images||[]).length>3||imageSize>600000||String(data.body||'').length>5000)
+   throw new Error('사진은 최대 3장(합계 용량 제한), 본문은 5,000자 이내로 등록해 주세요.');
+  if(JSON.stringify(data).length>800000)throw new Error('게시글 크기가 너무 커요. 사진을 줄여 다시 등록해 주세요.');
   await setDoc(doc(fbDb,type==='g'?'gallery':'decks',post.id),data);
-  (type==='g'?this.gallery:this.decks).unshift({...data,comments:[]});this.saveLocal();
+  const list=type==='g'?this.gallery:this.decks;
+  const existing=list.findIndex(p=>p.id===post.id);
+  if(existing>=0)list[existing]={...data,comments:list[existing].comments||[]};
+  else list.unshift({...data,comments:[]});
+  this.saveLocal();
  },
  async deletePost(type,id){
   await deleteDoc(doc(fbDb,type==='g'?'gallery':'decks',id));
@@ -1505,7 +1514,7 @@ const DB={
   const data={...comment,postType:type,postId,ownerUid:user.id};
   await setDoc(doc(fbDb,'comments',comment.id),data);
   const post=(type==='g'?this.gallery:this.decks).find(p=>p.id===postId);
-  if(post){post.comments=post.comments||[];post.comments.push(data);}this.saveLocal();
+  if(post){post.comments=post.comments||[];post.comments=post.comments.filter(c=>c.id!==data.id);post.comments.push(data);}this.saveLocal();
  },
  async deleteComment(id){
   await deleteDoc(doc(fbDb,'comments',id));
@@ -2177,6 +2186,8 @@ CHG['gal-files']=async t=>{
 ACT['gal-add-url']=()=>{
  const inp=$('#gal-img-url'),u=(inp.value||'').trim();
  if(!u)return;
+ if(!/^https:\/\//i.test(u)){toast('이미지 주소는 https://로 시작해야 해요.');return;}
+ if(S.draftImgs.length>=3||S.draftImgs.reduce((n,x)=>n+x.length,0)+u.length>600000){toast('사진은 최대 3장, 합계 용량 제한 안에서 첨부할 수 있어요.');return;}
  S.draftImgs.push(u);inp.value='';renderDraftImgs();
 };
 ACT['gal-rm-img']=t=>{S.draftImgs.splice(+t.dataset.i,1);renderDraftImgs();};
