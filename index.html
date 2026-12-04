@@ -1637,14 +1637,11 @@ const AUTH={
  renderHeader(){
   const box=$('#auth-box');if(!box)return;
   const u=this.user();
-  if(!fbAuth){
-   box.innerHTML=firebaseLoadFailed
-    ? `<span class="fine" title="${esc(firebaseLoadError)}">계정 서버 연결 실패 · 오류 확인 필요</span>`
-    : `<span class="fine" title="Firebase SDK 연결 상태">계정 서버 연결 중</span>`;
-  }else if(u){
+  if(u){
    box.innerHTML=`<button type="button" class="user-chip" data-act="auth-profile" title="내 계정 관리">🍪 ${esc(u.nick)}</button><button type="button" class="btn xs ghost" data-act="auth-logout">로그아웃</button>`;
   }else{
-   box.innerHTML=`<button type="button" class="btn xs" data-act="auth-open" data-tab="login">로그인</button><button type="button" class="btn xs pri" data-act="auth-open" data-tab="signup">회원가입</button>`;
+   const status=firebaseLoadFailed?'계정 서버 연결 실패':(!fbAuth?'계정 서버 연결 중':'');
+   box.innerHTML=`<button type="button" class="btn xs" data-act="auth-open" data-tab="login" title="${esc(status)}">로그인</button><button type="button" class="btn xs pri" data-act="auth-open" data-tab="signup" title="${esc(status)}">회원가입</button>`;
   }
  }
 };
