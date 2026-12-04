@@ -625,7 +625,7 @@ let signOut = null, updateProfile = null, onAuthStateChanged = null;
 let collection = null, doc = null, setDoc = null, deleteDoc = null;
 let updateDoc = null, increment = null, onSnapshot = null;
 
-function loadClassicScript(file){
+async function loadClassicScript(file){
  const sources=[
   'https://www.gstatic.com/firebasejs/13.4.0/'+file,
   'https://cdnjs.cloudflare.com/ajax/libs/firebase/13.4.0/'+file,
