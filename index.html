@@ -1197,12 +1197,16 @@ const D=DATA,EL=D.EL,ROLE=D.ROLE,norm=D.norm;
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeImageSrc=value=>{
+ const src=String(value||'').trim();
+ if(/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src))return src;
+ if(/^https:\/\/[a-z0-9.-]+(?::\d{1,5})?\/[^\s"'<>]*$/i.test(src))return src;
+ return '';
+};
 const store={
  get(k,d){try{const v=localStorage.getItem('kn:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
  set(k,v){try{localStorage.setItem('kn:'+k,JSON.stringify(v));return true;}catch(e){return false;}}
 };
-store.set('kn_users',[]);
-store.set('kn_cur_user',null);
 const RK={};D.RARITY.forEach((r,i)=>{RK[r]=i;});
 const EO={fire:0,water:1,grass:2,light:3,dark:4};
 const fmt=n=>Math.round(n).toLocaleString('ko-KR');
@@ -1446,6 +1450,8 @@ const ownBtn=(t,it,cls)=>{const on=OWN[t].has(it.slug);return `<button type="but
 /* ---------- Image Compression Helper ---------- */
 function compressImageFile(file,maxDim=900,quality=0.82){
  return new Promise((resolve,reject)=>{
+  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)){reject(new Error('JPG, PNG, WEBP 사진만 첨부할 수 있어요.'));return;}
+  if(file.size>8*1024*1024){reject(new Error('사진 한 장은 8MB 이하로 선택해 주세요.'));return;}
   const reader=new FileReader();
   reader.onload=e=>{
    const img=new Image();
@@ -1581,7 +1587,7 @@ const DB={
   const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
   const data={...post,ownerUid:user.id,comments:[]};delete data.pin;
   const imageSize=(data.images||[]).reduce((n,x)=>n+String(x).length,0);
-  if((data.images||[]).length>3||imageSize>600000||String(data.body||'').length>5000)
+  if((data.images||[]).length>3||imageSize>600000||(data.images||[]).some(x=>!safeImageSrc(x)||String(x).length>200000)||String(data.body||'').length>5000)
    throw new Error('사진은 최대 3장(합계 용량 제한), 본문은 5,000자 이내로 등록해 주세요.');
   if(JSON.stringify(data).length>800000)throw new Error('게시글 크기가 너무 커요. 사진을 줄여 다시 등록해 주세요.');
   await setDoc(doc(fbDb,type==='g'?'gallery':'decks',post.id),data);
@@ -2211,7 +2217,7 @@ function openGalleryPost(id,incView=true){
  openModal(`
   <div class="card-h" style="margin-bottom:8px"><span class="pill acc">${esc(p.cat)}</span><span class="fine">${esc(p.author)} · ${fmtDate(p.createdAt)} · 조회 ${fmt(p.views)}</span><button type="button" class="dr-x" style="position:static;margin-left:auto" data-act="modal-close">${IC.close}</button></div>
   <h2 style="font-size:22px;margin-bottom:12px">${esc(p.title)}</h2>
-  ${p.images&&p.images.length?`<div class="post-imgs">${p.images.map(src=>`<img src="${src}" alt="첨부 이미지">`).join('')}</div>`:''}
+  ${p.images&&p.images.length?`<div class="post-imgs">${p.images.map(src=>`<img src="${esc(safeImageSrc(src))}" alt="첨부 이미지" loading="lazy" decoding="async">`).join('')}</div>`:''}
   <div style="white-space:pre-line;font-size:15px;line-height:1.7;margin:10px 0">${esc(p.body)}</div>
   <div class="vote-box">
    <button type="button" class="vote-btn up" data-act="vote" data-t="g" data-id="${p.id}" data-dir="1" aria-pressed="${v===1}">${IC.thumbUp} 추천 (따봉) ${fmt(p.likes)}</button>
@@ -2262,21 +2268,21 @@ CHG['gal-files']=async t=>{
  for(const f of files.slice(0,3)){
   try{const url=await compressImageFile(f,720,0.68);
    if(S.draftImgs.length<3&&S.draftImgs.reduce((n,x)=>n+x.length,0)+url.length<600000)S.draftImgs.push(url);
-   else toast('사진은 최대 3장, 합계 용량 제한 안에서 첨부할 수 있어요.');}catch(e){}
+   else toast('사진은 최대 3장, 합계 용량 제한 안에서 첨부할 수 있어요.');}catch(e){toast(e.message||'사진을 처리하지 못했어요.');}
  }
  renderDraftImgs();
 };
 ACT['gal-add-url']=()=>{
  const inp=$('#gal-img-url'),u=(inp.value||'').trim();
  if(!u)return;
- if(!/^https:\/\//i.test(u)){toast('이미지 주소는 https://로 시작해야 해요.');return;}
+ if(!/^https:\/\//i.test(u)||safeImageSrc(u)!==u||u.length>200000){toast('안전한 HTTPS 이미지 주소를 확인해 주세요.');return;}
  if(S.draftImgs.length>=3||S.draftImgs.reduce((n,x)=>n+x.length,0)+u.length>600000){toast('사진은 최대 3장, 합계 용량 제한 안에서 첨부할 수 있어요.');return;}
  S.draftImgs.push(u);inp.value='';renderDraftImgs();
 };
 ACT['gal-rm-img']=t=>{S.draftImgs.splice(+t.dataset.i,1);renderDraftImgs();};
 function renderDraftImgs(){
  const box=$('#gal-prev');if(!box)return;
- box.innerHTML=S.draftImgs.map((src,i)=>`<div class="img-prev"><img src="${src}" alt=""><button type="button" data-act="gal-rm-img" data-i="${i}">✕</button></div>`).join('');
+ box.innerHTML=S.draftImgs.map((src,i)=>`<div class="img-prev"><img src="${esc(safeImageSrc(src))}" alt=""><button type="button" data-act="gal-rm-img" data-i="${i}">✕</button></div>`).join('');
 }
 
 SUB['new-gal']=async f=>{
@@ -2321,7 +2327,7 @@ V.gallery={
   $('#gal-cnt').innerHTML=`게시글 <b>${list.length}</b>개`;
   $('#gal-list').innerHTML=list.length?list.map(p=>`
    <article class="post-card" data-act="gal-open" data-id="${p.id}">
-    ${p.images&&p.images.length?`<img class="post-thumb" src="${p.images[0]}" alt="">`:''}
+    ${p.images&&p.images.length?`<img class="post-thumb" src="${esc(safeImageSrc(p.images[0]))}" alt="" loading="lazy" decoding="async">`:''}
     <div class="post-main">
      <div class="row"><span class="pill acc">${esc(p.cat)}</span><span class="post-title">${esc(p.title)}<span class="cmt-cnt">[${(p.comments||[]).length}]</span></span></div>
      <p class="post-excerpt">${esc(p.body)}</p>
@@ -2366,7 +2372,7 @@ function openDeckPost(id,incView=true){
    <div class="row" style="margin-bottom:8px"><span class="fine">동반 펫 (${ps.length}/3):</span>${ps.length?`<div class="chiplist">${ps.map(pchip).join('')}</div>`:'<span class="fine">미편성</span>'}</div>
    <div class="row"><span class="fine">활성 시너지:</span>${actSyn.length?actSyn.map(s=>`<span class="pill ok">${s.name}</span>`).join(''):'<span class="fine">없음</span>'}</div>
   </div>
-  ${d.images&&d.images.length?`<div class="post-imgs">${d.images.map(src=>`<img src="${src}" alt="덱 스크린샷">`).join('')}</div>`:''}
+  ${d.images&&d.images.length?`<div class="post-imgs">${d.images.map(src=>`<img src="${esc(safeImageSrc(src))}" alt="덱 스크린샷" loading="lazy" decoding="async">`).join('')}</div>`:''}
   <div style="white-space:pre-line;font-size:15px;line-height:1.7;margin:10px 0">${esc(d.body)}</div>
   <div class="vote-box">
    <button type="button" class="vote-btn up" data-act="vote" data-t="d" data-id="${d.id}" data-dir="1" aria-pressed="${v===1}">${IC.thumbUp} 추천 (따봉) ${fmt(d.likes)}</button>
