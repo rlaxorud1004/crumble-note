@@ -2094,7 +2094,7 @@ async function handleCmtVote(type,id,cid,dir){
  try{await DB.setVote('comment',type,id,cid,user.id,next);}catch(e){toast('댓글 투표를 저장하지 못했어요. Firestore 규칙을 확인해 주세요.');return;}
  if((DB.votes[vk]||0)!==next){
   if(cur===1)cm.likes=Math.max(0,(cm.likes||0)-1);if(cur===-1)cm.dislikes=Math.max(0,(cm.dislikes||0)-1);
-  if(next===1)cm.likes=(cm.likes||0)+1;if(next===-1)cm.dislikes=(cm.dislikes||0)-1;
+  if(next===1)cm.likes=(cm.likes||0)+1;if(next===-1)cm.dislikes=(cm.dislikes||0)+1;
   if(next)DB.votes[vk]=next;else delete DB.votes[vk];
  }
  DB.saveLocal();
