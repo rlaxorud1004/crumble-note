@@ -93,6 +93,7 @@ input,select,textarea{font:inherit}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:none}
 .mark{width:36px;height:36px;flex:none}
 .mark .bd{fill:var(--accent)}.mark .ch{fill:var(--accent-ink);opacity:.38}
+.brand-logo{width:82px;height:42px;object-fit:contain;flex:none}
 .brand-t{display:flex;flex-direction:column;line-height:1.15}
 .brand-t b{font-family:var(--f-display);font-weight:400;font-size:21px}
 .brand-t small{font-size:11px;color:var(--muted)}
@@ -243,7 +244,12 @@ main{padding-bottom:64px;min-height:70vh}
 /* home */
 .hero{position:relative;overflow:hidden;margin-top:22px;border:1px solid var(--line);border-radius:26px;background:radial-gradient(900px 320px at 105% -30%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 62%),var(--surface)}
 .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(var(--speck) 1.7px,transparent 2.3px),radial-gradient(var(--speck) 1px,transparent 1.6px),radial-gradient(var(--speck) 2.4px,transparent 3px);background-size:67px 59px,41px 47px,103px 91px;background-position:0 0,17px 23px,39px 9px;-webkit-mask-image:linear-gradient(100deg,transparent 28%,#000 100%);mask-image:linear-gradient(100deg,transparent 28%,#000 100%)}
-.hero-in{position:relative;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:14px;max-width:800px}
+.hero-in{position:relative;z-index:1;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:14px;max-width:850px}
+.hero-official-art{position:absolute;right:0;bottom:0;width:min(36%,360px);height:100%;object-fit:contain;object-position:right bottom;opacity:.92;pointer-events:none}
+.official-game-card{display:grid;grid-template-columns:minmax(180px,36%) 1fr;gap:18px;align-items:center}
+.official-game-card img{width:100%;height:auto;display:block;border-radius:14px}
+.official-credit{font-size:11px;color:var(--muted);margin-top:6px}
+@media(max-width:640px){.hero-official-art{width:180px;opacity:.16}.official-game-card{grid-template-columns:1fr}.official-game-card img{max-height:190px;object-fit:cover}}
 .hero .lede{color:var(--muted);max-width:60ch}
 .hsearch{display:flex;gap:8px;max-width:560px}
 .hero-stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:6px}
@@ -550,7 +556,7 @@ main{padding-bottom:64px;min-height:70vh}
 <header class="top">
  <div class="wrap top-in">
   <a class="brand" href="#home" aria-label="크럼블 노트 홈">
-   <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="bite"><rect width="64" height="64" fill="#fff"/><circle cx="53" cy="11" r="12" fill="#000"/><circle cx="60" cy="31" r="6" fill="#000"/></mask></defs><circle class="bd" cx="32" cy="34" r="26" mask="url(#bite)"/><circle class="ch" cx="22" cy="30" r="3.2"/><circle class="ch" cx="36" cy="44" r="3.6"/><circle class="ch" cx="20" cy="46" r="2.6"/><circle class="ch" cx="38" cy="26" r="2.4"/></svg>
+   <img class="brand-logo" src="https://assets.devsisters.com/cc/common/logo/logo.ko.png" alt="쿠키런: 크럼블 공식 로고" width="82" height="42" decoding="async">
    <span class="brand-t"><b>크럼블 노트</b><small>쿠키런: 크럼블 도감 · 커뮤니티</small></span>
   </a>
   <nav class="nav" id="nav" aria-label="주 메뉴"></nav>
@@ -1131,12 +1137,7 @@ const banners=[
  {name:'펫 픽업 가챠',note:'드림캐처의 밤하늘 선캐처 (SSR · 전투 시작 시 팀 전체 실드 부여)'}],
  bannerEnd='2026-12-17T04:00:00Z';
 
-const coupons=[
- {code:'COOKIERUNCRUMBLE1ST',reward:'크리스탈 3,000개 + 프리미엄 쿠키 뽑기권 10장',status:'활성',note:'글로벌 출시 기념 대표 쿠폰'},
- {code:'CRUMBCLASH17',reward:'크리스탈 1,500개 + 쟁탈전 정찰 가속권 5개',status:'활성',note:'v1.7 부스러기 쟁탈전 업데이트 기념'},
- {code:'CRUMBLEWELCOME',reward:'크리스탈 1,000개 + 경험치 별사탕(중) 30개',status:'활성',note:'신규 유저 환영 상시 쿠폰'},
- {code:'DIGITALCIRCUS2026',reward:'콜라보 기념 크리스탈 2,000개 + 룬 크리스탈 500개',status:'기간 확인',note:'어메이징 디지털 서커스 콜라보 기념'}
-];
+const coupons=[]; // 공식 출처에서 현재 유효성을 확인한 쿠폰 코드가 없어 미검증 코드는 표시하지 않음
 
 const updates=[
 {v:'1.7',date:'2026-11-19',title:'부스러기 쟁탈전',items:['신규 쿠키 5종: TSSR 2종, SSR 1종, SR 2종','신규 펫 2종: 새벽빛 선캐쳐 별빛 드림캐쳐 · 파도방울','신규 콘텐츠 부스러기 쟁탈전 · 용병단 훈련','플레이트 강화에 천장 시스템 도입','일일던전 최대 레벨 1,200 → 1,400','이벤트 7개'],cookies:["Moonlight's Crescent Guardian","Sea Fairy's Rippling Moonlight","Space Doughnut's Healthy Bagel",'Cucumber',"Muscle's Green Broccoli Giant"],pets:["Dreamcatcher's Night Sky Suncatcher",'Wave Bubble']},
@@ -1179,7 +1180,12 @@ const clashApplied=['보유 펫','컬렉션','장비','용병 근력·정신 훈
 const clashNot=['명성','놈 연구소','길드 연구센터','스텔라 링크 (Stellar Link)','결의 (Resolve)'];
 
 const sources=[
- {name:'한국어 11월 19일 업데이트 안내',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=99824',use:'새벽빛 선캐쳐 별빛 드림캐쳐·파도방울의 효과 및 v1.7 업데이트 확인'},
+ {name:'쿠키런: 크럼블 공식 홈페이지',url:'https://cookieruncrumble.com/ko',use:'공식 게임 소개·캐릭터·콘텐츠 이미지 및 세계관'},
+ {name:'데브시스터즈 공식 출시 안내',url:'https://www.devsisters.com/stories/news/CC-global-launch',use:'출시 정보·지원 플랫폼·공식 콘텐츠 설명'},
+ {name:'Google Play 공식 게임 페이지',url:'https://play.google.com/store/apps/details?id=com.devsisters.cc&hl=ko',use:'최신 공개 업데이트 내역과 게임 정보 확인'},
+ {name:'쿠키런: 크럼블 공식 네이버 카페',url:'https://cafe.naver.com/ccrumble',use:'한국어 공지·이벤트·업데이트 안내'},
+ {name:'쿠키런: 크럼블 공식 유튜브',url:'https://www.youtube.com/@CookieRunCrumble',use:'공식 영상·캐릭터 소개·콘텐츠 미리보기'},
+ {name:'한국어 11월 19일 업데이트 안내',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=99824',use:'v1.7 세부 업데이트 보조 확인(비공식 커뮤니티 자료)'},
  {name:'크럼블 한국어 도감',url:'https://crumbles.fun',use:'토마토 찹찹·멈추지 마요의 동행 효과와 보유 효과 교차 확인'},
  {name:'한국어 10주년 연동 이벤트 안내',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=93771',use:'토마토 찹찹·멈추지 마요의 획득 이벤트 확인'},
  {name:'Cookie Run Wiki',url:'https://cookierun.wiki',use:'쿠키 목록 · 원소 · 역할 · 시너지 · 펫 목록 · 가챠 확률 · 업데이트 이력'},
@@ -1895,9 +1901,9 @@ V.home={
    ['#builder','라인업 빌더 · 자동 추천','보유 쿠키 기준으로 시너지 7종이 가장 많이 켜지는 구성을 찾아 줍니다.','라인업 짜기'],
    ['#grow','성장 센터 · 전투력 계산기','오늘 할 일, 복지 효과 공격력 타겟팅 계산기, 크럼블 던전 40인 순서 시뮬레이터.','성장 챙기기'],
    ['#gacha','가챠 계산기 · 플래너','확률표, 시뮬레이터, 180뽑 마일스톤 계산기, 크리스탈 모으기 계획까지.','계산하기'],
-   ['#coupons','쿠폰 코드 모음','최신 쿠폰 코드 원클릭 복사 및 사용 완료 체크 기능을 제공합니다.','쿠폰 확인']
+   ['#coupons','쿠폰 코드 모음','공식 출처에서 유효성이 확인된 코드만 안내합니다.','쿠폰 확인']
   ];
-  return `<section class="hero"><div class="hero-in">
+  return `<section class="hero"><img class="hero-official-art" src="https://assets.devsisters.com/cc/world-intro/cookie-portrait-oven-wanderer-new.png" alt="오븐방랑자 쿠키 공식 일러스트" loading="lazy" decoding="async"><div class="hero-in">
   <span class="eyebrow">쿠키런: 크럼블 종합 도감 · 커뮤니티 · v${D.version}</span>
   <h1>쿠키런: 크럼블<br>도감 · 갤러리 · 덱 공유 · 계산기</h1>
   <p class="lede">쿠키 ${D.cookies.length}종의 스킬 계수·데미지 퍼센트와 펫 ${D.pets.length}종 능력, 유저 갤러리·콘텐츠별 덱 공유 게시판, 시너지 빌더, 복지 효과 계산기를 한곳에서 이용하세요.</p>
@@ -1905,6 +1911,7 @@ V.home={
   <div class="quick"><span>바로가기</span><a href="#cookies">쿠키 도감</a><a href="#pets">펫 도감</a><a href="#gallery">갤러리</a><a href="#decks">덱 공유</a><a href="#builder">라인업 빌더</a><a href="#coupons">쿠폰 모음</a></div>
   <div class="hero-stats"><div class="stat"><b>${D.cookies.length}</b><span>쿠키 (스킬 계수 포함)</span></div><div class="stat"><b>${D.pets.length}</b><span>펫</span></div><div class="stat"><b>${D.syn.length}</b><span>시너지</span></div><div class="stat"><b>${DB.gallery.length+DB.decks.length}</b><span>커뮤니티 글·덱</span></div></div>
   </div></section>
+  <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · <a href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></p></div></article></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><div class="grid2">${clashCard()}${bannerCard()}</div></section>
   <section class="sect"><div class="sect-h"><h2>인기 갤러리 & 추천 덱</h2><a href="#gallery">갤러리 전체 →</a></div>
    <div class="grid2">
@@ -2951,23 +2958,9 @@ INP['gc-n']=t=>{S.calcN=Math.min(180,Math.max(0,+t.value||0));V.gacha.draw();};
 /* ================= COUPONS ================= */
 V.coupons={
  html(){
-  const used=new Set(store.get('used_coupons',[]));
-  return `<section class="page-head"><span class="eyebrow">혜택</span><h1>쿠폰 코드 모음 · 입력 방법</h1><p class="lede">쿠키런: 크럼블 쿠폰 코드를 원클릭으로 복사하고 사용 여부를 체크해 두세요.</p></section>
-  <div class="grid2">${D.coupons.map(cp=>{
-   const on=used.has(cp.code);
-   return `<article class="coupon-card${on?' used':''}">
-    <div class="row" style="justify-content:space-between"><span class="pill ${cp.status==='활성'?'ok':'warn'}">${esc(cp.status)}</span><label class="chk" style="flex:none"><input type="checkbox" data-chg="cp-used" data-code="${cp.code}"${on?' checked':''}><span class="fine">사용 완료</span></label></div>
-    <div class="row" style="justify-content:space-between"><code class="coupon-code">${esc(cp.code)}</code><button type="button" class="btn pri sm" data-act="cp-copy" data-code="${cp.code}">코드 복사</button></div>
-    <div><b>${esc(cp.reward)}</b><p class="fine">${esc(cp.note)}</p></div>
-   </article>`;
-  }).join('')}</div>
-  <div class="card" style="margin-top:16px"><div class="card-h"><h2>쿠폰 입력 방법</h2></div>
-   <ol class="ul-plain">
-    <li>게임 내 <b>퀘스트 89 (메인 스테이지 2-1 클리어)</b>를 완료하면 우측 상단 메뉴가 해금됩니다.</li>
-    <li><b>[메뉴(≡) → 설정 → 쿠폰 입력]</b> 또는 공식 쿠폰 등록 페이지에서 계정 UID와 복사한 코드를 입력합니다.</li>
-    <li>보상은 게임 내 <b>우편함</b>으로 즉시 지급됩니다.</li>
-   </ol>
-  </div>`;
+  return `<section class="page-head"><span class="eyebrow">혜택</span><h1>쿠폰 코드 모음</h1><p class="lede">공식 출처에서 유효성과 보상을 확인한 코드만 안내합니다.</p></section>
+  <div class="card"><h2>현재 확인된 쿠폰이 없습니다</h2><p class="fine" style="margin-top:8px">공식 출처에서 사용 가능 여부와 보상을 확인한 코드가 없어, 검증되지 않은 코드는 표시하지 않습니다.</p><a class="btn pri" style="margin-top:12px" href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">쿠키런: 크럼블 공식 홈페이지 확인</a></div>
+  <div class="card" style="margin-top:16px"><div class="card-h"><h2>쿠폰 확인 안내</h2></div><p class="fine">쿠폰의 발급·만료·보상은 수시로 바뀔 수 있습니다. 게임 내 쿠폰 입력 메뉴와 공식 홈페이지 공지를 우선 확인하세요. 비공식 팬 사이트인 크럼블 노트는 쿠폰의 사용 가능 여부를 보장하지 않습니다.</p></div>`;
  },
  draw(){view.innerHTML=this.html();}
 };
@@ -3035,7 +3028,7 @@ V.about={
    <p><b>크럼블 노트</b>는 쿠키런: 크럼블(Cookie Run: Crumble) 이용자를 위한 비공식 팬 도감, 시너지 빌더, 커뮤니티 갤러리 및 콘텐츠별 덱 공유 웹 애플리케이션입니다.</p>
    <h2>데이터 및 출처</h2>
    <div class="stack">${D.sources.map(s=>`<a class="src" href="${s.url}" target="_blank" rel="noopener"><b>${esc(s.name)}</b><span>${esc(s.use)}</span></a>`).join('')}</div>
-   <p class="fine" style="margin-top:16px">기준 버전: v${D.version} (${D.asOf}) · 일부 미공개 스킬 계수 및 신규 펫 수치는 게임 내 업데이트에 따라 변동될 수 있습니다.</p>
+   <p class="fine" style="margin-top:16px">기준 버전: v${D.version} · 데이터 재확인일: ${D.asOf}. 공식 이미지와 게임 자료의 저작권은 데브시스터즈에 있으며, 크럼블 노트는 비공식 팬 프로젝트입니다. 일부 미공개 스킬 계수와 펫 효과는 게임 내 표기 확인 전까지 추정 또는 미확인으로 구분합니다.</p>
   </div>`;
  }
 };
