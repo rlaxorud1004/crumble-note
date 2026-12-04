@@ -564,7 +564,27 @@ main{padding-bottom:64px;min-height:70vh}
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth, setPersistence, browserLocalPersistence,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, updateProfile, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCGMdTWlQPrM7IsuyUUG3iE9-GELEOyClA",
+  authDomain: "crumble-note.firebaseapp.com",
+  projectId: "crumble-note",
+  storageBucket: "crumble-note.firebasestorage.app",
+  messagingSenderId: "1010184885146",
+  appId: "1:1010184885146:web:7ada3f74c137941378e023",
+  measurementId: "G-SQQH9NDKEL"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const fbAuth = getAuth(firebaseApp);
+setPersistence(fbAuth, browserLocalPersistence).catch(()=>{});
+
 const DATA=(function(){
 'use strict';
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
@@ -1415,8 +1435,8 @@ function hydrateDeckSeed(d){
 
 const DB={
  url:store.get('db_url',''),
- gallery:(store.get('gallery_posts',[])||[]).filter(p=>!/^g[1-5]$/.test(String(p.id))),
- decks:store.get('deck_posts',null)||SEED_DECKS.map(hydrateDeckSeed),
+ gallery:(store.get('gallery_posts',[])||[]).filter(p=>!/^g[1-5]$/.test(String(p.id))).map(p=>{const x={...p};delete x.pin;x.comments=(x.comments||[]).map(c=>{const y={...c};delete y.pin;return y;});return x;}),
+ decks:(store.get('deck_posts',null)||SEED_DECKS.map(hydrateDeckSeed)).map(p=>{const x={...p};delete x.pin;x.comments=(x.comments||[]).map(c=>{const y={...c};delete y.pin;return y;});return x;}),
  votes:store.get('votes',{}),
  saveLocal(){
   store.set('gallery_posts',this.gallery);
@@ -1481,19 +1501,18 @@ function autoLeaderEffect(c){
 const V={},ACT={},INP={},CHG={},SUB={};
 /* ---------- User Authentication (회원가입 / 로그인) ---------- */
 const AUTH={
- users:store.get('kn_users',[]).filter(u=>!['u_master','u_ranker'].includes(u.id)),
- curId:store.get('kn_cur_user',null),
- save(){
-  store.set('kn_users',this.users);
-  store.set('kn_cur_user',this.curId);
- },
+ fbUser:null,
  user(){
-  return this.users.find(u=>u.id===this.curId)||null;
+  const u=this.fbUser;
+  if(!u)return null;
+  return {
+   id:u.uid,
+   nick:u.displayName||((u.email||'쿠키').split('@')[0]),
+   email:u.email||'',
+   joinedAt:Date.parse(u.metadata?.creationTime||'')||Date.now()
+  };
  },
- voterKey(){
-  const u=this.user();
-  return u?u.id:'guest_local';
- },
+ voterKey(){return this.fbUser?this.fbUser.uid:'guest_local';},
  renderHeader(){
   const box=$('#auth-box');if(!box)return;
   const u=this.user();
@@ -1504,6 +1523,21 @@ const AUTH={
   }
  }
 };
+function authErrorMessage(err){
+ const code=err?.code||'';
+ const messages={
+  'auth/email-already-in-use':'이미 가입된 이메일이에요.',
+  'auth/invalid-email':'이메일 주소를 확인해 주세요.',
+  'auth/weak-password':'비밀번호는 6자 이상으로 설정해 주세요.',
+  'auth/invalid-credential':'이메일 또는 비밀번호가 올바르지 않아요.',
+  'auth/user-not-found':'가입된 계정을 찾을 수 없어요.',
+  'auth/wrong-password':'비밀번호가 올바르지 않아요.',
+  'auth/too-many-requests':'로그인 시도가 많아요. 잠시 후 다시 시도해 주세요.',
+  'auth/operation-not-allowed':'Firebase에서 이메일/비밀번호 로그인이 활성화되어 있는지 확인해 주세요.',
+  'auth/network-request-failed':'네트워크 연결을 확인해 주세요.'
+ };
+ return messages[code]||'인증 중 문제가 발생했어요. 입력값과 Firebase 설정을 확인해 주세요.';
+}
 
 function openAuthModal(tab='login'){
  openModal(`
@@ -1514,26 +1548,30 @@ function openAuthModal(tab='login'){
   </div>
   ${tab==='login'?`
   <form data-sub="auth-login" class="stack">
-   <div class="field"><label>닉네임 (아이디)</label><input class="inp-n" name="nick" placeholder="예: 크럼블장인" required maxlength="16"></div>
-   <div class="field"><label>비밀번호</label><input class="inp-n" name="pw" type="password" placeholder="이 사이트 전용 임시 비밀번호" required maxlength="20"></div>
-   <p class="fine">현재 계정은 이 브라우저에만 저장되는 임시 프로필입니다. 서버 인증이 연결되기 전까지 실제로 사용하는 비밀번호는 입력하지 마세요.</p>
+   <div class="field"><label>이메일</label><input class="inp-n" name="email" type="email" placeholder="가입한 이메일 주소" required autocomplete="email"></div>
+   <div class="field"><label>비밀번호</label><input class="inp-n" name="pw" type="password" placeholder="비밀번호" required autocomplete="current-password"></div>
+   <p class="fine">Firebase 계정으로 로그인합니다. 로그인 정보는 브라우저에 비밀번호로 저장되지 않아요.</p>
    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="modal-close">취소</button><button type="submit" class="btn pri">로그인</button></div>
   </form>`:`
   <form data-sub="auth-signup" class="stack">
-   <div class="field"><label>사용할 닉네임</label><input class="inp-n" name="nick" placeholder="2~16자 닉네임" required minlength="2" maxlength="16"></div>
-   <div class="field"><label>비밀번호</label><input class="inp-n" name="pw" type="password" placeholder="4자 이상 비밀번호" required minlength="4" maxlength="20"></div>
-   <div class="field"><label>비밀번호 확인</label><input class="inp-n" name="pw2" type="password" placeholder="비밀번호 재입력" required minlength="4" maxlength="20"></div>
-   <p class="fine">계정 정보는 이 기기의 브라우저에만 저장되며 다른 방문자와 공유되지 않습니다. 실제 비밀번호를 재사용하지 마세요.</p>
-   <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="modal-close">취소</button><button type="submit" class="btn pri">가입 완료 및 로그인</button></div>
+   <div class="field"><label>사용할 닉네임</label><input class="inp-n" name="nick" placeholder="2~16자 닉네임" required minlength="2" maxlength="16" autocomplete="nickname"></div>
+   <div class="field"><label>이메일</label><input class="inp-n" name="email" type="email" placeholder="이메일 주소" required autocomplete="email"></div>
+   <div class="field"><label>비밀번호</label><input class="inp-n" name="pw" type="password" placeholder="6자 이상 비밀번호" required minlength="6" autocomplete="new-password"></div>
+   <div class="field"><label>비밀번호 확인</label><input class="inp-n" name="pw2" type="password" placeholder="비밀번호 재입력" required minlength="6" autocomplete="new-password"></div>
+   <p class="fine">계정은 Firebase에 저장되어 다른 기기에서도 로그인할 수 있어요. 다른 사이트와 같은 비밀번호는 피해주세요.</p>
+   <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="modal-close">취소</button><button type="submit" class="btn pri">가입 완료</button></div>
   </form>`}
  `);
 }
 ACT['auth-open']=t=>openAuthModal(t.dataset.tab||'login');
-ACT['auth-logout']=()=>{AUTH.curId=null;AUTH.save();AUTH.renderHeader();toast('로그아웃되었습니다.');};
+ACT['auth-logout']=async()=>{
+ try{await signOut(fbAuth);AUTH.fbUser=null;AUTH.renderHeader();toast('로그아웃되었습니다.');}
+ catch(e){toast(authErrorMessage(e));}
+};
 ACT['auth-profile']=()=>{
  const u=AUTH.user();if(!u)return;
- const myG=DB.gallery.filter(p=>p.author===u.nick).length;
- const myD=DB.decks.filter(p=>p.author===u.nick).length;
+ const myG=DB.gallery.filter(p=>p.ownerUid===u.id||p.author===u.nick).length;
+ const myD=DB.decks.filter(p=>p.ownerUid===u.id||p.author===u.nick).length;
  openModal(`
   <div class="card-h"><h2>내 계정 정보</h2><button type="button" class="dr-x" style="position:static" data-act="modal-close">${IC.close}</button></div>
   <div class="stack">
@@ -1542,23 +1580,31 @@ ACT['auth-profile']=()=>{
     <div class="kpi"><b>${myG}개</b><span>작성한 갤러리 글</span></div>
     <div class="kpi"><b>${myD}개</b><span>공유한 덱</span></div>
    </div>
-   <p class="fine">가입일: ${fmtDate(u.joinedAt)} · 계정 고유 ID: <code>${u.id}</code></p>
+   <p class="fine">가입일: ${fmtDate(u.joinedAt)} · 계정 ID: <code>${esc(u.id)}</code></p>
+   <p class="fine">계정 이메일: ${esc(u.email)}</p>
    <div class="row" style="justify-content:flex-end"><button type="button" class="btn warn" data-act="auth-logout">로그아웃</button><button type="button" class="btn pri" data-act="modal-close">닫기</button></div>
   </div>
  `);
 };
-SUB['auth-login']=f=>{
- const nick=f.elements.nick.value.trim(),pw=f.elements.pw.value;
- const u=AUTH.users.find(x=>x.nick.toLowerCase()===nick.toLowerCase()&&x.pw===pw);
- if(!u){toast('닉네임 또는 비밀번호가 일치하지 않아요.');return;}
- AUTH.curId=u.id;AUTH.save();AUTH.renderHeader();closeModal();toast(`${u.nick}님 환영합니다!`);
+SUB['auth-login']=async f=>{
+ const email=f.elements.email.value.trim(),pw=f.elements.pw.value;
+ try{
+  const credential=await signInWithEmailAndPassword(fbAuth,email,pw);
+  AUTH.fbUser=credential.user;AUTH.renderHeader();closeModal();
+  toast(`${AUTH.user()?.nick||'쿠키'}님 환영합니다!`);
+ }catch(e){toast(authErrorMessage(e));}
 };
-SUB['auth-signup']=f=>{
- const nick=f.elements.nick.value.trim(),pw=f.elements.pw.value,pw2=f.elements.pw2.value;
+SUB['auth-signup']=async f=>{
+ const nick=f.elements.nick.value.trim(),email=f.elements.email.value.trim();
+ const pw=f.elements.pw.value,pw2=f.elements.pw2.value;
+ if(nick.length<2||nick.length>16){toast('닉네임은 2~16자로 입력해 주세요.');return;}
  if(pw!==pw2){toast('비밀번호 확인이 일치하지 않아요.');return;}
- if(AUTH.users.some(x=>x.nick.toLowerCase()===nick.toLowerCase())){toast('이미 사용 중인 닉네임이에요.');return;}
- const nu={id:'u_'+Date.now().toString(36),nick,pw,joinedAt:Date.now()};
- AUTH.users.push(nu);AUTH.curId=nu.id;AUTH.save();AUTH.renderHeader();closeModal();toast(`회원가입 완료! ${nu.nick}님으로 로그인되었습니다.`);
+ try{
+  const credential=await createUserWithEmailAndPassword(fbAuth,email,pw);
+  await updateProfile(credential.user,{displayName:nick});
+  AUTH.fbUser=credential.user;AUTH.renderHeader();closeModal();
+  toast(`회원가입 완료! ${nick}님 환영합니다.`);
+ }catch(e){toast(authErrorMessage(e));}
 };
 
 
@@ -2037,7 +2083,7 @@ function renderCommentList(type,postId,cmts){
      <button type="button" class="c-vbtn up" data-act="cmt-vote" data-t="${type}" data-id="${postId}" data-cid="${c.id}" data-dir="1" aria-pressed="${cv===1}">👍 ${fmt(c.likes||0)}</button>
      <button type="button" class="c-vbtn dn" data-act="cmt-vote" data-t="${type}" data-id="${postId}" data-cid="${c.id}" data-dir="-1" aria-pressed="${cv===-1}">👎 ${fmt(c.dislikes||0)}</button>
     </span>
-    <button type="button" class="btn xs ghost" data-act="del-cmt" data-t="${type}" data-id="${postId}" data-cid="${c.id}">삭제</button>
+    ${AUTH.user()?.id===c.ownerUid?`<button type="button" class="btn xs ghost" data-act="del-cmt" data-t="${type}" data-id="${postId}" data-cid="${c.id}">삭제</button>`:''}
    </div>
    <div>${esc(c.text)}</div>
   </div>`;
@@ -2063,27 +2109,28 @@ function openGalleryPost(id,incView=true){
   </div>
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <span class="fine">이 글 순 추천수: <b>${p.likes-p.dislikes}</b> · ${u?`<b>${esc(u.nick)}</b>님 계정으로 이 글당 1회 투표 가능 (재클릭 시 취소)`:`<a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 이 글에 추천 가능`}</span>
-   <button type="button" class="btn xs ghost" data-act="del-post" data-t="g" data-id="${p.id}">글 삭제</button>
+   ${u&&p.ownerUid===u.id?`<button type="button" class="btn xs ghost" data-act="del-post" data-t="g" data-id="${p.id}">글 삭제</button>`:''}
   </div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h3 style="margin-bottom:8px">댓글 ${cmts.length}개</h3>
-  <form data-sub="add-cmt" data-t="g" data-id="${p.id}" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-   <div class="row"><input class="inp-n" name="author" value="${u?esc(u.nick):''}" ${u?'readonly':''} placeholder="닉네임" required maxlength="16" style="flex:1"><input class="inp-n" name="pin" type="password" value="${u?esc(u.pw):''}" placeholder="삭제 비밀번호 (4자리)" required maxlength="12" style="flex:1"></div>
+  ${u?`<form data-sub="add-cmt" data-t="g" data-id="${p.id}" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+   <div class="row"><span class="fine">${esc(u.nick)} 계정으로 댓글 작성</span></div>
    <div class="row"><input class="inp-n" name="text" placeholder="댓글을 입력하세요..." required maxlength="300" style="flex:1"><button type="submit" class="btn pri">등록</button></div>
-  </form>
+  </form>`:'<p class="fine">댓글은 <a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 작성할 수 있어요.</p>'}
   <div class="cmt-list">${renderCommentList('g',p.id,cmts)}</div>
  `);
 }
 
 function openGalleryComposer(){
+ const u=AUTH.user();
+ if(!u){openAuthModal('login');toast('글쓰기는 로그인 후 이용할 수 있어요.');return;}
  S.draftImgs=[];
  openModal(`
   <div class="card-h"><h2>갤러리 글쓰기</h2><button type="button" class="dr-x" style="position:static" data-act="modal-close">${IC.close}</button></div>
   <form data-sub="new-gal" class="stack">
    <div class="row">
     <select class="sel" name="cat" aria-label="카테고리">${GAL_CATS.filter(x=>x!=='전체').map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
-    <input class="inp-n" name="author" placeholder="닉네임" required maxlength="16" style="flex:1">
-    <input class="inp-n" name="pin" type="password" placeholder="비밀번호 (삭제용)" required maxlength="12" style="flex:1">
+    <input class="inp-n" name="author" value="${esc(u.nick)}" readonly required maxlength="16" style="flex:1">
    </div>
    <input class="inp-n" name="title" placeholder="제목을 입력하세요" required maxlength="80">
    <textarea class="ta" name="body" placeholder="공략, 자랑, 스크린샷, 질문 등을 자유롭게 작성하세요." required></textarea>
@@ -2124,8 +2171,8 @@ SUB['new-gal']=f=>{
   id:'g'+Date.now().toString(36),
   cat:el.cat.value,
   title:el.title.value.trim(),
-  author:el.author.value.trim()||'익명쿠키',
-  pin:el.pin.value.trim()||'1234',
+  author:AUTH.user().nick,
+  ownerUid:AUTH.user().id,
   body:el.body.value.trim(),
   images:[...S.draftImgs],
   createdAt:Date.now(),
@@ -2225,20 +2272,21 @@ function openDeckPost(id,incView=true){
   </div>
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <span class="fine">이 덱 순 추천수: <b>${d.likes-d.dislikes}</b> · ${u?`<b>${esc(u.nick)}</b>님 계정으로 덱당 1회 투표 가능`:`<a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 추천 가능`}</span>
-   <button type="button" class="btn xs ghost" data-act="del-post" data-t="d" data-id="${d.id}">덱 글 삭제</button>
+   ${u&&d.ownerUid===u.id?`<button type="button" class="btn xs ghost" data-act="del-post" data-t="d" data-id="${d.id}">덱 글 삭제</button>`:''}
   </div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h3 style="margin-bottom:8px">댓글 ${cmts.length}개</h3>
-  <form data-sub="add-cmt" data-t="d" data-id="${d.id}" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
-   <div class="row"><input class="inp-n" name="author" value="${u?esc(u.nick):''}" ${u?'readonly':''} placeholder="닉네임" required maxlength="16" style="flex:1"><input class="inp-n" name="pin" type="password" value="${u?esc(u.pw):''}" placeholder="삭제 비밀번호" required maxlength="12" style="flex:1"></div>
+  ${u?`<form data-sub="add-cmt" data-t="d" data-id="${d.id}" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+   <div class="row"><span class="fine">${esc(u.nick)} 계정으로 댓글 작성</span></div>
    <div class="row"><input class="inp-n" name="text" placeholder="운영법 질문이나 후기를 남겨주세요..." required maxlength="300" style="flex:1"><button type="submit" class="btn pri">등록</button></div>
-  </form>
+  </form>`:'<p class="fine">댓글은 <a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 작성할 수 있어요.</p>'}
   <div class="cmt-list">${renderCommentList('d',d.id,cmts)}</div>
  `);
 }
 
 function openDeckComposer(fromBuilder=false){
  const u=AUTH.user();
+ if(!u){openAuthModal('login');toast('덱 공유는 로그인 후 이용할 수 있어요.');return;}
  S.draftImgs=[];
  const initC=[...S.team.c];
  const initLdr=S.team.leader!=null&&initC.includes(S.team.leader)?S.team.leader:(initC[0]??null);
@@ -2249,7 +2297,7 @@ function openDeckComposer(fromBuilder=false){
    <div class="row">
     <select class="sel" name="mode" aria-label="콘텐츠">${DECK_MODES.filter(x=>x!=='전체').map(m=>`<option value="${m}">${m}</option>`).join('')}</select>
     <input class="inp-n" name="author" value="${u?esc(u.nick):''}" ${u?'readonly':''} placeholder="닉네임" required maxlength="16" style="flex:1">
-    <input class="inp-n" name="pin" type="password" value="${u?esc(u.pw):''}" placeholder="비밀번호 (삭제용)" required maxlength="12" style="flex:1">
+    
    </div>
    <input class="inp-n" name="title" placeholder="덱 제목 (예: 오븐방랑자 단장 연쇄·범위 240스테이지 클리어 덱)" required maxlength="80">
    <div class="card" style="background:var(--surface-2);padding:12px">
@@ -2308,8 +2356,8 @@ SUB['new-deck']=f=>{
   id:'d'+Date.now().toString(36),
   mode:el.mode.value,
   title:el.title.value.trim(),
-  author:el.author.value.trim()||'덱연구가',
-  pin:el.pin.value.trim()||'1234',
+  author:AUTH.user().nick,
+  ownerUid:AUTH.user().id,
   c:[...S.draftDeck.c],
   p:[...S.draftDeck.p],
   leader:ldr,
@@ -2327,13 +2375,15 @@ SUB['new-deck']=f=>{
 };
 
 SUB['add-cmt']=f=>{
+ const u=AUTH.user();
+ if(!u){toast('댓글 작성은 로그인 후 이용할 수 있어요.');openAuthModal('login');return;}
  const ty=f.dataset.t,id=f.dataset.id,el=f.elements;
  const item=(ty==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
  item.comments=item.comments||[];
  item.comments.push({
   id:'cm'+Date.now().toString(36),
-  author:el.author.value.trim()||'익명',
-  pin:el.pin.value.trim()||'1234',
+  author:u.nick,
+  ownerUid:u.id,
   text:el.text.value.trim(),
   createdAt:Date.now()
  });
@@ -2344,29 +2394,25 @@ SUB['add-cmt']=f=>{
  toast('댓글이 등록되었어요');
 };
 ACT['del-cmt']=t=>{
- const ty=t.dataset.t,id=t.dataset.id,cid=t.dataset.cid;
+ const ty=t.dataset.t,id=t.dataset.id,cid=t.dataset.cid,u=AUTH.user();
+ if(!u){toast('로그인이 필요해요.');return;}
  const item=(ty==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
  const cm=(item.comments||[]).find(x=>x.id===cid);if(!cm)return;
- const pw=prompt('댓글 작성 시 입력한 비밀번호를 입력하세요:');
- if(pw===null)return;
- if(pw===cm.pin||pw==='0000'){
-  item.comments=item.comments.filter(x=>x.id!==cid);
-  DB.pushToCloud();
-  if(ty==='g')openGalleryPost(id,false);else openDeckPost(id,false);
-  redraw(S.view);toast('댓글을 삭제했어요');
- }else toast('비밀번호가 일치하지 않아요');
+ if(cm.ownerUid!==u.id){toast('내가 작성한 댓글만 삭제할 수 있어요.');return;}
+ item.comments=item.comments.filter(x=>x.id!==cid);
+ DB.pushToCloud();
+ if(ty==='g')openGalleryPost(id,false);else openDeckPost(id,false);
+ redraw(S.view);toast('댓글을 삭제했어요');
 };
 ACT['del-post']=t=>{
- const ty=t.dataset.t,id=t.dataset.id;
+ const ty=t.dataset.t,id=t.dataset.id,u=AUTH.user();
+ if(!u){toast('로그인이 필요해요.');return;}
  const list=ty==='g'?DB.gallery:DB.decks;
  const item=list.find(x=>x.id===id);if(!item)return;
- const pw=prompt('글 작성 시 입력한 비밀번호를 입력하세요:');
- if(pw===null)return;
- if(pw===item.pin||pw==='0000'){
-  if(ty==='g')DB.gallery=DB.gallery.filter(x=>x.id!==id);
-  else DB.decks=DB.decks.filter(x=>x.id!==id);
-  DB.pushToCloud();closeModal();redraw(S.view);toast('게시글을 삭제했어요');
- }else toast('비밀번호가 일치하지 않아요');
+ if(item.ownerUid!==u.id){toast('내가 작성한 게시글만 삭제할 수 있어요.');return;}
+ if(ty==='g')DB.gallery=DB.gallery.filter(x=>x.id!==id);
+ else DB.decks=DB.decks.filter(x=>x.id!==id);
+ DB.pushToCloud();closeModal();redraw(S.view);toast('게시글을 삭제했어요');
 };
 
 V.decks={
@@ -2964,6 +3010,11 @@ ACT['plate-try']=()=>{
 };
 ACT['plate-reset']=()=>{S.plateSim={lv:12,pity:0,tries:0,gold:0};V.grow.draw();};
 AUTH.renderHeader();
+onAuthStateChanged(fbAuth,user=>{
+ AUTH.fbUser=user;
+ AUTH.renderHeader();
+ if(S.view)redraw(S.view);
+});
 window.addEventListener('hashchange',go);
 go();
 if(DB.url)DB.syncFromCloud().then(ok=>{if(ok)redraw(S.view);});
