@@ -9,17 +9,48 @@ service cloud.firestore {
       return signedIn() && data.ownerUid == request.auth.uid;
     }
 
-    function validPost() {
+    function validImages() {
+      return request.resource.data.images is list
+        && request.resource.data.images.size() <= 3
+        && (request.resource.data.images.size() < 1
+          || (request.resource.data.images[0] is string
+            && request.resource.data.images[0].size() <= 200000
+            && (request.resource.data.images[0].matches('^data:image/webp;base64,[A-Za-z0-9+/=]+$')
+              || request.resource.data.images[0].matches('^https://[A-Za-z0-9.-]+/.*$'))))
+        && (request.resource.data.images.size() < 2
+          || (request.resource.data.images[1] is string
+            && request.resource.data.images[1].size() <= 200000
+            && (request.resource.data.images[1].matches('^data:image/webp;base64,[A-Za-z0-9+/=]+$')
+              || request.resource.data.images[1].matches('^https://[A-Za-z0-9.-]+/.*$'))))
+        && (request.resource.data.images.size() < 3
+          || (request.resource.data.images[2] is string
+            && request.resource.data.images[2].size() <= 200000
+            && (request.resource.data.images[2].matches('^data:image/webp;base64,[A-Za-z0-9+/=]+$')
+              || request.resource.data.images[2].matches('^https://[A-Za-z0-9.-]+/.*$'))));
+    }
+
+    function validBasePost() {
       return signedIn()
         && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.id is string
+        && request.resource.data.id.size() <= 40
         && request.resource.data.author is string
         && request.resource.data.author.size() <= 16
         && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
         && request.resource.data.title.size() <= 80
         && request.resource.data.body is string
         && request.resource.data.body.size() <= 5000
-        && request.resource.data.images is list
-        && request.resource.data.images.size() <= 3;
+        && validImages()
+        && request.resource.data.createdAt is int
+        && request.resource.data.views is int
+        && request.resource.data.views >= 0
+        && request.resource.data.likes is int
+        && request.resource.data.likes >= 0
+        && request.resource.data.dislikes is int
+        && request.resource.data.dislikes >= 0
+        && request.resource.data.comments is list
+        && request.resource.data.comments.size() == 0;
     }
 
     function parentExists(postType, postId) {
@@ -29,61 +60,129 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/decks/$(postId));
     }
 
+    function validViewIncrement() {
+      return signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+        && request.resource.data.views is int
+        && request.resource.data.views == resource.data.views + 1;
+    }
+
     match /gallery/{postId} {
       allow read: if true;
-      allow create: if validPost()
-        && request.resource.data.cat is string;
+      allow create: if validBasePost()
+        && request.resource.data.keys().hasOnly([
+          'id','cat','title','author','ownerUid','body','images',
+          'createdAt','views','likes','dislikes','comments'
+        ])
+        && request.resource.data.id == postId
+        && request.resource.data.id.matches('^g[0-9a-z]+$')
+        && request.resource.data.cat is string
+        && request.resource.data.cat.size() <= 24;
       allow update: if (owns(resource.data)
-          && request.resource.data.ownerUid == resource.data.ownerUid)
-        || (signedIn()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
-          && request.resource.data.views == resource.data.views + 1);
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.keys().hasOnly([
+            'id','cat','title','author','ownerUid','body','images',
+            'createdAt','views','likes','dislikes','comments'
+          ])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images','cat'])
+          && validBasePost())
+        || validViewIncrement();
       allow delete: if owns(resource.data);
     }
 
     match /decks/{postId} {
       allow read: if true;
-      allow create: if validPost()
+      allow create: if validBasePost()
+        && request.resource.data.keys().hasOnly([
+          'id','mode','title','author','ownerUid','c','p','leader','leaderEff',
+          'body','images','createdAt','views','likes','dislikes','comments'
+        ])
+        && request.resource.data.id == postId
+        && request.resource.data.id.matches('^d[0-9a-z]+$')
         && request.resource.data.mode is string
+        && request.resource.data.mode.size() <= 40
         && request.resource.data.c is list
-        && request.resource.data.p is list
         && request.resource.data.c.size() <= 12
-        && request.resource.data.p.size() <= 3;
+        && request.resource.data.p is list
+        && request.resource.data.p.size() <= 3
+        && request.resource.data.leader is int
+        && request.resource.data.leader >= 0
+        && request.resource.data.leader < 90
+        && request.resource.data.leaderEff is string
+        && request.resource.data.leaderEff.size() <= 40;
       allow update: if (owns(resource.data)
-          && request.resource.data.ownerUid == resource.data.ownerUid)
-        || (signedIn()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
-          && request.resource.data.views == resource.data.views + 1);
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.keys().hasOnly([
+            'id','mode','title','author','ownerUid','c','p','leader','leaderEff',
+            'body','images','createdAt','views','likes','dislikes','comments'
+          ])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images'])
+          && validBasePost())
+        || validViewIncrement();
       allow delete: if owns(resource.data);
     }
 
     match /comments/{commentId} {
       allow read: if true;
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'id','author','ownerUid','text','postId','postType','createdAt','likes','dislikes'
+        ])
+        && request.resource.data.id == commentId
+        && commentId.matches('^cm[0-9a-z]+$')
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.author is string
+        && request.resource.data.author.size() <= 16
         && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 300
+        && request.resource.data.createdAt is int
+        && request.resource.data.likes == 0
+        && request.resource.data.dislikes == 0
         && request.resource.data.postId is string
         && request.resource.data.postType in ['g', 'd']
         && parentExists(request.resource.data.postType, request.resource.data.postId);
-      allow update: if owns(resource.data)
-        && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow update: if false;
       allow delete: if owns(resource.data);
+    }
+
+    function validVote(postType, postId, targetType, targetId) {
+      return request.resource.data.postType in ['g', 'd']
+        && request.resource.data.postId is string
+        && parentExists(postType, postId)
+        && ((targetType == 'post' && targetId == '')
+          || (targetType == 'comment'
+            && targetId is string
+            && exists(/databases/$(database)/documents/comments/$(targetId))
+            && get(/databases/$(database)/documents/comments/$(targetId)).data.postType == postType
+            && get(/databases/$(database)/documents/comments/$(targetId)).data.postId == postId));
     }
 
     match /votes/{voteId} {
       allow read: if true;
       allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'targetType','postType','postId','targetId','voterUid','direction'
+        ])
         && request.resource.data.voterUid == request.auth.uid
         && request.resource.data.direction in [-1, 1]
+        && request.resource.data.targetType in ['post', 'comment']
+        && request.resource.data.postType in ['g', 'd']
+        && request.resource.data.postId is string
+        && request.resource.data.targetId is string
+        && validVote(
+          request.resource.data.postType,
+          request.resource.data.postId,
+          request.resource.data.targetType,
+          request.resource.data.targetId
+        )
         && ((request.resource.data.targetType == 'post'
-             && request.resource.data.postType in ['g', 'd']
-             && parentExists(request.resource.data.postType, request.resource.data.postId)
              && voteId == 'p_' + request.resource.data.postType + '_' + request.resource.data.postId + '_' + request.auth.uid)
           || (request.resource.data.targetType == 'comment'
-             && request.resource.data.postType in ['g', 'd']
-             && parentExists(request.resource.data.postType, request.resource.data.postId)
              && voteId == 'c_' + request.resource.data.postType + '_' + request.resource.data.postId + '_' + request.resource.data.targetId + '_' + request.auth.uid));
       allow delete: if signedIn() && resource.data.voterUid == request.auth.uid;
     }
