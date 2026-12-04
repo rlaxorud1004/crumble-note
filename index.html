@@ -571,6 +571,10 @@ import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, updateProfile, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore, collection, doc, setDoc, deleteDoc, updateDoc,
+  increment, onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCGMdTWlQPrM7IsuyUUG3iE9-GELEOyClA",
@@ -583,6 +587,7 @@ const firebaseConfig = {
 };
 const firebaseApp = initializeApp(firebaseConfig);
 const fbAuth = getAuth(firebaseApp);
+const fbDb = getFirestore(firebaseApp);
 setPersistence(fbAuth, browserLocalPersistence).catch(()=>{});
 
 const DATA=(function(){
@@ -1434,43 +1439,88 @@ function hydrateDeckSeed(d){
 }
 
 const DB={
- url:store.get('db_url',''),
+ url:'',
  gallery:(store.get('gallery_posts',[])||[]).filter(p=>!/^g[1-5]$/.test(String(p.id))).map(p=>{const x={...p};delete x.pin;x.comments=(x.comments||[]).map(c=>{const y={...c};delete y.pin;return y;});return x;}),
  decks:(store.get('deck_posts',null)||SEED_DECKS.map(hydrateDeckSeed)).map(p=>{const x={...p};delete x.pin;x.comments=(x.comments||[]).map(c=>{const y={...c};delete y.pin;return y;});return x;}),
- votes:store.get('votes',{}),
- saveLocal(){
-  store.set('gallery_posts',this.gallery);
-  store.set('deck_posts',this.decks);
-  store.set('votes',this.votes);
+ votes:store.get('votes',{}),cloudComments:[],cloudVotes:[],listeners:[],
+ saveLocal(){store.set('gallery_posts',this.gallery);store.set('deck_posts',this.decks);store.set('votes',this.votes);},
+ attachComments(){
+  for(const [type,list] of [['g',this.gallery],['d',this.decks]])for(const post of list){
+   const merged=new Map((post.comments||[]).filter(c=>!c.ownerUid).map(c=>[c.id,c]));
+   this.cloudComments.filter(c=>c.postType===type&&c.postId===post.id).forEach(c=>merged.set(c.id,c));
+   post.comments=[...merged.values()].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  }
  },
- async syncFromCloud(){
-  if(!this.url)return false;
-  try{
-   const base=this.url.replace(/\/+$/,'');
-   const res=await fetch(base+'/crumble_board.json');
-   if(!res.ok)return false;
-   const data=await res.json();
-   if(data){
-    if(Array.isArray(data.gallery))this.gallery=data.gallery.filter(p=>!/^g[1-5]$/.test(String(p.id)));
-    if(Array.isArray(data.decks))this.decks=data.decks;
-    this.saveLocal();
-    if(Array.isArray(data.gallery)&&this.gallery.length!==data.gallery.length)await this.pushToCloud();
-   }
-   return true;
-  }catch(e){return false;}
+ applyCloudVotes(){
+  for(const post of [...this.gallery,...this.decks])if(post.ownerUid){
+   post.likes=0;post.dislikes=0;
+   for(const c of post.comments||[])if(c.ownerUid){c.likes=0;c.dislikes=0;}
+  }
+  const nextVotes={};
+  for(const v of this.cloudVotes){
+   const dir=Number(v.direction);if(![-1,1].includes(dir))continue;
+   const key=v.targetType==='comment'?'cmt:'+v.postType+':'+v.postId+':'+v.targetId+':'+v.voterUid:v.postType+':'+v.postId+':'+v.voterUid;
+   nextVotes[key]=dir;
+   const post=(v.postType==='g'?this.gallery:this.decks).find(p=>p.id===v.postId);
+   const target=v.targetType==='comment'?(post?.comments||[]).find(c=>c.id===v.targetId):post;
+   if(target){if(dir===1)target.likes=(target.likes||0)+1;else target.dislikes=(target.dislikes||0)+1;}
+  }
+  this.votes={...this.votes,...nextVotes};this.saveLocal();
  },
- async pushToCloud(){
+ startRealtime(){
+  if(this.listeners.length)return;
+  const mergePosts=(type,snapshot)=>{
+   const prop=type==='g'?'gallery':'decks';
+   const local=this[prop].filter(p=>!p.ownerUid);
+   const remote=snapshot.docs.map(d=>({...d.data(),id:d.id,comments:[]}));
+   const map=new Map(local.map(p=>[p.id,p]));remote.forEach(p=>map.set(p.id,p));
+   this[prop]=[...map.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+   this.attachComments();this.applyCloudVotes();if(S.view===(type==='g'?'gallery':'decks'))redraw(S.view);
+  };
+  this.listeners.push(onSnapshot(collection(fbDb,'gallery'),s=>mergePosts('g',s),e=>console.warn('갤러리 동기화 오류',e)));
+  this.listeners.push(onSnapshot(collection(fbDb,'decks'),s=>mergePosts('d',s),e=>console.warn('덱 동기화 오류',e)));
+  this.listeners.push(onSnapshot(collection(fbDb,'comments'),s=>{
+   this.cloudComments=s.docs.map(d=>({...d.data(),id:d.id}));this.attachComments();this.applyCloudVotes();
+   if(S.view==='gallery'||S.view==='decks')redraw(S.view);
+  },e=>console.warn('댓글 동기화 오류',e)));
+  this.listeners.push(onSnapshot(collection(fbDb,'votes'),s=>{
+   this.cloudVotes=s.docs.map(d=>d.data());this.applyCloudVotes();
+   if(S.view==='gallery'||S.view==='decks')redraw(S.view);
+  },e=>console.warn('투표 동기화 오류',e)));
+ },
+ async createPost(type,post){
+  const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
+  const data={...post,ownerUid:user.id,comments:[]};delete data.pin;
+  if(JSON.stringify(data).length>800000)throw new Error('사진 용량이 너무 커요. 사진 수를 줄여 다시 등록해 주세요.');
+  await setDoc(doc(fbDb,type==='g'?'gallery':'decks',post.id),data);
+  (type==='g'?this.gallery:this.decks).unshift({...data,comments:[]});this.saveLocal();
+ },
+ async deletePost(type,id){
+  await deleteDoc(doc(fbDb,type==='g'?'gallery':'decks',id));
+  if(type==='g')this.gallery=this.gallery.filter(p=>p.id!==id);else this.decks=this.decks.filter(p=>p.id!==id);
   this.saveLocal();
-  if(!this.url)return;
-  try{
-   const base=this.url.replace(/\/+$/,'');
-   await fetch(base+'/crumble_board.json',{
-    method:'PUT',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({gallery:this.gallery,decks:this.decks,updatedAt:Date.now()})
-   });
-  }catch(e){}
- }
+ },
+ async createComment(type,postId,comment){
+  const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
+  const data={...comment,postType:type,postId,ownerUid:user.id};
+  await setDoc(doc(fbDb,'comments',comment.id),data);
+  const post=(type==='g'?this.gallery:this.decks).find(p=>p.id===postId);
+  if(post){post.comments=post.comments||[];post.comments.push(data);}this.saveLocal();
+ },
+ async deleteComment(id){
+  await deleteDoc(doc(fbDb,'comments',id));
+  for(const p of [...this.gallery,...this.decks])p.comments=(p.comments||[]).filter(c=>c.id!==id);
+  this.saveLocal();
+ },
+ async setVote(targetType,postType,postId,targetId,voterUid,direction){
+  const voteId=targetType==='comment'?'c_'+postType+'_'+postId+'_'+targetId+'_'+voterUid:'p_'+postType+'_'+postId+'_'+voterUid;
+  const ref=doc(fbDb,'votes',voteId);
+  if(direction===0)await deleteDoc(ref);else await setDoc(ref,{targetType,postType,postId,targetId:targetId||'',voterUid,direction});
+ },
+ async incrementViews(type,id){
+  try{await updateDoc(doc(fbDb,type==='g'?'gallery':'decks',id),{views:increment(1)});}catch(e){console.warn('조회수 동기화 실패',e);}
+ },
+ async pushToCloud(){this.saveLocal();}
 };
 DB.saveLocal();
 
@@ -2011,62 +2061,30 @@ ACT['db-sync']=async()=>{const ok=await DB.syncFromCloud();toast(ok?'최신 게�
 ACT['db-clear']=()=>{DB.url='';store.set('db_url','');toast('클라우드 연결을 해제했어요');closeModal();redraw(S.view);};
 ACT['db-export']=async()=>{const ok=await copyText(JSON.stringify({gallery:DB.gallery,decks:DB.decks}));toast(ok?'게시판 데이터를 클립보드에 복사했어요':'복사 실패');};
 
-function handleVote(type,id,dir){
- if(!AUTH.user()){
-  toast('추천/비추천은 로그인 후 이용할 수 있어요!');
-  openAuthModal('login');
-  return;
- }
- const item=(type==='g'?DB.gallery:DB.decks).find(x=>x.id===id);
- if(!item)return;
- const vk=type+':'+id+':'+AUTH.voterKey(),cur=DB.votes[vk]||0;
- if(cur===dir){
-  if(dir===1)item.likes=Math.max(0,(item.likes||0)-1);
-  else item.dislikes=Math.max(0,(item.dislikes||0)-1);
-  delete DB.votes[vk];
-  toast(dir===1?'이 글의 추천을 취소했어요.':'이 글의 비추천을 취소했어요.');
- }else{
-  if(cur===1)item.likes=Math.max(0,(item.likes||0)-1);
-  if(cur===-1)item.dislikes=Math.max(0,(item.dislikes||0)-1);
-  if(dir===1)item.likes=(item.likes||0)+1;
-  else item.dislikes=(item.dislikes||0)+1;
-  DB.votes[vk]=dir;
-  toast(dir===1?'이 글을 추천했어요! (다시 누르면 취소)':'이 글을 비추천했어요. (다시 누르면 취소)');
- }
- DB.pushToCloud();
- if(type==='g')openGalleryPost(id,false);
- else openDeckPost(id,false);
- redraw(S.view);
+async function handleVote(type,id,dir){
+ const user=AUTH.user();if(!user){toast('추천/비추천은 로그인 후 이용할 수 있어요!');openAuthModal('login');return;}
+ const item=(type==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
+ const vk=type+':'+id+':'+user.id,cur=DB.votes[vk]||0,next=cur===dir?0:dir;
+ try{await DB.setVote('post',type,id,'',user.id,next);}catch(e){toast('투표를 저장하지 못했어요. Firestore 규칙을 확인해 주세요.');return;}
+ if(cur===1)item.likes=Math.max(0,(item.likes||0)-1);if(cur===-1)item.dislikes=Math.max(0,(item.dislikes||0)-1);
+ if(next===1)item.likes=(item.likes||0)+1;if(next===-1)item.dislikes=(item.dislikes||0)+1;
+ if(next)DB.votes[vk]=next;else delete DB.votes[vk];DB.saveLocal();
+ toast(next===0?'투표를 취소했어요.':next===1?'이 글을 추천했어요!':'이 글을 비추천했어요.');
+ if(type==='g')openGalleryPost(id,false);else openDeckPost(id,false);redraw(S.view);
 }
 ACT.vote=t=>handleVote(t.dataset.t,t.dataset.id,+t.dataset.dir);
 
-function handleCmtVote(type,id,cid,dir){
- if(!AUTH.user()){
-  toast('댓글 추천/비추천은 로그인 후 이용할 수 있어요!');
-  openAuthModal('login');
-  return;
- }
- const item=(type==='g'?DB.gallery:DB.decks).find(x=>x.id===id);
- if(!item)return;
- const cm=(item.comments||[]).find(x=>x.id===cid);
- if(!cm)return;
- const vk='cmt:'+type+':'+id+':'+cid+':'+AUTH.voterKey(),cur=DB.votes[vk]||0;
- if(cur===dir){
-  if(dir===1)cm.likes=Math.max(0,(cm.likes||0)-1);
-  else cm.dislikes=Math.max(0,(cm.dislikes||0)-1);
-  delete DB.votes[vk];
-  toast('댓글 투표를 취소했어요.');
- }else{
-  if(cur===1)cm.likes=Math.max(0,(cm.likes||0)-1);
-  if(cur===-1)cm.dislikes=Math.max(0,(cm.dislikes||0)-1);
-  if(dir===1)cm.likes=(cm.likes||0)+1;
-  else cm.dislikes=(cm.dislikes||0)+1;
-  DB.votes[vk]=dir;
-  toast(dir===1?'댓글을 추천했어요!':'댓글을 비추천했어요.');
- }
- DB.pushToCloud();
- if(type==='g')openGalleryPost(id,false);
- else openDeckPost(id,false);
+async function handleCmtVote(type,id,cid,dir){
+ const user=AUTH.user();if(!user){toast('댓글 추천/비추천은 로그인 후 이용할 수 있어요!');openAuthModal('login');return;}
+ const item=(type==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
+ const cm=(item.comments||[]).find(x=>x.id===cid);if(!cm)return;
+ const vk='cmt:'+type+':'+id+':'+cid+':'+user.id,cur=DB.votes[vk]||0,next=cur===dir?0:dir;
+ try{await DB.setVote('comment',type,id,cid,user.id,next);}catch(e){toast('댓글 투표를 저장하지 못했어요. Firestore 규칙을 확인해 주세요.');return;}
+ if(cur===1)cm.likes=Math.max(0,(cm.likes||0)-1);if(cur===-1)cm.dislikes=Math.max(0,(cm.dislikes||0)-1);
+ if(next===1)cm.likes=(cm.likes||0)+1;if(next===-1)cm.dislikes=(cm.dislikes||0)+1;
+ if(next)DB.votes[vk]=next;else delete DB.votes[vk];DB.saveLocal();
+ toast(next===0?'댓글 투표를 취소했어요.':next===1?'댓글을 추천했어요!':'댓글을 비추천했어요.');
+ if(type==='g')openGalleryPost(id,false);else openDeckPost(id,false);
 }
 ACT['cmt-vote']=t=>handleCmtVote(t.dataset.t,t.dataset.id,t.dataset.cid,+t.dataset.dir);
 
@@ -2094,7 +2112,7 @@ function renderCommentList(type,postId,cmts){
 const GAL_CATS=['전체','공략/팁','스크린샷/자랑','자유/잡담','질문','팬아트'];
 function openGalleryPost(id,incView=true){
  const p=DB.gallery.find(x=>x.id===id);if(!p)return;
- if(incView){p.views=(p.views||0)+1;DB.pushToCloud();redraw('gallery');}
+ if(incView){p.views=(p.views||0)+1;DB.incrementViews('g',p.id);DB.saveLocal();redraw('gallery');}
  const u=AUTH.user();
  const v=DB.votes['g:'+p.id+':'+AUTH.voterKey()]||0;
  const cmts=p.comments||[];
@@ -2149,8 +2167,10 @@ function openGalleryComposer(){
 
 CHG['gal-files']=async t=>{
  const files=Array.from(t.files||[]);
- for(const f of files.slice(0,4)){
-  try{const url=await compressImageFile(f,820,0.8);S.draftImgs.push(url);}catch(e){}
+ for(const f of files.slice(0,3)){
+  try{const url=await compressImageFile(f,720,0.68);
+   if(S.draftImgs.length<3&&S.draftImgs.reduce((n,x)=>n+x.length,0)+url.length<600000)S.draftImgs.push(url);
+   else toast('사진은 최대 3장, 합계 용량 제한 안에서 첨부할 수 있어요.');}catch(e){}
  }
  renderDraftImgs();
 };
@@ -2165,29 +2185,17 @@ function renderDraftImgs(){
  box.innerHTML=S.draftImgs.map((src,i)=>`<div class="img-prev"><img src="${src}" alt=""><button type="button" data-act="gal-rm-img" data-i="${i}">✕</button></div>`).join('');
 }
 
-SUB['new-gal']=f=>{
+SUB['new-gal']=async f=>{
+ const user=AUTH.user();if(!user){toast('로그인이 필요해요.');openAuthModal('login');return;}
  const el=f.elements;
- const post={
-  id:'g'+Date.now().toString(36),
-  cat:el.cat.value,
-  title:el.title.value.trim(),
-  author:AUTH.user().nick,
-  ownerUid:AUTH.user().id,
-  body:el.body.value.trim(),
-  images:[...S.draftImgs],
-  createdAt:Date.now(),
-  views:1,likes:0,dislikes:0,comments:[]
- };
- DB.gallery.unshift(post);
- DB.pushToCloud();
- closeModal();
- redraw('gallery');
- toast('게시글이 등록되었어요!');
+ const post={id:'g'+Date.now().toString(36),cat:el.cat.value,title:el.title.value.trim(),author:user.nick,ownerUid:user.id,body:el.body.value.trim(),images:[...S.draftImgs],createdAt:Date.now(),views:1,likes:0,dislikes:0,comments:[]};
+ try{await DB.createPost('g',post);closeModal();redraw('gallery');toast('게시글이 등록되었어요!');}
+ catch(e){toast(e.message||'게시글을 저장하지 못했어요. Firestore 규칙을 확인해 주세요.');}
 };
 
 V.gallery={
  html(){
-  return `<section class="page-head"><div class="page-head-row"><div><span class="eyebrow">커뮤니티</span><h1>쿠럼블 갤러리</h1></div><div class="row"><button type="button" class="btn sm" data-act="db-config">${IC.cloud} ${DB.url?'클라우드 연결됨':'DB 연결 설정'}</button><button type="button" class="btn pri" data-act="gal-write">+ 글쓰기</button></div></div><p class="lede">공략, 뽑기 자랑, 스크린샷, 질문을 자유롭게 올리고 댓글과 따봉(추천)·역다봉(비추천)으로 소통하세요.</p></section>
+  return `<section class="page-head"><div class="page-head-row"><div><span class="eyebrow">커뮤니티</span><h1>쿠럼블 갤러리</h1></div><div class="row"><span class="fine">Firebase 실시간 게시판</span><button type="button" class="btn pri" data-act="gal-write">+ 글쓰기</button></div></div><p class="lede">공략, 뽑기 자랑, 스크린샷, 질문을 자유롭게 올리고 댓글과 따봉(추천)·역다봉(비추천)으로 소통하세요.</p></section>
   <div class="card board-bar">
    <div class="board-top">
     <div class="seg" role="tablist" aria-label="기간 필터">${[['all','전체'],['month','월'],['week','주'],['day','일']].map(x=>`<button type="button" role="tab" data-act="gal-period" data-v="${x[0]}" aria-selected="${S.galPeriod===x[0]}">${x[1]}</button>`).join('')}</div>
@@ -2245,7 +2253,7 @@ ACT['gal-write']=()=>openGalleryComposer();
 const DECK_MODES=['전체','메인 스테이지','일일던전','크럼블 던전','길드 토벌전','부스러기 쟁탈전','아레나 / 와글와글','차원의 이면 / 무한의 탑'];
 function openDeckPost(id,incView=true){
  const d=DB.decks.find(x=>x.id===id);if(!d)return;
- if(incView){d.views=(d.views||0)+1;DB.pushToCloud();redraw('decks');}
+ if(incView){d.views=(d.views||0)+1;DB.incrementViews('d',d.id);DB.saveLocal();redraw('decks');}
  const u=AUTH.user();
  const v=DB.votes['d:'+d.id+':'+AUTH.voterKey()]||0;
  const cs=(d.c||[]).map(i=>D.cookies[i]).filter(Boolean);
@@ -2348,7 +2356,7 @@ ACT['dd-push-c']=()=>{const v=$('#dd-add-c').value;if(v==='')return;const idx=+v
 ACT['dd-push-p']=()=>{const v=$('#dd-add-p').value;if(v==='')return;const idx=+v;if(!S.draftDeck.p.includes(idx)&&S.draftDeck.p.length<3)S.draftDeck.p.push(idx);renderDraftDeck();};
 ACT['dd-rm']=t=>{const arr=S.draftDeck[t.dataset.t],k=arr.indexOf(+t.dataset.i);if(k>=0)arr.splice(k,1);renderDraftDeck();};
 
-SUB['new-deck']=f=>{
+SUB['new-deck']=async f=>{
  if(!S.draftDeck.c.length){toast('최소 1명 이상의 쿠키를 편성해 주세요');return;}
  const el=f.elements;
  const ldr=S.draftDeck.leader!=null&&S.draftDeck.c.includes(S.draftDeck.leader)?S.draftDeck.leader:S.draftDeck.c[0];
@@ -2367,52 +2375,39 @@ SUB['new-deck']=f=>{
   createdAt:Date.now(),
   views:1,likes:0,dislikes:0,comments:[]
  };
- DB.decks.unshift(post);
- DB.pushToCloud();
- closeModal();
- redraw('decks');
- toast('덱이 공유 게시판에 등록되었어요!');
+ try{await DB.createPost('d',post);closeModal();redraw('decks');toast('덱이 공유 게시판에 등록되었어요!');}
+ catch(e){toast(e.message||'덱을 저장하지 못했어요. Firestore 규칙을 확인해 주세요.');}
 };
 
-SUB['add-cmt']=f=>{
+SUB['add-cmt']=async f=>{
  const u=AUTH.user();
  if(!u){toast('댓글 작성은 로그인 후 이용할 수 있어요.');openAuthModal('login');return;}
  const ty=f.dataset.t,id=f.dataset.id,el=f.elements;
  const item=(ty==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
  item.comments=item.comments||[];
- item.comments.push({
-  id:'cm'+Date.now().toString(36),
-  author:u.nick,
-  ownerUid:u.id,
-  text:el.text.value.trim(),
-  createdAt:Date.now()
- });
- DB.pushToCloud();
- if(ty==='g')openGalleryPost(id,false);
- else openDeckPost(id,false);
- redraw(S.view);
- toast('댓글이 등록되었어요');
+ const comment={id:'cm'+Date.now().toString(36),author:u.nick,ownerUid:u.id,text:el.text.value.trim(),createdAt:Date.now(),likes:0,dislikes:0};
+ try{await DB.createComment(ty,id,comment);}catch(e){toast('댓글을 저장하지 못했어요. Firestore 규칙을 확인해 주세요.');return;}
+ if(ty==='g')openGalleryPost(id,false);else openDeckPost(id,false);
+ redraw(S.view);toast('댓글이 등록되었어요');
 };
-ACT['del-cmt']=t=>{
+ACT['del-cmt']=async t=>{
  const ty=t.dataset.t,id=t.dataset.id,cid=t.dataset.cid,u=AUTH.user();
  if(!u){toast('로그인이 필요해요.');return;}
  const item=(ty==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
  const cm=(item.comments||[]).find(x=>x.id===cid);if(!cm)return;
  if(cm.ownerUid!==u.id){toast('내가 작성한 댓글만 삭제할 수 있어요.');return;}
- item.comments=item.comments.filter(x=>x.id!==cid);
- DB.pushToCloud();
+ try{await DB.deleteComment(cid);}catch(e){toast('댓글을 삭제하지 못했어요.');return;}
  if(ty==='g')openGalleryPost(id,false);else openDeckPost(id,false);
  redraw(S.view);toast('댓글을 삭제했어요');
 };
-ACT['del-post']=t=>{
+ACT['del-post']=async t=>{
  const ty=t.dataset.t,id=t.dataset.id,u=AUTH.user();
  if(!u){toast('로그인이 필요해요.');return;}
  const list=ty==='g'?DB.gallery:DB.decks;
  const item=list.find(x=>x.id===id);if(!item)return;
  if(item.ownerUid!==u.id){toast('내가 작성한 게시글만 삭제할 수 있어요.');return;}
- if(ty==='g')DB.gallery=DB.gallery.filter(x=>x.id!==id);
- else DB.decks=DB.decks.filter(x=>x.id!==id);
- DB.pushToCloud();closeModal();redraw(S.view);toast('게시글을 삭제했어요');
+ try{await DB.deletePost(ty,id);}catch(e){toast('게시글을 삭제하지 못했어요.');return;}
+ closeModal();redraw(S.view);toast('게시글을 삭제했어요');
 };
 
 V.decks={
@@ -3017,7 +3012,7 @@ onAuthStateChanged(fbAuth,user=>{
 });
 window.addEventListener('hashchange',go);
 go();
-if(DB.url)DB.syncFromCloud().then(ok=>{if(ok)redraw(S.view);});
+DB.startRealtime();
 })();
 </script>
 </body></html>
