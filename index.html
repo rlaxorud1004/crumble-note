@@ -2599,7 +2599,7 @@ SUB['new-gal']=async f=>{
 
 V.gallery={
  html(){
-  return `<section class="page-head"><div class="page-head-row"><div><span class="eyebrow">커뮤니티</span><h1>쿠럼블 갤러리</h1></div><div class="row"><span class="fine">Firebase 실시간 게시판</span><button type="button" class="btn pri" data-act="gal-write">+ 글쓰기</button></div></div><p class="lede">공략, 뽑기 자랑, 스크린샷, 질문을 자유롭게 올리고 댓글과 따봉(추천)·역다봉(비추천)으로 소통하세요.</p></section>
+  return `<section class="page-head"><div class="page-head-row"><div><span class="eyebrow">커뮤니티</span><h1>크럼블 갤러리</h1></div><div class="row"><span class="fine">Firebase 실시간 게시판</span><button type="button" class="btn pri" data-act="gal-write">+ 글쓰기</button></div></div><p class="lede">공략, 뽑기 자랑, 스크린샷, 질문을 자유롭게 올리고 댓글과 추천·비추천으로 소통하세요.</p></section>
   <div class="card board-bar">
    <div class="board-top">
     <div class="seg" role="tablist" aria-label="기간 필터">${[['all','전체'],['month','월'],['week','주'],['day','일']].map(x=>`<button type="button" role="tab" data-act="gal-period" data-v="${x[0]}" aria-selected="${S.galPeriod===x[0]}">${x[1]}</button>`).join('')}</div>
