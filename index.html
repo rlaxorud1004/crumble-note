@@ -3082,13 +3082,16 @@ function runeRunTrial(cfg){
   spent+=cost;tries++;
   const rolled=[];
   for(let i=0;i<open;i++)rolled.push(runePick());
-  for(let i=0;i<rolled.length;i++){
-   while(gi<cfg.goals.length&&counts[gi]>=cfg.goals[gi].need)gi++;
-   if(gi>=cfg.goals.length)break;
-   const g=cfg.goals[gi],x=rolled[i];
-   const min=RUNE_RARITY.indexOf(g.rarity);
-   if(x.effect===g.effect&&x.rank>=min){
-    counts[gi]++;locked++;
+  const used=rolled.map(function(){return false;});
+  for(let goalIndex=0;goalIndex<cfg.goals.length;goalIndex++){
+   const g=cfg.goals[goalIndex],min=RUNE_RARITY.indexOf(g.rarity);
+   let needed=Math.max(0,g.need-counts[goalIndex]);
+   for(let i=0;i<rolled.length&&needed>0;i++){
+    if(used[i])continue;
+    const x=rolled[i];
+    if(x.effect===g.effect&&x.rank>=min){
+     used[i]=true;counts[goalIndex]++;locked++;needed--;
+    }
    }
   }
   if(locked>=cfg.slots){
@@ -3125,6 +3128,7 @@ function readRuneConfig(){
   const rarity=document.getElementById("rg-rarity-"+i).value;
   const need=grVal("rg-need-"+i,1),have=grVal("rg-have-"+i,0);
   if(!Number.isInteger(need)||!Number.isInteger(have)||need<1||need>slots||have<0||have>need)throw new Error("목표 옵션의 필요 칸 수와 이미 맞춘 칸 수를 확인해 주세요.");
+  if(effect==="haste"&&rarity!=="SR"&&rarity!=="SSR")throw new Error("스킬가속 증가는 SR 또는 SSR 등급에서만 등장합니다.");
   goals.push({effect:effect,rarity:rarity,need:need,have:have,rate:runeGoalRate(effect,rarity)});
  }
  if(!Number.isInteger(slots)||slots<4||slots>8)throw new Error("슈가룬 칸 수를 확인해 주세요.");
@@ -3141,7 +3145,7 @@ function runRuneCalculator(){
  const out=document.getElementById("rune-results");if(!out)return;
  try{
   const cfg=readRuneConfig();
-  const samples=1000,results=[];
+  const samples=5000,results=[];
   let completed=0,within=0;
   for(let i=0;i<samples;i++){
    const r=runeRunTrial(cfg);results.push(r);
@@ -3161,7 +3165,7 @@ function runRuneCalculator(){
  }catch(e){out.innerHTML='<div class="pathg">'+esc(e.message||"입력값을 확인해 주세요.")+'</div>';}
 }
 function renderRuneTab(){
- return '<div class="card"><div class="card-h"><h2>슈가룬 세공 계산기</h2><span class="pill ok">공식 확률표 반영 · 2026-10-14</span></div><p class="fine" style="margin-bottom:12px">칸 수, 목표 옵션, 최소 등급, 이미 확보한 옵션을 입력하면 세공 횟수와 룬결정 소모량을 반복 시뮬레이션합니다. 목표 옵션은 확률이 낮은 순서로 자동 진행합니다.</p><div class="calc3"><div class="field"><label for="r-slots">전체 세공 칸 수</label><select class="sel" id="r-slots">'+grOptionList([[4,"4칸"],[6,"6칸"],[8,"8칸"]],8)+'</select></div>'+grInput("r-other-lock","목표 외 잠금 칸 수",0,'min="0" max="8" step="1"')+grInput("r-budget","보유 룬결정 예산",0,'min="0" step="1"')+'</div><div class="stack" style="margin-top:14px">'+[0,1,2].map(runeGoalRow).join("")+'</div><div class="card" style="padding:12px;margin-top:14px;background:var(--surface-2)"><b>세공 할인</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input id="r-research7" type="checkbox"> 연구 7 할인 5%</label><label class="fine"><input id="r-research14" type="checkbox"> 연구 14 할인 5%</label><label class="fine"><input id="r-membership" type="checkbox"> 슈가코팅 멤버십 10%</label></div><p class="fine" style="margin-top:6px">잠금 칸 수별 기본 비용: 0~7칸 잠금 기준 20 / 40 / 80 / 120 / 180 / 240 / 300 / 400. 할인은 합산 최대 20%로 적용합니다.</p></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="rune-calc">세공 비용 계산하기</button></div><div id="rune-results" style="margin-top:14px"></div><p class="fine" style="margin-top:14px">확률 출처: <a href="https://cs-cookieruncrumble.devsisters.com/hc/ko/articles/60508500007449-%EC%8A%88%EA%B0%80%EB%A3%AC-%ED%94%8C%EB%A0%88%EC%9D%B4%ED%8A%B8-%EA%B0%95%ED%99%94-%ED%99%95%EB%A5%A0-%EC%A0%95%EB%B3%B4-%EC%95%88%EB%82%B4" target="_blank" rel="noopener noreferrer">데브시스터즈 공식 확률 안내 ↗</a>. 공식 표의 소수점 합계는 반올림으로 100%와 미세하게 다를 수 있어 시뮬레이션에서는 정규화합니다.</p></div>';
+ return '<div class="card"><div class="card-h"><h2>슈가룬 세공 계산기</h2><span class="pill ok">공식 확률표 반영 · 2026-10-14</span></div><p class="fine" style="margin-bottom:12px">칸 수, 목표 옵션, 최소 등급, 이미 확보한 옵션을 입력하면 세공 횟수와 룬결정 소모량을 반복 시뮬레이션합니다. 목표 옵션은 확률이 낮은 순서로 자동 진행합니다.</p><div class="calc3"><div class="field"><label for="r-slots">전체 세공 칸 수</label><select class="sel" id="r-slots">'+grOptionList([[1,"1칸 · 1성"],[2,"2칸 · 2성"],[3,"3칸 · 4성"],[4,"4칸 · 6성"],[6,"6칸 · 8성"],[8,"8칸 · 10성"]],8)+'</select></div>'+grInput("r-other-lock","목표 외 잠금 칸 수",0,'min="0" max="8" step="1"')+grInput("r-budget","보유 룬결정 예산",0,'min="0" step="1"')+'</div><div class="stack" style="margin-top:14px">'+[0,1,2].map(runeGoalRow).join("")+'</div><div class="card" style="padding:12px;margin-top:14px;background:var(--surface-2)"><b>세공 할인</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input id="r-research7" type="checkbox"> 연구 7 할인 5%</label><label class="fine"><input id="r-research14" type="checkbox"> 연구 14 할인 5%</label><label class="fine"><input id="r-membership" type="checkbox"> 슈가코팅 멤버십 10%</label></div><p class="fine" style="margin-top:6px">잠금 칸 수별 기본 비용: 0~7칸 잠금 기준 20 / 40 / 80 / 120 / 180 / 240 / 300 / 400. 할인은 합산 최대 20%로 적용합니다.</p></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="rune-calc">세공 비용 계산하기</button></div><div id="rune-results" style="margin-top:14px"></div><p class="fine" style="margin-top:14px">확률 출처: <a href="https://cs-cookieruncrumble.devsisters.com/hc/ko/articles/60508500007449-%EC%8A%88%EA%B0%80%EB%A3%AC-%ED%94%8C%EB%A0%88%EC%9D%B4%ED%8A%B8-%EA%B0%95%ED%99%94-%ED%99%95%EB%A5%A0-%EC%A0%95%EB%B3%B4-%EC%95%88%EB%82%B4" target="_blank" rel="noopener noreferrer">데브시스터즈 공식 확률 안내 ↗</a>. 공식 표의 소수점 합계는 반올림으로 100%와 미세하게 다를 수 있어 시뮬레이션에서는 정규화합니다.</p></div>';
 }
 const PLATE_RATES=[
  [0,0,0,90,10],[0,0,5,85,10],[0,0,10,80,10],[0,0,15,75,10],[0,0,45,50,5],
@@ -3170,17 +3174,21 @@ const PLATE_RATES=[
  [5,24,58.5,12,0.5],[6,28,55.5,10,0.5],[7,32,52.7,8,0.3],[8,36,49.8,6,0.2],[10,39,48.9,2,0.1],
  [11,42,44.9,2,0.1],[12,43,42.9,2,0.1],[13,44,40.9,2,0.1],[14,45,38.9,2,0.1],[15,46,36.9,2,0.1]
 ];
-const PLATE_MATERIAL_COST=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,25];
-const PLATE_REPAIR_COST={15:20,16:20,17:30,18:40,19:50};
+const PLATE_MATERIAL_COST=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,25,26,27,28,29,31];
+const PLATE_DOWN_PROTECT_COST=[0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,3,3,4,4,4,5,5,5,5,5];
+const PLATE_BREAK_PROTECT_COST={15:2,16:2,17:3,18:4,19:5,20:5,21:5,22:5,23:5,24:5};
+const PLATE_REPAIR_COST={15:20,16:20,17:30,18:40,19:50,20:60,21:65,22:70,23:75,24:80};
 function platePityCap(level){
  if(level<=3)return 20;if(level<=8)return 40;if(level<=13)return 60;return 80;
 }
 function plateDownSyrup(level){
- if(level<10)return 0;if(level===10)return 1;if(level<=14)return 2;if(level<=16)return 3;return 4;
+ return PLATE_DOWN_PROTECT_COST[level]||0;
 }
 function plateInputCost(level){
- if(level<=19)return PLATE_MATERIAL_COST[level];
- return grVal("p-mat-"+level,0);
+ return PLATE_MATERIAL_COST[level]||0;
+}
+function plateBreakSyrup(level){
+ return PLATE_BREAK_PROTECT_COST[level]||0;
 }
 function plateRepairCost(level){
  if(PLATE_REPAIR_COST[level]!=null)return PLATE_REPAIR_COST[level];
@@ -3202,7 +3210,7 @@ function plateTrial(cfg){
   }
   let rates=PLATE_RATES[level].slice();
   if(cfg.preventDown&&level>=10){rates[2]+=rates[1];rates[1]=0;syrup+=plateDownSyrup(level);}
-  if(cfg.preventBreak&&level>=15){rates[2]+=rates[0];rates[0]=0;syrup+=5;}
+  if(cfg.preventBreak&&level>=15){rates[2]+=rates[0];rates[0]=0;syrup+=plateBreakSyrup(level);}
   let roll=Math.random()*100,idx=0;
   while(idx<4&&roll>=rates[idx]){roll-=rates[idx];idx++;}
   if(idx===3){level+=1;pity=Math.max(0,pity-cap);}
@@ -3242,12 +3250,11 @@ function runPlateCalculator(){
  }catch(e){out.innerHTML='<div class="pathg">'+esc(e.message||"입력값을 확인해 주세요.")+'</div>';}
 }
 function renderPlateTab(){
- const highFields=[];
- for(let lv=20;lv<=24;lv++){
-  highFields.push(grInput("p-mat-"+lv,"+"+lv+"→+"+(lv+1)+" 초코강",0,'min="0" step="1" placeholder="확인한 수치 입력"'));
-  highFields.push(grInput("p-repair-"+lv,"+"+lv+" 파괴 복구 시럽쇳물",0,'min="0" step="1" placeholder="복구 사용 시 입력"'));
- }
- return '<div class="card"><div class="card-h"><h2>플레이트 강화 계산기</h2><span class="pill ok">공식 확률표 반영 · +0~+24</span></div><p class="fine" style="margin-bottom:12px">강화 성공(+1), 대성공(+2), 유지, 하락(-1), 파괴(-2)을 공식 단계별 확률로 시뮬레이션합니다. 천장 누적 횟수와 하락·파괴 방지 설정도 반영합니다.</p><div class="calc3">'+grInput("p-start","현재 강화 단계 (+0~+24)",15,'min="0" max="24" step="1"')+grInput("p-target","목표 강화 단계 (+1~+25)",20,'min="1" max="25" step="1"')+grInput("p-pity","현재 천장 누적 횟수",0,'min="0" step="1"')+'</div><div class="card" style="padding:12px;background:var(--surface-2);margin-top:12px"><b>보호 설정</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input type="checkbox" id="p-down" checked> 하락 방지</label><label class="fine"><input type="checkbox" id="p-break"> 파괴 방지</label><label class="fine"><input type="checkbox" id="p-repair" checked> 파괴 시 복구</label></div><p class="fine" style="margin-top:6px">하락 방지: +10부터 단계별 시럽쇳물 1~4개 · 파괴 방지: +15부터 시도당 5개. 파괴 복구를 선택하면 해당 단계 복구 비용이 추가됩니다.</p></div><details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">고급 입력 · +20 이상 재료 비용</summary><p class="fine" style="margin:8px 0">공식 공개 자료에서 확인되지 않은 +20 이상 재료 비용은 직접 입력해야 계산합니다. 확인하지 않은 값을 임의로 채우지 않았습니다.</p><div class="calc3">'+highFields.join("")+'</div></details><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="plate-calc">강화 비용 시뮬레이션</button></div><div id="plate-results" style="margin-top:14px"></div><div style="overflow:auto;margin-top:14px"><table class="tbl"><thead><tr><th>현재 단계</th><th>유지</th><th>성공 +1</th><th>대성공 +2</th><th>하락</th><th>파괴</th></tr></thead><tbody>'+PLATE_RATES.map(function(r,i){return '<tr><td>+'+i+'</td>'+[2,3,4,1,0].map(function(j){return '<td>'+r[j]+'%</td>';}).join("")+'</tr>';}).join("")+'</tbody></table></div><p class="fine" style="margin-top:12px">천장 기준: +1~+4 20회, +5~+9 40회, +10~+14 60회, +15 이상 80회. 천장 도달 시 대성공 확률은 유지하고 최소 +1 성공이 보장됩니다. 확률은 데브시스터즈 공식 안내 기준입니다.</p><p class="fine">복구 비용은 +15~+19 확인값만 내장했습니다. +20 이상에서 파괴 복구를 사용하려면 고급 입력란에 수치를 추가하거나 파괴 방지를 켜 주세요.</p></div>';
+ const rates=PLATE_RATES.map(function(r,i){
+  const costs=PLATE_MATERIAL_COST[i];
+  return '<tr><td>+'+i+'</td>'+[2,3,4,1,0].map(function(j){return '<td>'+r[j]+'%</td>';}).join("")+'<td>'+costs+'</td><td>'+(plateDownSyrup(i)||"—")+'</td><td>'+(plateBreakSyrup(i)||"—")+'</td><td>'+(PLATE_REPAIR_COST[i]||"—")+'</td></tr>';
+ }).join("");
+ return '<div class="card"><div class="card-h"><h2>플레이트 강화 계산기</h2><span class="pill ok">+0~+24 단계 지원</span></div><p class="fine" style="margin-bottom:12px">현재 단계·목표 단계·천장 누적을 입력하면 단계별 확률과 보호 전략에 따른 평균 재료 소모량을 시뮬레이션합니다.</p><div class="calc3">'+grInput("p-start","현재 강화 단계 (+0~+24)",15,'min="0" max="24" step="1"')+grInput("p-target","목표 강화 단계 (+1~+25)",20,'min="1" max="25" step="1"')+grInput("p-pity","현재 천장 누적 횟수",0,'min="0" step="1"')+'</div><div class="card" style="padding:12px;background:var(--surface-2);margin-top:12px"><b>보호 설정</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input type="checkbox" id="p-down" checked> 하락 방지</label><label class="fine"><input type="checkbox" id="p-break"> 박살 방지</label><label class="fine"><input type="checkbox" id="p-repair" checked> 박살 시 복구</label></div><p class="fine" style="margin-top:6px">하락 방지: +10부터 단계에 따라 시럽쇳물 1~5개. 박살 방지: +15부터 2~5개. 복구 비용은 박살이 발생했을 때만 계산합니다.</p></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="plate-calc">강화 비용 시뮬레이션</button></div><div id="plate-results" style="margin-top:14px"></div><div style="overflow:auto;margin-top:14px"><table class="tbl"><thead><tr><th>시작 단계</th><th>유지</th><th>성공 +1</th><th>대성공 +2</th><th>하락</th><th>박살</th><th>초코강</th><th>하락 방지</th><th>박살 방지</th><th>복구</th></tr></thead><tbody>'+rates+'</tbody></table></div><p class="fine" style="margin-top:12px">확률 출처: +0~+19는 데브시스터즈 공식 확률표, +20~+24는 1.7.002 클라이언트 추출 자료를 참조한 비공식 자료입니다. +20 이상은 1.8.002에서 변경 여부를 별도 확인하지 못했습니다.</p><p class="fine">천장 기준은 구간별 20 / 40 / 60 / 80회로 계산합니다. 확정 강화는 +1 성공을 보장하며 대성공 확률은 유지하고, 하락·박살 방지 비용은 면제합니다. 대성공 시 초코강 환급은 환급률·정수 처리의 최신 근거가 확인되지 않아 이 계산에 포함하지 않았습니다. 실제 비용과 차이가 날 수 있습니다.</p></div>';
 }
 function getStagePowerRecords(){
  const saved=store.get("stage_power_data_v1",[]);
@@ -3277,7 +3284,8 @@ function stageCurrentKey(){
 }
 function renderStageLive(){
  const out=document.getElementById("stage-results");if(!out)return;
- const current=grVal("st-current",0),required=grVal("st-required",0);
+ const reqEl=$("#st-required");
+ const current=grVal("st-current",0),required=(reqEl&&reqEl.dataset.stageKey===stageCurrentKey())?grVal("st-required",0):0;
  const reqAcc=grVal("st-req-acc",NaN),myAcc=grVal("st-my-acc",NaN);
  const reqFocus=grVal("st-req-focus",NaN),myFocus=grVal("st-my-focus",NaN);
  let html="";
@@ -3356,7 +3364,11 @@ V.grow={
     if(rate&&effect&&rarity)rate.textContent="해당 옵션 1칸 등장 확률: "+runeGoalRate(effect.value,rarity.value).toFixed(4)+"%";
    });
   }
-  if(S.grTab==="stage")renderStageLive();
+  if(S.grTab==="stage"){
+   const req=$("#st-required");
+   if(req&&!req.dataset.stageKey)req.dataset.stageKey=stageCurrentKey();
+   renderStageLive();
+  }
  }
 };
 ACT["gr-tab"]=function(t){S.grTab=t.dataset.v;V.grow.draw();};
@@ -3371,6 +3383,7 @@ ACT["st-save"]=function(){
 };
 ACT["st-reset"]=function(){
  $("#st-chapter").value=1;$("#st-number").value=1;$("#st-required").value=0.0000016;
+ $("#st-required").dataset.stageKey="1-1";
  $("#st-req-acc").value=0;$("#st-req-focus").value=0;renderStageLive();
 };
 ACT["st-load"]=function(){
@@ -3380,6 +3393,7 @@ ACT["st-load"]=function(){
  const p=rec.stage.split("-");
  $("#st-chapter").value=p[0];$("#st-number").value=p[1];$("#st-required").value=rec.powerG;
  $("#st-req-acc").value=rec.accuracy||0;$("#st-req-focus").value=rec.focus||0;
+ $("#st-required").dataset.stageKey=key;
  renderStageLive();
 };
 ACT["st-delete"]=function(){
@@ -3396,7 +3410,20 @@ ACT["st-import"]=function(){
  try{const n=stageImport();if(n){toast(n+"개 스테이지 기록을 가져왔습니다.");V.grow.draw();}}
  catch(e){toast(e.message||"JSON을 읽지 못했습니다.");}
 };
-INP["stage-live"]=function(){renderStageLive();};
+function onStageLiveInput(input){
+ if(input&&(input.id==="st-chapter"||input.id==="st-number")){
+  const next=stageCurrentKey(),req=$("#st-required");
+  if(req&&req.dataset.stageKey!==next){
+   req.dataset.stageKey=next;
+   const saved=getStagePowerRecords().find(function(x){return x.stage===next;});
+   req.value=saved?String(saved.powerG):"";
+   if($("#st-req-acc"))$("#st-req-acc").value=saved&&saved.accuracy!=null?saved.accuracy:"";
+   if($("#st-req-focus"))$("#st-req-focus").value=saved&&saved.focus!=null?saved.focus:"";
+  }
+ }
+ renderStageLive();
+}
+INP["stage-live"]=function(input){onStageLiveInput(input);};
 document.addEventListener("change",function(e){
  if(e.target&&e.target.id&&e.target.id.indexOf("rg-effect-")===0){
   const i=e.target.id.split("-").pop(),rarity=$("#rg-rarity-"+i),rate=$("#rg-rate-"+i);
