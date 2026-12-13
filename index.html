@@ -2303,7 +2303,7 @@ const S={
  pq:'',pr:new Set(),pf:new Set(),psort:'rar',pown:'',
  synSel:'range',synEl:new Set(),
  team:{c:[],p:[]},bq:'',bTab:'c',br:new Set(),be:new Set(),bro:new Set(),bsort:'gain',bown:false,
- gTab:'table',gLv:10,sim:null,calcN:60,modQ:'',
+ gTab:'table',gLv:10,sim:null,calcN:60,modQ:'',adminQ:'',
  grTab:'daily',enemy:'fire',grTimer:0,
  // Gallery state
  galPeriod:'all',galSort:'views',galCat:'전체',galQ:'',
@@ -4008,15 +4008,6 @@ V.moderation={
   const q=S.modQ.trim().toLowerCase(),allUsers=DB.managedUsers();
   const users=allUsers.filter(x=>!q||(x.nick+' '+x.username+' '+x.uid).toLowerCase().includes(q));
   const current=AUTH.user();
-  const operatorList=DB.operators.filter(x=>!DB.admins.some(a=>a.uid===x.uid));
-  const operatorCandidates=allUsers.filter(user=>user.uid!==current.id&&!DB.isProtectedAccount(user.uid));
-  const operatorPanel=AUTH.isAdmin()
-   ?'<section class="card" style="margin-bottom:14px"><div class="card-h"><div><h2>운영자 권한 관리</h2><p class="fine">이 영역은 관리자에게만 표시됩니다.</p></div><span class="pill acc">관리자 전용</span></div>'+
-    '<div class="row" style="align-items:end;gap:8px;flex-wrap:wrap"><div class="field" style="flex:1;min-width:180px"><label for="mod-operator-target">운영자로 지정할 계정</label><select class="sel" id="mod-operator-target">'+(operatorCandidates.map(user=>'<option value="'+esc(user.uid)+'">'+esc(user.nick)+' · @'+esc(user.username||'아이디 확인 중')+'</option>').join('')||'<option value="">지정할 수 있는 계정이 없습니다</option>')+'</select></div><button type="button" class="btn pri" data-act="mod-op-grant-selected" '+(operatorCandidates.length?'':'disabled')+'>운영자 지정</button></div>'+
-    '<div class="moderation-list"><b>현재 운영자 · '+operatorList.length+'명</b>'+
-    (operatorList.map(user=>'<div class="moderation-row"><div class="moderation-person"><b>'+esc(user.nick||'쿠키')+'</b><small>@'+esc(user.username||'아이디 확인 중')+'</small></div><span class="pill acc">운영자</span><button type="button" class="btn xs ghost" data-act="mod-op-revoke" data-uid="'+esc(user.uid)+'">권한 해제</button></div>').join('')||'<p class="fine">아직 지정된 운영자가 없습니다.</p>')+
-    '</div></section>'
-   :'';
   const rows=users.map(user=>{
    const isAdmin=DB.admins.some(x=>x.uid===user.uid)||(AUTH.isAdmin()&&user.uid===current.id);
    const isOperator=DB.operators.some(x=>x.uid===user.uid);
@@ -4033,16 +4024,40 @@ V.moderation={
     (active&&ban.reason?'<p class="fine">정지 사유: '+esc(ban.reason)+'</p>':'')+
     (buttons?'<div class="row" style="gap:7px;flex-wrap:wrap">'+buttons+'</div>':'')+'</article>';
   }).join('');
-  root.innerHTML=operatorPanel+
-   '<section class="card" style="margin-bottom:12px"><div class="card-h"><div><h2>글쓰기 정지 관리</h2><p class="fine">관리자와 운영자가 일반 사용자의 게시글·덱·댓글 등록을 정지할 수 있습니다.</p></div><span class="pill">'+esc(AUTH.roleName())+'</span></div>'+
+  root.innerHTML='<section class="card" style="margin-bottom:12px"><div class="card-h"><div><h2>글쓰기 정지 관리</h2><p class="fine">관리자와 운영자가 일반 사용자의 게시글·덱·댓글 등록을 정지할 수 있습니다.</p></div><span class="pill">'+esc(AUTH.roleName())+'</span></div>'+
    '<input class="inp-n" type="search" value="'+esc(S.modQ)+'" placeholder="닉네임·아이디 검색" data-inp="mod-search">'+
    '<div class="fine" style="margin-top:8px">정지 기간은 1일 또는 2일이며, 만료되면 자동으로 글쓰기 권한이 돌아옵니다.</div></section>'+
    '<div class="stack">'+(rows||'<div class="card"><b>표시할 사용자가 없습니다.</b><p class="fine" style="margin-top:6px">가입 후 로그인한 사용자와 게시글 작성 기록이 있는 계정이 여기에 나타납니다.</p></div>')+'</div>';
 
  }
 };
+V.adminRoles={
+ html(){return '<section class="page-head"><span class="eyebrow">관리자 전용</span><h1>운영자 권한 관리</h1><p class="lede">이 화면은 관리자만 볼 수 있습니다. 일반 사용자를 운영자로 지정하거나 권한을 해제할 수 있습니다.</p></section><div id="admin-roles-content"><div class="card"><p class="fine">계정 목록을 불러오고 있어요.</p></div></div>';},
+ mount(){DB.startModerationRealtime();this.draw();},
+ draw(){
+  const root=$('#admin-roles-content');if(!root)return;
+  if(!AUTH.user()||!AUTH.isAdmin()){
+   root.innerHTML='<div class="card"><b>관리자 전용 화면입니다.</b><p class="fine" style="margin-top:8px">운영자 지정·해제 권한은 관리자에게만 있습니다.</p></div>';
+   return;
+  }
+  const users=DB.managedUsers(),q=S.adminQ.trim().toLowerCase();
+  const filtered=users.filter(x=>!q||(x.nick+' '+x.username+' '+x.uid).toLowerCase().includes(q));
+  const rows=filtered.map(user=>{
+   const isAdmin=DB.admins.some(x=>x.uid===user.uid)||(user.uid===AUTH.user().id);
+   const isOperator=DB.operators.some(x=>x.uid===user.uid);
+   let action='';
+   if(!isAdmin)action=isOperator
+    ?'<button type="button" class="btn xs ghost" data-act="mod-op-revoke" data-uid="'+esc(user.uid)+'">운영자 해제</button>'
+    :'<button type="button" class="btn xs" data-act="mod-op-grant" data-uid="'+esc(user.uid)+'">운영자 지정</button>';
+   const role=isAdmin?'<span class="pill acc">관리자</span>':isOperator?'<span class="pill acc">운영자</span>':'<span class="pill">일반</span>';
+   return '<article class="card" style="padding:13px 15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>'+esc(user.nick)+'</b><div class="fine">@'+esc(user.username||'아이디 확인 전')+' · '+esc(user.uid.slice(0,12))+'…</div></div><div class="row" style="gap:7px;flex-wrap:wrap">'+role+action+'</div></article>';
+  }).join('');
+  root.innerHTML='<div class="card" style="margin-bottom:12px"><div class="card-h"><div><h2>운영자 지정·해제</h2><p class="fine">관리자는 보호되며, 운영자 권한을 다른 관리자에게 줄 수 없습니다. 확인된 계정 '+users.length+'명</p></div><span class="pill acc">관리자 전용</span></div><input class="inp-n" type="search" value="'+esc(S.adminQ)+'" placeholder="닉네임·아이디 검색" data-inp="admin-roles-search"></div><div class="stack">'+(rows||'<div class="card">표시할 계정이 없습니다.</div>')+'</div><p class="fine" style="margin-top:12px">운영자는 게시글·댓글 삭제와 일반 사용자 1일·2일 정지 권한을 갖습니다. 운영자 지정·해제는 관리자만 할 수 있습니다.</p>';
+ }
+};
 ACT['moderation-open']=()=>{location.hash='#moderation';};
 ACT['admin-roles-open']=()=>{if(!AUTH.isAdmin()){toast('관리자만 이용할 수 있어요.');return;}location.hash='#admin-roles';};
+INP['admin-roles-search']=t=>{S.adminQ=t.value;V.adminRoles.draw();};
 ACT['mod-op-grant-selected']=async()=>{
  if(!AUTH.isAdmin()){toast('관리자만 운영자를 지정할 수 있어요.');return;}
  const uid=$('#mod-operator-target')?.value;
@@ -4054,13 +4069,13 @@ ACT['mod-op-grant-selected']=async()=>{
 ACT['mod-op-grant']=async t=>{
  if(!AUTH.isAdmin()){toast('관리자만 운영자를 지정할 수 있어요.');return;}
  if(!window.confirm('이 계정을 운영자로 지정할까요?'))return;
- try{await DB.grantOperator(t.dataset.uid);toast('운영자로 지정했어요.');}
+ try{await DB.grantOperator(t.dataset.uid);V.adminRoles.draw();toast('운영자로 지정했어요.');}
  catch(error){toast(error.message||'운영자 지정에 실패했어요.');}
 };
 ACT['mod-op-revoke']=async t=>{
  if(!AUTH.isAdmin()){toast('관리자만 운영자를 해제할 수 있어요.');return;}
  if(!window.confirm('이 계정의 운영자 권한을 해제할까요?'))return;
- try{await DB.revokeOperator(t.dataset.uid);toast('운영자 권한을 해제했어요.');}
+ try{await DB.revokeOperator(t.dataset.uid);V.adminRoles.draw();toast('운영자 권한을 해제했어요.');}
  catch(error){toast(error.message||'운영자 해제에 실패했어요.');}
 };
 ACT['mod-ban-open']=t=>openBanDialog(t.dataset.uid);
@@ -4069,7 +4084,7 @@ ACT['mod-unban']=async t=>{
  try{await DB.removeBan(t.dataset.uid);toast('차단을 해제했어요.');}
  catch(error){toast(error.message||'차단 해제에 실패했어요.');}
 };
-INP['mod-search']=t=>{S.modQ=t.value;if(S.view==='admin-roles')V.adminRoles.draw();else V.moderation.draw();};
+INP['mod-search']=t=>{S.modQ=t.value;V.moderation.draw();};
 SUB['moderation-ban']=async form=>{
  const uid=form.dataset.uid,days=Number(form.elements.days.value),reason=form.elements.reason.value.trim();
  try{await DB.issueBan(uid,days,reason);closeModal();V.moderation.draw();toast(days+'일 동안 글쓰기 권한을 정지했어요.');}
