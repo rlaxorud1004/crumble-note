@@ -63,8 +63,10 @@ service cloud.firestore {
         && request.resource.data.expiresAt > request.time
         && (
           (request.resource.data.durationDays == 1
+            && request.resource.data.expiresAt >= request.time + duration.value(1, 'd') - duration.value(5, 'm')
             && request.resource.data.expiresAt <= request.time + duration.value(1, 'd') + duration.value(5, 'm'))
           || (request.resource.data.durationDays == 2
+            && request.resource.data.expiresAt >= request.time + duration.value(2, 'd') - duration.value(5, 'm')
             && request.resource.data.expiresAt <= request.time + duration.value(2, 'd') + duration.value(5, 'm'))
         )
         && request.resource.data.issuedBy == request.auth.uid
