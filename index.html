@@ -1944,8 +1944,35 @@ const DB={
   else list.unshift({...data,comments:[]});
   this.saveLocal();
  },
+ canModerateOwner(uid){
+  return AUTH.isAdmin()||(AUTH.isOperator()&&!this.isProtectedAccount(uid));
+ },
+ async updatePost(type,id,patch){
+  if(!fbDb||!updateDoc||!doc)throw new Error('게시판 서버 연결에 실패했어요.');
+  const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
+  if(AUTH.isBanned())throw new Error('계정이 일시 정지되어 글을 수정할 수 없어요.');
+  const list=type==='g'?this.gallery:this.decks,post=list.find(x=>x.id===id);
+  if(!post||post.ownerUid!==user.id)throw new Error('본인이 작성한 글만 수정할 수 있어요.');
+  const data={
+   title:String(patch.title||'').trim(),
+   body:String(patch.body||'').trim(),
+   images:Array.isArray(patch.images)?patch.images:[]
+  };
+  if(type==='g')data.cat=String(patch.cat||post.cat||'자유/잡담');
+  if(!data.title||data.title.length>80)throw new Error('제목은 1~80자로 입력해 주세요.');
+  if(!data.body||data.body.length>5000)throw new Error('내용은 1~5,000자로 입력해 주세요.');
+  const imageSize=data.images.reduce((n,x)=>n+String(x).length,0);
+  if(data.images.length>3||imageSize>600000||data.images.some(x=>!safeImageSrc(x)||String(x).length>200000))
+   throw new Error('사진은 최대 3장, 장당 200KB 및 합계 600KB 이내로 등록해 주세요.');
+  await updateDoc(doc(fbDb,type==='g'?'gallery':'decks',id),data);
+  Object.assign(post,data);this.saveLocal();
+ },
  async deletePost(type,id){
   if(!fbDb||!deleteDoc||!doc)throw new Error('게시판 서버 연결에 실패했어요.');
+  const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
+  const list=type==='g'?this.gallery:this.decks,post=list.find(x=>x.id===id);
+  if(!post)throw new Error('게시글을 찾을 수 없어요.');
+  if(post.ownerUid!==user.id&&!this.canModerateOwner(post.ownerUid))throw new Error('작성자 또는 운영 권한이 필요해요.');
   await deleteDoc(doc(fbDb,type==='g'?'gallery':'decks',id));
   if(type==='g')this.gallery=this.gallery.filter(p=>p.id!==id);else this.decks=this.decks.filter(p=>p.id!==id);
   this.saveLocal();
@@ -1969,6 +1996,10 @@ const DB={
  },
  async deleteComment(id){
   if(!fbDb||!deleteDoc||!doc)throw new Error('게시판 서버 연결에 실패했어요.');
+  const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
+  const comment=this.cloudComments.find(x=>x.id===id)||[...this.gallery,...this.decks].flatMap(p=>p.comments||[]).find(c=>c.id===id);
+  if(!comment)throw new Error('댓글을 찾을 수 없어요.');
+  if(comment.ownerUid!==user.id&&!this.canModerateOwner(comment.ownerUid))throw new Error('작성자 또는 운영 권한이 필요해요.');
   await deleteDoc(doc(fbDb,'comments',id));
   for(const p of [...this.gallery,...this.decks])p.comments=(p.comments||[]).filter(c=>c.id!==id);
   this.saveLocal();
@@ -2617,7 +2648,7 @@ function renderCommentList(type,postId,cmts){
      <button type="button" class="c-vbtn up" data-act="cmt-vote" data-t="${type}" data-id="${postId}" data-cid="${c.id}" data-dir="1" aria-pressed="${cv===1}">👍 ${fmt(c.likes||0)}</button>
      <button type="button" class="c-vbtn dn" data-act="cmt-vote" data-t="${type}" data-id="${postId}" data-cid="${c.id}" data-dir="-1" aria-pressed="${cv===-1}">👎 ${fmt(c.dislikes||0)}</button>
     </span>
-    ${AUTH.user()?.id===c.ownerUid?`<button type="button" class="btn xs ghost" data-act="del-cmt" data-t="${type}" data-id="${postId}" data-cid="${c.id}">삭제</button>`:''}
+    ${AUTH.user()&&(AUTH.user().id===c.ownerUid||DB.canModerateOwner(c.ownerUid))?`<button type="button" class="btn xs ghost" data-act="del-cmt" data-t="${type}" data-id="${postId}" data-cid="${c.id}">${AUTH.user().id===c.ownerUid?'삭제':'관리자 삭제'}</button>`:''}
    </div>
    <div>${esc(c.text)}</div>
   </div>`;
@@ -2643,7 +2674,7 @@ function openGalleryPost(id,incView=true){
   </div>
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <span class="fine">이 글 순 추천수: <b>${p.likes-p.dislikes}</b> · ${u?`<b>${esc(u.nick)}</b>님 계정으로 이 글당 1회 투표 가능 (재클릭 시 취소)`:`<a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 이 글에 추천 가능`}</span>
-   ${u&&(AUTH.isAdmin()||p.ownerUid===u.id)?`<button type="button" class="btn xs ghost" data-act="del-post" data-t="g" data-id="${p.id}">${AUTH.isAdmin()&&p.ownerUid!==u.id?'관리자 삭제':'글 삭제'}</button>`:''}
+   ${u&&(p.ownerUid===u.id||DB.canModerateOwner(p.ownerUid))?`<span class="row" style="gap:6px"><button type="button" class="btn xs" data-act="edit-post" data-t="g" data-id="${p.id}" ${p.ownerUid!==u.id?'disabled':''}>수정</button><button type="button" class="btn xs ghost" data-act="del-post" data-t="g" data-id="${p.id}">${p.ownerUid===u.id?'글 삭제':AUTH.isAdmin()?'관리자 삭제':'운영자 삭제'}</button></span>`:''}
   </div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h3 style="margin-bottom:8px">댓글 ${cmts.length}개</h3>
@@ -2757,7 +2788,7 @@ V.gallery={
       <span class="vote-pill up">${IC.thumbUp} ${fmt(p.likes)}</span>
       <span class="vote-pill dn">${IC.thumbDown} ${fmt(p.dislikes)}</span>
       <span class="vote-pill">${IC.chat} ${(p.comments||[]).length}</span>
-      ${AUTH.isAdmin()?`<button type="button" class="btn xs bad" data-act="del-post" data-t="g" data-id="${p.id}" aria-label="게시글 삭제">삭제</button>`:''}
+      ${AUTH.user()&&(p.ownerUid===AUTH.user().id||DB.canModerateOwner(p.ownerUid))?`<button type="button" class="btn xs bad" data-act="del-post" data-t="g" data-id="${p.id}" aria-label="게시글 삭제">${p.ownerUid===AUTH.user().id?'삭제':'관리자 삭제'}</button>`:''}
      </div>
     </div>
    </article>
@@ -2801,7 +2832,7 @@ function openDeckPost(id,incView=true){
   </div>
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <span class="fine">이 덱 순 추천수: <b>${d.likes-d.dislikes}</b> · ${u?`<b>${esc(u.nick)}</b>님 계정으로 덱당 1회 투표 가능`:`<a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 추천 가능`}</span>
-   ${u&&(AUTH.isAdmin()||d.ownerUid===u.id)?`<button type="button" class="btn xs ghost" data-act="del-post" data-t="d" data-id="${d.id}">${AUTH.isAdmin()&&d.ownerUid!==u.id?'관리자 삭제':'덱 글 삭제'}</button>`:''}
+   ${u&&(d.ownerUid===u.id||DB.canModerateOwner(d.ownerUid))?`<span class="row" style="gap:6px"><button type="button" class="btn xs" data-act="edit-post" data-t="d" data-id="${d.id}" ${d.ownerUid!==u.id?'disabled':''}>수정</button><button type="button" class="btn xs ghost" data-act="del-post" data-t="d" data-id="${d.id}">${d.ownerUid===u.id?'덱 글 삭제':AUTH.isAdmin()?'관리자 삭제':'운영자 삭제'}</button></span>`:''}
   </div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h3 style="margin-bottom:8px">댓글 ${cmts.length}개</h3>
@@ -2920,7 +2951,7 @@ ACT['del-cmt']=async t=>{
  if(!u){toast('로그인이 필요해요.');return;}
  const item=(ty==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
  const cm=(item.comments||[]).find(x=>x.id===cid);if(!cm)return;
- if(cm.ownerUid!==u.id&&!AUTH.isAdmin()){toast('내가 작성한 댓글만 삭제할 수 있어요.');return;}
+ if(cm.ownerUid!==u.id&&!DB.canModerateOwner(cm.ownerUid)){toast('작성자 또는 운영 권한이 필요해요.');return;}
  try{await DB.deleteComment(cid);}catch(e){toast('댓글을 삭제하지 못했어요.');return;}
  if(ty==='g')openGalleryPost(id,false);else openDeckPost(id,false);
  redraw(S.view);toast('댓글을 삭제했어요');
@@ -2939,9 +2970,9 @@ ACT['del-post']=async t=>{
  if(!u){toast('로그인이 필요해요.');return;}
  const list=ty==='g'?DB.gallery:DB.decks;
  const item=list.find(x=>x.id===id);if(!item)return;
- if(item.ownerUid!==u.id&&!AUTH.isAdmin()){toast('관리자 또는 작성자만 삭제할 수 있어요.');return;}
- const adminRemovingOther=AUTH.isAdmin()&&item.ownerUid!==u.id;
- const confirmText=adminRemovingOther?'관리자 권한으로 다른 사용자의 게시글을 삭제할까요?':'이 게시글을 삭제할까요?';
+ if(item.ownerUid!==u.id&&!DB.canModerateOwner(item.ownerUid)){toast('작성자 또는 운영 권한이 필요해요.');return;}
+ const moderatorRemovingOther=item.ownerUid!==u.id;
+ const confirmText=moderatorRemovingOther?(AUTH.isAdmin()?'관리자 권한으로 이 게시글을 삭제할까요?':'운영자 권한으로 이 게시글을 삭제할까요?'):'내 게시글을 삭제할까요?';
  if(!window.confirm(confirmText))return;
  try{await DB.deletePost(ty,id);}catch(e){console.error('게시글 삭제 실패',e);toast('게시글을 삭제하지 못했어요. Firestore 관리자 삭제 규칙이 게시됐는지 확인해 주세요.');return;}
  closeModal();redraw(S.view);toast('게시글을 삭제했어요');
@@ -3007,7 +3038,7 @@ V.decks={
       <span class="vote-pill up">${IC.thumbUp} ${fmt(d.likes)}</span>
       <span class="vote-pill dn">${IC.thumbDown} ${fmt(d.dislikes)}</span>
       <span class="vote-pill">${IC.chat} ${(d.comments||[]).length}</span>
-      ${AUTH.isAdmin()?`<button type="button" class="btn xs bad" data-act="del-post" data-t="d" data-id="${d.id}" aria-label="덱 게시글 삭제">삭제</button>`:''}
+      ${AUTH.user()&&(d.ownerUid===AUTH.user().id||DB.canModerateOwner(d.ownerUid))?`<button type="button" class="btn xs bad" data-act="del-post" data-t="d" data-id="${d.id}" aria-label="덱 게시글 삭제">${d.ownerUid===AUTH.user().id?'삭제':'운영자 삭제'}</button>`:''}
      </div>
     </div>
    </article>`;
