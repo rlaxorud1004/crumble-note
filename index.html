@@ -1285,7 +1285,6 @@ const banners=[
 const coupons=[]; // 공식 출처에서 현재 유효성을 확인한 쿠폰 코드가 없어 미검증 코드는 표시하지 않음
 
 const updates=[
-{v:'1.8 후속',date:'2026-12-08',title:'돌파력 최고 단계 추가 확장',items:['돌파력 최고 단계 2,500 → 4,000으로 확장','도시를 지키는 초승달 달빛술사 쿠키의 스킬 효과 상향'],cookies:[],pets:[],note:'12월 7일 안내 · 12월 8일 17:00 적용'},
 {v:'1.8',date:'2026-12-03',title:'시나몬맛 쿠키의 달콤한 마술쇼',items:['시나몬맛 쿠키 추가','쿠키 최대 레벨 Lv.140으로 확장','돌파력 최대 2,500단계로 확장','메인 스테이지 464-30 · 일일 던전 1,500까지 확장'],cookies:[],pets:[],note:'App Store 업데이트 기록 및 12월 2일 업데이트 요약'},
 {v:'1.7',date:'2026-11-19',title:'부스러기 쟁탈전',items:['신규 쿠키 5종: TSSR 2종, SSR 1종, SR 2종','신규 펫 2종: 새벽빛 선캐쳐 별빛 드림캐쳐 · 파도방울','신규 콘텐츠 부스러기 쟁탈전 · 용병단 훈련','플레이트 강화에 천장 시스템 도입','일일던전 최대 레벨 1,200 → 1,400','이벤트 7개'],cookies:["Moonlight's Crescent Guardian","Sea Fairy's Rippling Moonlight","Space Doughnut's Healthy Bagel",'Cucumber',"Muscle's Green Broccoli Giant"],pets:["Dreamcatcher's Night Sky Suncatcher",'Wave Bubble']},
 {v:'1.6',date:'2026-10-22',title:'어메이징 디지털 서커스 콜라보',items:['콜라보 SP 쿠키 7종: 폼니 · 래거사 · 킹어 · 케인 · 잭스 · 갱글 · 주블','레디베리 쿠키 (TSSR)','일일던전 레벨 확장'],cookies:['Pomni','Ragatha','Kinger','Caine','Jax','Gangle','Zooble','Readyberry'],pets:['Bubble']},
@@ -3071,37 +3070,18 @@ function growthVal(id){
  return Number.isFinite(n)?n:0;
 }
 function runGrowthStats(){
- const baseAtk=Math.max(0,growthVal('gs-base-atk'));
- const atkPct=growthVal('gs-atk-pct');
- const flatAtk=growthVal('gs-flat-atk');
- const finalAtk=Math.floor(baseAtk*(1+atkPct/100)+flatAtk);
- const cooldown=Math.max(0,growthVal('gs-cooldown'));
- const haste=Math.max(0,growthVal('gs-haste'));
- const effectiveCooldown=cooldown>0?cooldown*100/(100+haste):null;
- const crit=Math.max(0,growthVal('gs-crit'));
- const critRes=Math.max(0,growthVal('gs-crit-res'));
- const effectiveCrit=Math.max(0,crit-critRes);
- const critStages=Math.floor(effectiveCrit/100);
- const critRemain=+(effectiveCrit%100).toFixed(1);
- const drA=Math.min(100,Math.max(0,growthVal('gs-dr-a')))/100;
- const drB=Math.min(100,Math.max(0,growthVal('gs-dr-b')))/100;
- const combinedDr=drA+drB-drA*drB;
- const defense=Math.max(0,growthVal('gs-defense'));
- const defenseMultiplier=1/(1+Math.log(1+defense/500));
- const mine=$('#gs-my-el')?.value||'fire';
- const enemy=$('#gs-enemy-el')?.value||'grass';
- const advantage=(mine==='fire'&&enemy==='grass')||(mine==='grass'&&enemy==='water')||(mine==='water'&&enemy==='fire')||(mine==='light'&&enemy==='dark')||(mine==='dark'&&enemy==='light');
+ const finalAtk=Math.max(0,growthVal('gs-final-atk'));
+ const coefficient=Math.max(0,growthVal('gs-coeff'));
+ const hits=Math.max(1,Math.floor(growthVal('gs-hits')||1));
+ const totalCoefficient=coefficient*hits;
+ const rawDamage=Math.floor(finalAtk*totalCoefficient/100);
  const out=$('#gs-results');if(!out)return;
- out.innerHTML=`
+ out.innerHTML=\`
   <div class="kpis">
-   <div class="kpi"><b>${fmt(finalAtk)}</b><span>계산 공격력</span></div>
-   <div class="kpi"><b>${effectiveCooldown===null?'—':effectiveCooldown.toFixed(2)+'초'}</b><span>가속 반영 쿨타임</span></div>
-   <div class="kpi"><b>${critStages}단계 + ${critRemain}%</b><span>저항 차감 후 치명 단계</span></div>
-   <div class="kpi"><b>${(combinedDr*100).toFixed(2)}%</b><span>피해감소 합산</span></div>
-   <div class="kpi"><b>${(defenseMultiplier*100).toFixed(2)}%</b><span>방어 배율 참고값</span></div>
-   <div class="kpi"><b>${advantage?'+15% 기본 우위':'기본 우위 없음'}</b><span>${EL[mine].ko} → ${EL[enemy].ko}</span></div>
+   <div class="kpi"><b>\${fmt(totalCoefficient)}%</b><span>입력한 총 계수 (타격 합산)</span></div>
+   <div class="kpi"><b>\${fmt(rawDamage)}</b><span>방어 적용 전 예상 수치</span></div>
   </div>
-  <p class="fine" style="margin-top:10px">공격력은 비율 증가 후 고정 증가를 더하고 내림 처리했습니다. 피해감소는 중첩 공식으로 합산했습니다. 방어 배율·치명 단계·속성 우위는 커뮤니티 전투 가이드의 기준식이며, 쿠키별 스킬·승급·펫·콘텐츠 예외는 포함하지 않습니다.</p>`;
+  <p class="fine" style="margin-top:10px">계산식: 표시 공격력 × (타격당 계수 × 타격 수) ÷ 100. 게임 내 최종 피해량이 아니라 입력한 계수만 반영한 기준값입니다. 방어력, 피해감소, 치명타, 속성, 스킬증폭, 버프·시너지, 타격별 보정은 포함하지 않습니다.</p>\`;
 }
 function runResolveCalc(){
  const atkLv=Math.max(0,Math.floor(growthVal('rc-atk-lv')));
@@ -3140,37 +3120,29 @@ V.grow={
   $$('[data-act="gr-tab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.grTab?'true':'false'));
   const box=$('#gr-body');
   if(S.grTab==='dps'){
-   box.innerHTML=`
-    <div class="stack"><section class="card">
-     <div class="card-h"><h2>전투 스탯 계산기</h2><span class="pill">게임 내 수치 입력</span></div>
-     <p class="fine" style="margin-bottom:12px">쿠키 상세·전투 화면의 실제 수치를 입력하세요. 레벨만으로 임의의 공격력이나 DPS를 추정하지 않습니다.</p>
-     <h3>공격력</h3><div class="calc3">
-      <div class="field"><label for="gs-base-atk">기본 공격력</label><input class="inp-n" id="gs-base-atk" type="number" min="0" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-atk-pct">공격력 증가 (%)</label><input class="inp-n" id="gs-atk-pct" type="number" min="-100" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-flat-atk">고정 공격력 증가</label><input class="inp-n" id="gs-flat-atk" type="number" min="0" value="0" data-inp="growth-stats"></div>
-     </div>
-     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>스킬 가속 · 치명</h3><div class="calc3">
-      <div class="field"><label for="gs-cooldown">스킬 기본 쿨타임 (초)</label><input class="inp-n" id="gs-cooldown" type="number" min="0" step="0.1" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-haste">스킬 가속</label><input class="inp-n" id="gs-haste" type="number" min="0" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-crit">내 치명 확률</label><input class="inp-n" id="gs-crit" type="number" min="0" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-crit-res">적 치명 저항</label><input class="inp-n" id="gs-crit-res" type="number" min="0" value="0" data-inp="growth-stats"></div>
-     </div>
-     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>생존 · 원소</h3><div class="calc3">
-      <div class="field"><label for="gs-dr-a">피해감소 1 (%)</label><input class="inp-n" id="gs-dr-a" type="number" min="0" max="100" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-dr-b">피해감소 2 (%)</label><input class="inp-n" id="gs-dr-b" type="number" min="0" max="100" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-defense">내 방어력</label><input class="inp-n" id="gs-defense" type="number" min="0" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-my-el">내 쿠키 원소</label><select class="sel" id="gs-my-el" data-chg="growth-element">${Object.keys(EL).map(e=>`<option value="${e}"${e==='fire'?' selected':''}>${EL[e].ko}</option>`).join('')}</select></div>
-      <div class="field"><label for="gs-enemy-el">상대 원소</label><select class="sel" id="gs-enemy-el" data-chg="growth-element">${Object.keys(EL).map(e=>`<option value="${e}"${e==='grass'?' selected':''}>${EL[e].ko}</option>`).join('')}</select></div>
+   box.innerHTML=\`
+    <div class="card">
+     <div class="card-h"><h2>스킬 계수 계산기</h2><span class="pill">입력값 기반</span></div>
+     <p class="fine" style="margin-bottom:12px">쿠키 상세 화면의 표시 공격력과 스킬 설명에 적힌 계수를 입력하세요. 별도의 스킬 레벨은 없습니다.</p>
+     <div class="calc3">
+      <div class="field"><label for="gs-final-atk">게임 내 표시 공격력</label><input class="inp-n" id="gs-final-atk" type="number" min="0" step="1" value="0" data-inp="growth-stats"></div>
+      <div class="field"><label for="gs-coeff">타격 1회 계수 (%)</label><input class="inp-n" id="gs-coeff" type="number" min="0" step="0.1" value="0" data-inp="growth-stats"></div>
+      <div class="field"><label for="gs-hits">타격 횟수</label><input class="inp-n" id="gs-hits" type="number" min="1" step="1" value="1" data-inp="growth-stats"></div>
      </div>
      <div id="gs-results" style="margin-top:14px"></div>
-     <p class="fine" style="margin-top:10px">계산 근거: 공격력·스킬 가속·피해감소·치명·방어 공식은 커뮤니티 전투 가이드 기준입니다. 게임 공식 계산식으로 확인되지 않은 보정과 쿠키별 예외는 반영하지 않습니다. <a href="https://sanriocrumble.com/guides/stats" target="_blank" rel="noopener noreferrer">공식이 아닌 참고 가이드</a></p>
-    </section></div>`;
+     <p class="fine" style="margin-top:10px">여러 타격의 계수가 서로 다르면 각 타격 계수를 더한 뒤 타격 수를 1로 입력하거나, 같은 계수의 타격에 한해 횟수를 사용하세요. 이 계산기는 단순 계수 비교용이며 실제 전투 DPS 계산기가 아닙니다.</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+     <div class="card-h"><h2>스탯 용어</h2></div>
+     <p><b>공격력</b>은 피해와 일부 회복량의 기준입니다. <b>방어력</b>은 받는 피해를 줄이고, <b>치명 확률</b>은 치명타 발생 확률입니다. <b>치명 저항</b>은 적의 치명타 확률을 낮춥니다. <b>명중·회피</b>는 공격 적중에, <b>집중·저항</b>은 약화 효과 적용에 영향을 줍니다.</p>
+     <p class="fine" style="margin-top:8px">공식 스탯 계산식이 확인되지 않은 방어·치명·가속 수치는 임의의 공식으로 환산하지 않습니다. <a href="https://cookierun.wiki/w/Stats_(Crumble)" target="_blank" rel="noopener noreferrer">스탯 용어 참고</a></p>
+    </div>\`;
    runGrowthStats();return;
   }
   if(S.grTab==='calc'){
    box.innerHTML=`
     <div class="card">
-     <div class="card-h"><h2>돌파력 투자 계산기</h2><span class="pill acc">최대 4,000단계</span></div>
+     <div class="card-h"><h2>돌파력 투자 계산기</h2><span class="pill acc">최대 2,500단계</span></div>
      <p class="fine" style="margin-bottom:12px">현재 돌파력 단계에서 각 능력치 슬롯에 추가로 투자할 레벨 수를 입력하세요. 한 레벨당 공격력 +2, 방어력 +2, 체력 +20 기준으로 증가량을 계산합니다.</p>
      <div class="calc3">
       <div class="field"><label for="rc-atk-lv">공격력 슬롯 투자 레벨</label><input class="inp-n" id="rc-atk-lv" type="number" min="0" step="1" value="0" data-inp="resolve-calc"></div>
@@ -3179,7 +3151,7 @@ V.grow={
       <div class="field"><label for="rc-unit-cost">현재 단계 레벨당 코인 비용</label><input class="inp-n" id="rc-unit-cost" type="number" min="0" step="1" placeholder="게임 내 표시 비용" data-inp="resolve-calc"></div>
      </div>
      <div id="rc-results" style="margin-top:14px"></div>
-     <p class="fine" style="margin-top:10px">슬롯별 최대 레벨은 돌파력 단계에 따라 달라지고, 코인 단가도 새 단계가 열릴 때 상승합니다. 이 계산기는 한 단계 안에서의 투자량만 계산하며 전체 4,000단계 총비용은 추정하지 않습니다.</p>
+     <p class="fine" style="margin-top:10px">슬롯별 최대 레벨은 돌파력 단계에 따라 달라지고, 코인 단가도 새 단계가 열릴 때 상승합니다. 이 계산기는 한 단계 안에서의 투자량만 계산하며 전체 2,500단계 총비용은 추정하지 않습니다.</p>
     </div>
     <div class="card" style="margin-top:14px"><div class="card-h"><h2>확인된 돌파력 규칙</h2></div>
      <p>공격력·방어력·체력 슬롯을 각각 올리는 방식이며, 한 레벨의 증가량은 공격력 +2, 방어력 +2, 체력 +20입니다. 세 슬롯을 모두 채워야 다음 단계가 열립니다.</p>
@@ -3217,7 +3189,7 @@ V.grow={
    box.innerHTML=`<div class="card"><div class="card-h"><h2>적 원소별 유리한 쿠키 찾기</h2></div>
     <div class="chips" style="margin-bottom:14px">${Object.keys(EL).map(e=>`<button type="button" class="chip el-${e}" data-act="gr-el" data-v="${e}" aria-pressed="${S.enemy===e}">${IC[e]}적: ${EL[e].ko}</button>`).join('')}</div>
     <div class="pathg"><b>${EL[S.enemy].ko} 원소 적</b> 상대로는 ${elBadge(beat)} 쿠키가 유리합니다. 빛과 어둠도 서로 유리합니다.</div>
-    <p class="fine" style="margin:8px 0 10px">커뮤니티 전투 가이드 기준 기본 속성 우위는 피해 +15%이며, 추가 속성 피해 증가와 쿠키별 효과는 별도입니다.</p>
+    <p class="fine" style="margin:8px 0 10px">표시는 원소 상성 방향만 안내합니다. 실제 피해 증가율은 장착 효과와 콘텐츠별 보정에 따라 달라질 수 있어 수치로 환산하지 않습니다.</p>
     <div class="chiplist">${good.map(mchip).join('')}</div></div>`;
    return;
   }
