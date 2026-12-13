@@ -187,7 +187,9 @@ service cloud.firestore {
             'id','mode','title','author','ownerUid','c','p','leader','leaderEff',
             'body','images','createdAt','views','likes','dislikes','comments'
           ])
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images'])
+          && request.resource.data.mode is string
+          && request.resource.data.mode.size() <= 40
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images','mode'])
           && validBasePost())
         || validViewIncrement();
       allow delete: if owns(resource.data) || isAdmin() || canModerateTarget(resource.data.ownerUid);
