@@ -2277,7 +2277,7 @@ V.home={
   </div></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · 비공식 팬 사이트</p></div></article></section>
   <section class="sect"><div class="sect-h"><h2>쿠키 캐릭터 사진</h2><a href="#cookies">전체 도감 →</a></div><div class="cookie-photo-layout">
-   <a class="cookie-photo-feature" href="#cookie-cinnamon"><img src="https://cdn.wikimg.net/en/cookierunwiki/images/3/3a/EpStart3000010.png" alt="시나몬맛 쿠키의 마술사 일러스트" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">v1.8 신규 합류</span><b>시나몬맛 쿠키</b><p class="fine">마술쇼 테마 일러스트</p></div></a>
+   <a class="cookie-photo-feature" href="#cookie-oven-wanderer"><img src="https://assets.devsisters.com/cc/world-intro/indicator-oven-wanderer-active.png" alt="오븐방랑자 쿠키 공식 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">공식 캐릭터</span><b>오븐방랑자 쿠키</b><p class="fine">공식 홈페이지 공개 이미지</p></div></a>
    <div class="cookie-photo-grid">${photoCookies.map(c=>`<a class="cookie-photo-item" href="#cookie-${c.slug}">${avatar(c,82)}<b>${esc(c.name)}</b><span class="fine">${c.rarity} · ${EL[c.el].ko} · ${ROLE[c.role].ko}</span></a>`).join('')}</div>
   </div><p class="official-credit">캐릭터 이미지와 게임 자료의 저작권은 데브시스터즈 및 각 권리자에게 있습니다.</p></section>
   <section class="sect"><div class="sect-h"><h2>펫 사진</h2><a href="#pets">펫 도감 전체 →</a></div><div class="cookie-photo-grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${photoPets.map(p=>`<a class="cookie-photo-item" href="#pet-${p.slug}">${petAvatar(p,76)}<b>${esc(p.name)}</b><span class="fine">${p.rarity} 펫</span></a>`).join('')}</div><p class="official-credit">일부 캐릭터는 공식 이미지가 연결되지 않아 기본 초상화로 표시될 수 있습니다.</p></section>
@@ -3430,34 +3430,42 @@ function plateTryOnce(shouldDraw){
  st.history=st.history.slice(0,20);savePlateState(st);if(shouldDraw!==false)V.grow.draw();return true;
 }
 
-function getStagePowerRecords(){
- const saved=store.get("stage_power_data_v1",[]);
- const list=[{stage:"1-1",chapter:1,number:1,powerG:0.0000016,accuracy:null,focus:null,source:"기본 예시값",base:true}];
- if(Array.isArray(saved)){
-  saved.forEach(function(x){
-   if(!x||typeof x.stage!=="string"||!/^([1-9]\d{0,2})-(\d|[12]\d|30)$/.test(x.stage))return;
-   if(!Number.isFinite(Number(x.powerG))||Number(x.powerG)<=0)return;
-   const p=x.stage.split("-").map(Number);
-   if(p[0]>464||p[1]>30)return;
-   const row={stage:x.stage,chapter:p[0],number:p[1],powerG:Number(x.powerG),accuracy:x.accuracy==null?null:Number(x.accuracy),focus:x.focus==null?null:Number(x.focus),source:String(x.source||"사용자 입력"),base:false};
-   const idx=list.findIndex(function(y){return y.stage===row.stage;});
-   if(idx>=0)list[idx]=row;else list.push(row);
-  });
- }
- return list.sort(function(a,b){return a.chapter-b.chapter||a.number-b.number;});
-}
 const STAGE_POWER_DATA_VERSION="1.8.002";
 const STAGE_POWER_DATA_DATE="2026-12-03";
 const STAGE_POWER_DATA_COUNT=13920;
 const STAGE_POWER_DATA_URL="https://alkapa.gg/data/crumble/stages-1.8.002-a0b6b3833b52/stages.json";
-let stagePowerRows=null,stagePowerLoadState="idle",stagePowerLoadPromise=null;
+let stagePowerRows=null,stagePowerByKey=null,stagePowerLoadState="idle",stagePowerLoadPromise=null;
+function normalizeStagePowerRows(rows){
+ if(!Array.isArray(rows)||rows.length!==STAGE_POWER_DATA_COUNT)throw new Error("스테이지 데이터 개수가 올바르지 않습니다.");
+ const clean=[],seen=new Set();
+ rows.forEach(function(row){
+  if(!Array.isArray(row)||row.length<3)throw new Error("잘못된 스테이지 전투력 값이 포함되어 있습니다.");
+  const ch=Number(row[0]),st=Number(row[1]),power=Number(row[2]);
+  if(!Number.isInteger(ch)||ch<1||ch>464||!Number.isInteger(st)||st<1||st>30||!Number.isSafeInteger(power)||power<=0)throw new Error("잘못된 스테이지 전투력 값이 포함되어 있습니다.");
+  const key=ch+"-"+st;
+  if(seen.has(key))throw new Error("중복된 스테이지 데이터가 포함되어 있습니다.");
+  seen.add(key);clean.push([ch,st,power]);
+ });
+ if(seen.size!==STAGE_POWER_DATA_COUNT||!seen.has("1-1")||!seen.has("464-30"))throw new Error("스테이지 데이터 범위가 올바르지 않습니다.");
+ return clean;
+}
+function setStagePowerRows(rows){
+ stagePowerRows=rows;
+ stagePowerByKey=new Map(rows.map(function(row){return [row[0]+"-"+row[1],row[2]];}));
+ stagePowerLoadState="ready";
+}
 function loadStagePowerData(){
  if(stagePowerRows)return Promise.resolve(stagePowerRows);
  const cacheKey="stage_power_cache_"+STAGE_POWER_DATA_VERSION.replace(/[^0-9a-z]/gi,"_");
  const cached=store.get(cacheKey,null);
- if(cached&&cached.version===STAGE_POWER_DATA_VERSION&&Array.isArray(cached.rows)&&cached.rows.length===STAGE_POWER_DATA_COUNT){
-  stagePowerRows=cached.rows;stagePowerLoadState="ready";
-  return Promise.resolve(stagePowerRows);
+ if(cached&&cached.version===STAGE_POWER_DATA_VERSION&&Array.isArray(cached.rows)){
+  try{
+   setStagePowerRows(normalizeStagePowerRows(cached.rows));
+   return Promise.resolve(stagePowerRows);
+  }catch(error){
+   console.warn("저장된 스테이지 데이터를 다시 불러옵니다.",error);
+   store.set(cacheKey,null);
+  }
  }
  if(stagePowerLoadPromise)return stagePowerLoadPromise;
  stagePowerLoadState="loading";
@@ -3466,17 +3474,11 @@ function loadStagePowerData(){
   return response.json();
  }).then(function(payload){
   const meta=payload&&payload._meta,rows=payload&&payload.rows;
-  if(!meta||meta.gameVersion!==STAGE_POWER_DATA_VERSION||meta.updatedOn!==STAGE_POWER_DATA_DATE||meta.maxChapter!==464||!Array.isArray(rows)||rows.length!==STAGE_POWER_DATA_COUNT){
+  if(!meta||meta.gameVersion!==STAGE_POWER_DATA_VERSION||meta.updatedOn!==STAGE_POWER_DATA_DATE||meta.maxChapter!==464){
    throw new Error("스테이지 데이터 버전 또는 범위가 예상과 다릅니다.");
   }
-  const clean=rows.map(function(row){
-   if(!Array.isArray(row)||row.length<3)return null;
-   const ch=Number(row[0]),st=Number(row[1]),power=Number(row[2]);
-   if(!Number.isInteger(ch)||ch<1||ch>464||!Number.isInteger(st)||st<1||st>30||!Number.isSafeInteger(power)||power<=0)return null;
-   return [ch,st,power];
-  });
-  if(clean.some(function(row){return !row;}))throw new Error("잘못된 스테이지 전투력 값이 포함되어 있습니다.");
-  stagePowerRows=clean;stagePowerLoadState="ready";
+  const clean=normalizeStagePowerRows(rows);
+  setStagePowerRows(clean);
   try{store.set(cacheKey,{version:STAGE_POWER_DATA_VERSION,rows:clean});}catch(e){}
   renderStageLive();
   return stagePowerRows;
@@ -3525,12 +3527,12 @@ function renderStageLive(){
   }
   return;
  }
- const parts=key.split("-").map(Number),record=stagePowerRows.find(function(row){return row[0]===parts[0]&&row[1]===parts[1];});
- if(!record){
+ const power=stagePowerByKey&&stagePowerByKey.get(key);
+ if(power==null){
   out.innerHTML='<div class="stage-empty">해당 스테이지를 찾지 못했어요.</div>';
   return;
  }
- out.innerHTML='<div class="stage-result"><span class="stage-result-stage">'+esc(key)+'</span><div class="stage-result-value">'+stagePowerText(record[2])+'</div><div class="stage-result-label">권장 전투력</div></div>';
+ out.innerHTML='<div class="stage-result"><span class="stage-result-stage">'+esc(key)+'</span><div class="stage-result-value">'+stagePowerText(power)+'</div><div class="stage-result-label">권장 전투력</div></div>';
 }
 function renderStageTab(){
  return '<div class="card stage-workbench"><div class="card-h"><h2>스테이지 전투력</h2></div><div class="stage-search"><div class="field"><label for="st-stage">스테이지</label><input class="inp-n" id="st-stage" type="text" inputmode="numeric" maxlength="8" placeholder="예: 1-1" autocomplete="off" data-inp="stage-live"></div></div><div id="stage-results" class="stage-results" aria-live="polite"><div class="stage-empty">스테이지를 입력해 주세요.</div></div></div>';
