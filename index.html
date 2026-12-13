@@ -3329,7 +3329,7 @@ const RUNE_VALUE_ROWS={
 };
 const RUNE_HASTE_VALUES={SSR:[5,4],SR:[3,2]};
 const RUNE_STARS_SLOTS={0:1,2:2,4:3,6:4,8:6,10:8};
-const RUNE_LOCK_COSTS=[20,40,80,120,180,240,300,400];
+
 let runeSimCookie=D.cookies[0]?D.cookies[0].slug:"";
 function runeValue(x){
  if(x.effect==="haste")return (RUNE_HASTE_VALUES[x.rarity]||[])[x.tier-1]||null;
