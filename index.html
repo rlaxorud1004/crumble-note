@@ -20,6 +20,59 @@
 .dps-bar{height:100%;border-radius:999px;background:var(--accent)}
 .dps-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .dps-row:last-child{border-bottom:0}
+
+/* Game-like growth simulators */
+.rune-workbench,.plate-workbench{overflow:hidden}
+.rune-settings{margin-top:14px}
+.rune-readout{height:40px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);font-weight:800}
+.rune-cookie-head{display:flex;align-items:center;gap:12px;margin:16px 0 12px;padding:12px;border-radius:14px;background:var(--surface-2)}
+.rune-cookie-head b,.rune-cookie-head small{display:block}
+.rune-cookie-head small{color:var(--muted);font-size:12px}
+.rune-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.rune-cell{min-width:0;min-height:126px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:10px;border:1px solid var(--line-2);border-radius:13px;background:var(--surface);text-align:left;cursor:pointer}
+.rune-cell:disabled{cursor:default}
+.rune-cell b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.rune-cell small{font-size:11px;color:var(--muted)}
+.rune-cell-no{font-size:11px;color:var(--muted);font-weight:700}
+.rune-cell.locked{border:2px solid var(--accent);background:var(--accent-soft)}
+.rune-cell.inactive{opacity:.52;background:var(--surface-2);cursor:default}
+.rune-lock-state{font-size:10px;color:var(--accent);font-weight:800}
+.rune-actionbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px;border-radius:14px;background:var(--surface-2)}
+.rune-cost b,.rune-cost span{display:block}
+.rune-cost b{font:400 25px/1.1 var(--f-display)}
+.rune-cost span{font-size:11px;color:var(--muted)}
+.rune-stats,.plate-cost-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.rune-stats>div,.plate-cost-row>div{padding:10px;border:1px solid var(--line);border-radius:11px;text-align:center;background:var(--surface)}
+.rune-stats b,.rune-stats small,.plate-cost-row b,.plate-cost-row small{display:block}
+.rune-stats b,.plate-cost-row b{font-size:17px;font-variant-numeric:tabular-nums}
+.rune-stats small,.plate-cost-row small{font-size:11px;color:var(--muted)}
+.rune-history,.plate-history{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.rune-history-row,.plate-history-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
+.rune-history-row small,.plate-history-row small{color:var(--muted);white-space:nowrap}
+.plate-level-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.plate-level-panel>div{padding:12px;border-radius:13px;background:var(--surface-2);text-align:center}
+.plate-level-panel small,.plate-level-panel strong{display:block}
+.plate-level-panel small{font-size:11px;color:var(--muted)}
+.plate-level-panel strong{font:400 23px/1.2 var(--f-display)}
+.plate-pity-track{height:8px;margin-top:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.plate-pity-track i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.plate-settings{margin-top:14px}
+.plate-chances{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.plate-chance{padding:9px 4px;border:1px solid var(--line);border-radius:10px;text-align:center;background:var(--surface)}
+.plate-chance b,.plate-chance small{display:block}
+.plate-chance b{font-size:15px;font-variant-numeric:tabular-nums}
+.plate-chance small{font-size:10px;color:var(--muted)}
+.plate-hammer{width:100%;height:46px;margin-top:12px;font-size:16px;font-weight:800}
+.plate-break-panel{margin-top:12px;padding:14px;border:1px solid var(--bad);border-radius:13px;background:var(--bad-soft)}
+.plate-break-panel p{margin:6px 0 10px;font-size:13px}
+.plate-last{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:11px;background:var(--surface-2);font-size:13px}
+.foot .wrap{display:flex;flex-direction:column;gap:9px}
+.foot-sources{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:12px}
+.foot-sources a{color:var(--accent);text-decoration:none}
+.foot-sources a:hover{text-decoration:underline}
+.foot-game-note{font-size:11px;color:var(--muted)}
+@media(max-width:620px){.rune-board{grid-template-columns:repeat(2,minmax(0,1fr))}.rune-cell{min-height:116px}.plate-chances{grid-template-columns:repeat(3,minmax(0,1fr))}.plate-level-panel strong{font-size:20px}.rune-stats b,.plate-cost-row b{font-size:15px}}
+
 </style>
 <title>크럼블 노트 - 쿠키런 크럼블 도감·갤러리·덱 공유·계산기</title>
 <meta name="description" content="쿠키런: 크럼블 비공식 팬 도감 — 쿠키·펫 도감, 슈가룬 세공, 플레이트 강화, 스테이지 필요 전투력 계산기, 갤러리, 덱 공유">
@@ -800,7 +853,7 @@ h3{font-size:17px;line-height:1.4}
 <main id="view" class="wrap" tabindex="-1">
 <section class="page-head" id="boot-placeholder"><span class="eyebrow">CRUMBLE NOTE</span><h1>크럼블 노트</h1><p class="lede">사이트를 불러오는 중이에요. 잠시만 기다려 주세요.</p></section>
 </main>
-<footer class="foot"><div class="wrap"><span><b>크럼블 노트</b> · 데브시스터즈와 관계없는 비공식 팬 사이트입니다.</span><span>'쿠키런'과 관련 명칭·캐릭터의 권리는 각 권리자에게 있습니다. 정보가 다르면 게임 내 표기가 우선입니다.</span></div></footer>
+<footer class="foot"><div class="wrap"><div class="foot-note"><b>크럼블 노트</b> · 데브시스터즈와 관계없는 비공식 팬 사이트입니다. 캐릭터·게임 이미지·명칭의 권리는 각 권리자에게 있습니다.</div><div class="foot-sources"><b>공식 출처</b><a href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">쿠키런: 크럼블 공식 홈페이지</a><a href="https://cs-cookieruncrumble.devsisters.com/hc/ko/articles/60508500007449-%EC%8A%88%EA%B0%80%EB%A3%AC-%ED%94%8C%EB%A0%88%EC%9D%B4%ED%8A%B8-%EA%B0%95%ED%99%94-%ED%99%95%EB%A5%A0-%EC%A0%95%EB%B3%B4-%EC%95%88%EB%82%B4" target="_blank" rel="noopener noreferrer">공식 고객센터 · 슈가룬·플레이트 확률 안내</a></div><span class="foot-game-note">게임 내 표기가 이 사이트의 정보보다 우선합니다.</span></div></footer>
 <div id="drawer"></div>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1362,12 +1415,12 @@ const SKILL_DATA={
  "Chardonnay":{slug:"chardonnay",name:"초록의 성역",cool:"4초",desc:"초록의 장벽을 펼쳐 일직선 범위의 적에게 피해를 주고, 자신과 아군에게 치명타 확률·밀치기 저항 및 다발 시너지를 부여합니다.",sortPct:194,metrics:[["피해량","공격력의 194%","공격력의 250%"],["장벽 크기","1×8","1×8"],["장벽 속도(탄속)","8.5","8.5"],["치명타 확률 증가","60%","120%"],["다발 시너지","1","2"],["밀치기 저항","40%","60%"],["유지 시간","5초","5초"]],version:"1.8.002",updated:"2026-12-06"},
  "Cherry Cola":{slug:"cherry-cola",name:"타르트 체리 슬래시",cool:"1.75초",desc:"쌍검을 휘둘러 적에게 피해를 줍니다. 공격을 반복하면 공격력이 높은 적을 향해 돌진해 더 큰 피해를 줍니다.",sortPct:141,metrics:[["기본 베기 피해량","공격력의 141%","공격력의 182%"],["연속 발동 횟수(연타)","최대 2회","최대 2회"],["강화 베기 발동 조건","9회 타격","9회 타격"],["강화 베기 피해량","공격력의 189%","공격력의 245%"],["강화 베기 범위","0.35×3.5","0.5×5"],["다발 중첩","2","2"]],version:"1.8.002",updated:"2026-12-06"},
  "Princess Bari":{slug:"princess-bari",name:"영혼의 인도",cool:"5.5초",desc:"나뭇가지 검을 휘둘러 적에게 피해를 줍니다. 자신과 돌격형 아군에게 영혼을 둘러 피해 감소·밀치기 저항·띄우기 저항을 부여하고 추가 피해를 줍니다. 공격력이 높은 적에게 돌진해 주변 적도 공격합니다.",sortPct:61.6,metrics:[["돌진 피해량","공격력의 61.6%","공격력의 79.7%"],["공격 범위","2.5","2.5"],["타격 횟수","16회","16회"],["영혼 대상 수","1명","2명"],["영혼 추가 피해량","대상 공격력의 109.3%","대상 공격력의 141%"],["영혼 범위","2.5","2.5"],["영혼 피해 감소","20%","40%"],["영혼 유지 시간","3.5초","3.5초"],["추가 피해 주기","0.66초","0.66초"]],version:"1.8.002",updated:"2026-12-06"},
- "Moon Rabbit's":{slug:"moon-rabbit-persimmon",name:"감감술래 변신",cool:"자료 미공개",desc:"몸을 내려쳐 적을 공격한 뒤 거대한 찹쌀떡 토끼로 변신합니다. 변신 상태에서 범위 피해를 주며 적의 공격력과 치명타 확률을 낮춥니다.",metrics:[],note:"공개된 자료에서는 스킬 작동 방식만 확인했습니다. 쿨타임·피해 계수·공격력 감소·치명타 확률 감소의 정확한 수치와 성급별 변화는 확인되지 않아 기재하지 않았습니다.",version:"1.6",updated:"2026-10-23",url:"https://cookierunguide.com/characters/moon-rabbit-persimmon/"}
+ "Moon Rabbit's":{slug:"moon-rabbit-persimmon",name:"감감술래 변신",cool:"자료 미공개",desc:"몸을 내려쳐 적을 공격한 뒤 거대한 찹쌀떡 토끼로 변신합니다. 변신 상태에서 범위 피해를 주며 적의 공격력과 치명타 확률을 낮춥니다.",metrics:[],note:"공개된 자료에서는 스킬 작동 방식만 확인했습니다. 쿨타임·피해 계수·공격력 감소·치명타 확률 감소의 정확한 수치와 성급별 변화는 확인되지 않아 기재하지 않았습니다.",version:"1.6",updated:"2026-10-23",url:"https://cookieruncrumble.com/ko"}
 };
 function buildSkill(c){
  const d=SKILL_DATA[c.key];
  if(!d)return null;
- return {name:d.name,cool:d.cool,desc:d.desc,metrics:d.metrics||[],note:d.note||"",sortPct:Number.isFinite(d.sortPct)?d.sortPct:null,url:d.url||"https://crumbles.fun/dex/"+d.slug,version:d.version||"1.8.002",updated:d.updated||"2026-12-06"};
+ return {name:d.name,cool:d.cool,desc:d.desc,metrics:d.metrics||[],note:d.note||"",sortPct:Number.isFinite(d.sortPct)?d.sortPct:null,url:"https://cookieruncrumble.com/ko",version:d.version||"1.8.002",updated:d.updated||"2026-12-06"};
 }
 /* ---- 조립 ---- */
 const cookies=COOKIE_RAW.trim().split('\n').map((ln,i)=>{const f=ln.split('|');const kn=KO[f[1]]||f[2]||f[1];return{idx:i,rarity:f[0],key:f[1],en:f[2]||f[1],name:kn,cho:cho(kn),ko:'',kw:(f[3]||'')+' '+(f[4]||''),slug:slug(f[1]),el:'',role:'',prov:new Set(),recv:new Set(),isNew:false,starter:false,since:''};});
@@ -1471,19 +1524,8 @@ const clashApplied=['보유 펫','컬렉션','장비','용병 근력·정신 훈
 const clashNot=['명성','놈 연구소','길드 연구센터','스텔라 링크 (Stellar Link)','결의 (Resolve)'];
 
 const sources=[
- {name:'쿠키런: 크럼블 공식 홈페이지',url:'https://cookieruncrumble.com/ko',use:'공식 게임 소개·오븐방랑자 쿠키 설명·크럼블 던전 및 공식 이미지 원본 링크'},
- {name:'Cookie Run Wiki · Wizard Cookie',url:'https://cookierun.wiki/w/Wizard_Cookie',use:'Wizard Cookie의 Crumble 일러스트 출처'},
- {name:'CookieRun: Crumble Guide',url:'https://cookieruncrumble.net/',use:'일부 펫 이미지 공개 경로 참고. 비공식 팬 데이터베이스이며 이미지 권리는 각 권리자에게 있습니다.'},
- {name:'Apple App Store 공식 업데이트 기록 (2026.12.03 · v1.8.001)',url:'https://apps.apple.com/kr/app/%EC%BF%A0%ED%82%A4%EB%9F%B0-%ED%82%A4%EC%9A%B0%EA%B8%B0-%EC%BF%A0%ED%82%A4%EB%9F%B0-%ED%81%AC%EB%9F%BC%EB%B8%94/id6749251466',use:'시나몬맛 쿠키 추가, 쿠키 레벨·돌파력 및 메인 스테이지·일일 던전 확장 확인'},
- {name:'Cookie Run Wiki · The Greatest Magician',url:'https://cookierun.wiki/w/The_Greatest_Magician',use:'시나몬맛 쿠키 마술사 일러스트 참고 이미지 출처'},
- {name:'데브시스터즈 공식 업데이트 공지 (2026.09.23)',url:'https://www.devsisters.com/stories/news/CK-CC-Update-Chuseok',use:'바리공주맛 쿠키·감감술래 놀이 달토끼맛 쿠키·색동주머니·차원의 이면·와글와글 아레나 확인'},
- {name:'Google Play 공식 게임 페이지 (2026.11.18 업데이트 기록)',url:'https://play.google.com/store/apps/details?id=com.devsisters.cc&hl=ko',use:'달빛술사·바다요정 포함 신규 쿠키, 부스러기 쟁탈전, 용병단 훈련 등 공개 업데이트 항목 확인'},
- {name:'데브시스터즈 공식 출시 안내 (2026.07.30)',url:'https://www.devsisters.com/stories/news/CC-global-launch',use:'출시일·출시 당시 쿠키 69종·펫 54종·지원 플랫폼 및 공식 안내'},
- {name:'쿠키런: 크럼블 공식 네이버 카페',url:'https://cafe.naver.com/ccrumble',use:'한국어 공식 공지·이벤트·업데이트 안내 확인'},
- {name:'쿠키런: 크럼블 공식 유튜브',url:'https://www.youtube.com/@CookieRunCrumble',use:'공식 영상·캐릭터 소개·콘텐츠 미리보기'},
- {name:'한국어 11월 19일 업데이트 정리 (비공식 커뮤니티)',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=99824',use:'v1.7 세부 업데이트 보조 자료. 공식 공지 원문과 구분해 참고'},
- {name:'크럼블 한국어 도감',url:'https://crumbles.fun',use:'쿠키·펫의 한국어 명칭과 효과를 교차 확인한 보조 자료'},
- {name:'한국어 10주년 연동 이벤트 안내 (커뮤니티)',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=93771',use:'토마토 찹찹·멈추지 마요 관련 이벤트 정보의 보조 확인'}
+ {name:'쿠키런: 크럼블 공식 홈페이지',url:'https://cookieruncrumble.com/ko',use:'공식 게임 소개 및 안내'},
+ {name:'쿠키런: 크럼블 공식 고객센터',url:'https://cs-cookieruncrumble.devsisters.com/hc/ko/articles/60508500007449-%EC%8A%88%EA%B0%80%EB%A3%AC-%ED%94%8C%EB%A0%88%EC%9D%B4%ED%8A%B8-%EA%B0%95%ED%99%94-%ED%99%95%EB%A5%A0-%EC%A0%95%EB%B3%B4-%EC%95%88%EB%82%B4',use:'슈가룬 세공·플레이트 강화 공식 확률 공시'}
 ];
 
 return{asOf:'2026-12-13',version:'1.8',EL,ROLE,RARITY,PET_RARITY,cookies,byKey,find,pets,petByKey,syn,synById,cookieBySlug,petBySlug,matchups,pairLD,gacha,clash,banners,bannerEnd,coupons,updates,upcoming,modes,dungeon,regions,clashApplied,clashNot,sources,slug,norm,errs,kEff,cho,SYN_KO};
@@ -2333,10 +2375,10 @@ V.home={
   </div></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · <a href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></p></div></article></section>
   <section class="sect"><div class="sect-h"><h2>쿠키 캐릭터 사진</h2><a href="#cookies">전체 도감 →</a></div><div class="cookie-photo-layout">
-   <a class="cookie-photo-feature" href="https://cookierun.wiki/w/The_Greatest_Magician" target="_blank" rel="noopener noreferrer"><img src="https://cdn.wikimg.net/en/cookierunwiki/images/3/3a/EpStart3000010.png" alt="시나몬맛 쿠키의 마술사 일러스트" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">v1.8 신규 합류</span><b>시나몬맛 쿠키</b><p class="fine">마술쇼 테마 일러스트 · 이미지 출처: Cookie Run Wiki</p></div></a>
+   <a class="cookie-photo-feature" href="https://cookierun.wiki/w/The_Greatest_Magician" target="_blank" rel="noopener noreferrer"><img src="https://cdn.wikimg.net/en/cookierunwiki/images/3/3a/EpStart3000010.png" alt="시나몬맛 쿠키의 마술사 일러스트" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">v1.8 신규 합류</span><b>시나몬맛 쿠키</b><p class="fine">마술쇼 테마 일러스트</p></div></a>
    <div class="cookie-photo-grid">${photoCookies.map(c=>`<a class="cookie-photo-item" href="#cookie-${c.slug}">${avatar(c,82)}<b>${esc(c.name)}</b><span class="fine">${c.rarity} · ${EL[c.el].ko} · ${ROLE[c.role].ko}</span></a>`).join('')}</div>
   </div><p class="official-credit">공식 홈페이지 및 공개 팬 데이터베이스의 이미지 링크를 사용합니다. 이미지 저작권은 데브시스터즈 및 각 권리자에게 있습니다.</p></section>
-  <section class="sect"><div class="sect-h"><h2>펫 사진</h2><a href="#pets">펫 도감 전체 →</a></div><div class="cookie-photo-grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${photoPets.map(p=>`<a class="cookie-photo-item" href="#pet-${p.slug}">${petAvatar(p,76)}<b>${esc(p.name)}</b><span class="fine">${p.rarity} 펫</span></a>`).join('')}</div><p class="official-credit">쿠키 89종·펫 63종의 개별 WebP 이미지를 한국어 도감의 이름 및 이미지 파일 번호와 대조해 연결했습니다. 샤르도네 쿠키는 자료에 개별 이미지가 없어 기본 표시로 남겨두었습니다. 이미지 출처: Crumble Guide 비공식 팬 데이터베이스. 권리는 각 권리자에게 있습니다.</p></section>
+  <section class="sect"><div class="sect-h"><h2>펫 사진</h2><a href="#pets">펫 도감 전체 →</a></div><div class="cookie-photo-grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${photoPets.map(p=>`<a class="cookie-photo-item" href="#pet-${p.slug}">${petAvatar(p,76)}<b>${esc(p.name)}</b><span class="fine">${p.rarity} 펫</span></a>`).join('')}</div><p class="official-credit">쿠키 89종·펫 63종의 개별 WebP 이미지를 한국어 도감의 이름 및 이미지 파일 번호와 대조해 연결했습니다. 샤르도네 쿠키는 자료에 개별 이미지가 없어 기본 표시로 남겨두었습니다.</p></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><div class="grid2">${clashCard()}${bannerCard()}</div></section>
   <section class="sect"><div class="sect-h"><h2>인기 갤러리 & 추천 덱</h2><a href="#gallery">갤러리 전체 →</a></div>
    <div class="grid2">
@@ -3218,7 +3260,7 @@ function runeGoalRate(effect,minRarity){
 function runePick(){
  const n=Math.random();let lo=0,hi=RUNE_CUM.length-1;
  while(lo<hi){const mid=(lo+hi)>>1;if(n<=RUNE_CUM[mid])hi=mid;else lo=mid+1;}
- return RUNE_OUTCOMES[lo];
+ const picked=RUNE_OUTCOMES[lo];return Object.assign({},picked,{value:runeValue(picked)});
 }
 function runeRunTrial(cfg){
  let counts=cfg.goals.map(function(g){return g.have;});
@@ -3266,58 +3308,84 @@ function grInput(id,label,value,attrs){
 function grOptionList(items,selected){
  return items.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===selected?' selected':'')+'>'+x[1]+'</option>';}).join("");
 }
-function runeGoalRow(i){
- const effects=RUNE_EFFECTS.map(function(x){return [x[0],x[1]];});
- const enabled=i===0;
- return '<div class="card" style="padding:12px;background:var(--surface-2)"><div class="row" style="justify-content:space-between"><b>목표 옵션 '+(i+1)+'</b><label class="row fine"><input type="checkbox" id="rg-on-'+i+'" '+(enabled?'checked':'')+'> 사용</label></div><div class="calc3" style="margin-top:8px"><div class="field"><label for="rg-effect-'+i+'">옵션</label><select class="sel" id="rg-effect-'+i+'">'+grOptionList(effects,i===0?"skill":effects[i][0])+'</select></div><div class="field"><label for="rg-rarity-'+i+'">최소 등급</label><select class="sel" id="rg-rarity-'+i+'">'+grOptionList(RUNE_RARITY.map(function(x){return [x,x];}),"SR")+'</select></div>'+grInput("rg-need-"+i,"필요 칸 수",i===0?2:1,'min="1" max="8" step="1"')+grInput("rg-have-"+i,"이미 맞춘 칸",0,'min="0" max="8" step="1"')+'</div><p class="fine" id="rg-rate-'+i+'" style="margin-top:6px"></p></div>';
+const RUNE_VALUE_ROWS={
+ SSR:[[7,7,7,8,8,8,6,6,6,6,5,6,1],[6.5,6.5,6.5,7.4,7.4,7.4,5.6,5.6,5.6,5.6,4.7,5.7,0.938],[6.1,6.1,6.1,7,7,7,5.2,5.2,5.2,5.2,4.4,5.3,0.877]],
+ SR:[[5.1,5.1,5.1,5.8,5.8,5.8,4.4,4.4,4.4,4.4,3.8,4.7,0.754],[4.7,4.7,4.7,5.4,5.4,5.4,4,4,4,4,3.5,4.2,0.692],[4.2,4.2,4.2,4.8,4.8,4.8,3.6,3.6,3.6,3.6,3.2,3.9,0.630]],
+ R:[[3.7,3.7,3.7,4.2,4.2,4.2,3.2,3.2,3.2,3.2,2.8,3.6,0.570],[3.3,3.3,3.3,3.8,3.8,3.8,2.8,2.8,2.8,2.8,2.5,3.3,0.508]],
+ U:[[2.3,2.3,2.3,2.6,2.6,2.6,2,2,2,2,1.9,2.6,0.385],[1.9,1.9,1.9,2.2,2.2,2.2,1.6,1.6,1.6,1.6,1.6,2.3,0.323]],
+ C:[[1.4,1.4,1.4,1.6,1.6,1.6,1.2,1.2,1.2,1.2,1.3,1.8,0.262],[0.9,0.9,0.9,1,1,1,0.8,0.8,0.8,0.8,1,1.5,0.200]]
+};
+const RUNE_HASTE_VALUES={SSR:[5,4],SR:[3,2]};
+const RUNE_STARS_SLOTS={0:1,2:2,4:3,6:4,8:6,10:8};
+const RUNE_LOCK_COSTS=[20,40,80,120,180,240,300,400];
+let runeSimCookie=D.cookies[0]?D.cookies[0].slug:"";
+function runeValue(x){
+ if(x.effect==="haste")return (RUNE_HASTE_VALUES[x.rarity]||[])[x.tier-1]||null;
+ const ei=RUNE_EFFECTS.findIndex(function(e){return e[0]===x.effect;});
+ const row=(RUNE_VALUE_ROWS[x.rarity]||[])[x.tier-1]||[];
+ return row[ei]==null?null:row[ei];
 }
-function readRuneConfig(){
- const slots=grVal("r-slots",8),other=grVal("r-other-lock",0);
- const goals=[];
- for(let i=0;i<3;i++){
-  if(!grChecked("rg-on-"+i))continue;
-  const effect=document.getElementById("rg-effect-"+i).value;
-  const rarity=document.getElementById("rg-rarity-"+i).value;
-  const need=grVal("rg-need-"+i,1),have=grVal("rg-have-"+i,0);
-  if(!Number.isInteger(need)||!Number.isInteger(have)||need<1||need>slots||have<0||have>need)throw new Error("목표 옵션의 필요 칸 수와 이미 맞춘 칸 수를 확인해 주세요.");
-  if(effect==="haste"&&rarity!=="SR"&&rarity!=="SSR")throw new Error("스킬가속 증가는 SR 또는 SSR 등급에서만 등장합니다.");
-  goals.push({effect:effect,rarity:rarity,need:need,have:have,rate:runeGoalRate(effect,rarity)});
- }
- if(!Number.isInteger(slots)||slots<4||slots>8)throw new Error("슈가룬 칸 수를 확인해 주세요.");
- if(!Number.isInteger(other)||other<0||other>slots)throw new Error("기타 잠금 칸 수를 확인해 주세요.");
- if(!goals.length)throw new Error("최소 한 개의 목표 옵션을 선택해 주세요.");
- if(new Set(goals.map(function(g){return g.effect;})).size!==goals.length)throw new Error("목표 옵션은 서로 다른 종류로 선택해 주세요.");
- const already=goals.reduce(function(s,g){return s+g.have;},0);
- if(other+already>slots)throw new Error("기타 잠금과 이미 맞춘 목표 칸의 합이 전체 칸 수를 초과합니다.");
- goals.sort(function(x,y){return x.rate-y.rate;});
- const discount=(grChecked("r-research7")?0.05:0)+(grChecked("r-research14")?0.05:0)+(grChecked("r-membership")?0.10:0);
- return {slots:slots,otherLocked:other,goals:goals,discount:discount,budget:Math.max(0,grVal("r-budget",0))};
+function getRuneRecords(){
+ const v=store.get("rune_sim_records_v1",{});
+ return v&&typeof v==="object"&&!Array.isArray(v)?v:{};
 }
-function runRuneCalculator(){
- const out=document.getElementById("rune-results");if(!out)return;
- try{
-  const cfg=readRuneConfig();
-  const samples=5000,results=[];
-  let completed=0,within=0;
-  for(let i=0;i<samples;i++){
-   const r=runeRunTrial(cfg);results.push(r);
-   if(r.done){completed++;if(r.cost<=cfg.budget)within++;}
-  }
-  const done=results.filter(function(x){return x.done;});
-  if(!done.length){
-   out.innerHTML='<div class="pathg">현재 잠금 칸과 목표 조건으로는 남은 칸이 부족하거나, 시뮬레이션에서 목표를 완성하지 못했습니다. 목표 수량 또는 잠금 칸을 확인해 주세요.</div>';return;
-  }
-  const costs=done.map(function(x){return x.cost;}).sort(function(a,b){return a-b;});
-  const tries=done.map(function(x){return x.tries;});
-  const avg=costs.reduce(function(s,n){return s+n;},0)/costs.length;
-  const avgTry=tries.reduce(function(s,n){return s+n;},0)/tries.length;
-  const p50=costs[Math.floor((costs.length-1)*0.5)],p90=costs[Math.floor((costs.length-1)*0.9)];
-  const finishedPct=completed/samples*100,budgetPct=within/samples*100;
-  out.innerHTML='<div class="kpis"><div class="kpi"><b>'+avg.toLocaleString("ko-KR",{maximumFractionDigits:0})+'</b><span>평균 룬결정 소모량</span></div><div class="kpi"><b>'+p50.toLocaleString("ko-KR")+'</b><span>중앙값 소모량</span></div><div class="kpi"><b>'+p90.toLocaleString("ko-KR")+'</b><span>90% 구간 소모량</span></div><div class="kpi"><b>'+budgetPct.toFixed(1)+'%</b><span>입력 예산 안에 완성한 비율</span></div></div><p class="fine" style="margin-top:10px">목표 완성 평균 '+avgTry.toFixed(1)+'회 세공 · '+finishedPct.toFixed(1)+'%의 시행이 '+(10000).toLocaleString("ko-KR")+'회 이내 완성. 목표별 옵션 확률은 다음과 같습니다: '+cfg.goals.map(function(g){return RUNE_EFFECTS.find(function(e){return e[0]===g.effect;})[1]+' '+g.rarity+' 이상 '+g.rate.toFixed(4)+'%';}).join(' / ')+'</p><p class="fine">공식 공개 확률을 사용한 '+samples.toLocaleString("ko-KR")+'회 몬테카를로 시뮬레이션 추정값입니다. 실제 결과나 필요한 재화를 보장하지 않습니다.</p>';
- }catch(e){out.innerHTML='<div class="pathg">'+esc(e.message||"입력값을 확인해 주세요.")+'</div>';}
+function getRuneRecord(){
+ const slug=runeSimCookie||(D.cookies[0]&&D.cookies[0].slug)||"";
+ const all=getRuneRecords();
+ if(!all[slug])all[slug]={stars:10,slots:Array(8).fill(null),locked:Array(8).fill(false),spent:0,tries:0,history:[]};
+ const rec=all[slug];
+ if(!Array.isArray(rec.slots))rec.slots=Array(8).fill(null);
+ if(!Array.isArray(rec.locked))rec.locked=Array(8).fill(false);
+ while(rec.slots.length<8)rec.slots.push(null);
+ while(rec.locked.length<8)rec.locked.push(false);
+ rec.spent=Number(rec.spent)||0;rec.tries=Number(rec.tries)||0;
+ if(!Array.isArray(rec.history))rec.history=[];
+ if(RUNE_STARS_SLOTS[Number(rec.stars)]==null)rec.stars=10;
+ return {all:all,record:rec,slug:slug};
+}
+function saveRuneRecord(ctx){ctx.all[ctx.slug]=ctx.record;store.set("rune_sim_records_v1",ctx.all);}
+function runeActiveCount(stars){return RUNE_STARS_SLOTS[Number(stars)]||1;}
+function runeEffectName(key){const x=RUNE_EFFECTS.find(function(e){return e[0]===key;});return x?x[1]:key;}
+function runeValueText(x){
+ if(!x||x.value==null)return "—";
+ const n=Number(x.value).toFixed(3).replace(/\.?0+$/,"");
+ return "+"+n+(x.effect==="move"||x.effect==="haste"?"":"%");
 }
 function renderRuneTab(){
- return '<div class="card"><div class="card-h"><h2>슈가룬 세공 계산기</h2><span class="pill ok">공식 확률표 반영 · 2026-10-14</span></div><p class="fine" style="margin-bottom:12px">칸 수, 목표 옵션, 최소 등급, 이미 확보한 옵션을 입력하면 세공 횟수와 룬결정 소모량을 반복 시뮬레이션합니다. 목표 옵션은 확률이 낮은 순서로 자동 진행합니다.</p><div class="calc3"><div class="field"><label for="r-slots">전체 세공 칸 수</label><select class="sel" id="r-slots">'+grOptionList([[1,"1칸 · 0성"],[2,"2칸 · 2성"],[3,"3칸 · 4성"],[4,"4칸 · 6성"],[6,"6칸 · 8성"],[8,"8칸 · 10성"]],8)+'</select></div>'+grInput("r-other-lock","목표 외 잠금 칸 수",0,'min="0" max="8" step="1"')+grInput("r-budget","보유 룬결정 예산",0,'min="0" step="1"')+'</div><div class="stack" style="margin-top:14px">'+[0,1,2].map(runeGoalRow).join("")+'</div><div class="card" style="padding:12px;margin-top:14px;background:var(--surface-2)"><b>세공 할인</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input id="r-research7" type="checkbox"> 연구 7 할인 5%</label><label class="fine"><input id="r-research14" type="checkbox"> 연구 14 할인 5%</label><label class="fine"><input id="r-membership" type="checkbox"> 슈가코팅 멤버십 10%</label></div><p class="fine" style="margin-top:6px">잠금 칸 수별 기본 비용: 0~7칸 잠금 기준 20 / 40 / 80 / 120 / 180 / 240 / 300 / 400. 할인은 합산 최대 20%로 적용합니다.</p></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="rune-calc">세공 비용 계산하기</button></div><div id="rune-results" style="margin-top:14px"></div></div>';
+ const ctx=getRuneRecord(),rec=ctx.record,active=runeActiveCount(rec.stars);
+ const locked=rec.locked.slice(0,active).filter(Boolean).length,open=active-locked,cost=RUNE_LOCK_COSTS[Math.min(7,locked)];
+ const cookie=D.cookieBySlug[ctx.slug]||D.cookies[0];
+ const cookieOptions=D.cookies.map(function(c){return '<option value="'+esc(c.slug)+'"'+(c.slug===ctx.slug?' selected':'')+'>'+esc(c.name)+' · '+c.rarity+'</option>';}).join("");
+ const starOptions=[0,2,4,6,8,10].map(function(n){return '<option value="'+n+'"'+(Number(rec.stars)===n?' selected':'')+'>'+n+'성 · '+runeActiveCount(n)+'칸 활성</option>';}).join("");
+ const slots=Array.from({length:8},function(_,i){
+  const x=rec.slots[i],isActive=i<active,isLocked=!!rec.locked[i];
+  if(!isActive)return '<div class="rune-cell inactive"><span class="rune-cell-no">'+(i+1)+'</span><b>잠김</b><small>승급 필요</small></div>';
+  const effect=x?runeEffectName(x.effect):"빈 슬롯";
+  const detail=x?'<span class="rar rar-'+x.rarity+'">'+x.rarity+'</span><small>티어 '+x.tier+' · '+runeValueText(x)+'</small>':'<small>세공 결과 없음</small>';
+  return '<button type="button" class="rune-cell '+(isLocked?'locked':'')+'" data-act="rune-lock" data-index="'+i+'" '+(!x?'disabled':'')+' aria-pressed="'+isLocked+'"><span class="rune-cell-no">슬롯 '+(i+1)+'</span><b>'+esc(effect)+'</b>'+detail+'<span class="rune-lock-state">'+(isLocked?'잠금 중 · 해제':'누르면 잠금')+'</span></button>';
+ }).join("");
+ const last=rec.history.slice(0,6).map(function(h){return '<div class="rune-history-row"><span>'+esc(h.text)+'</span><small>'+esc(h.cost)+' 룬결정</small></div>';}).join("");
+ return '<div class="card rune-workbench"><div class="card-h"><h2>슈가룬 세공</h2><span class="pill acc">게임 방식 시뮬레이션</span></div>'+
+ '<p class="fine">쿠키별 슈가룬을 따로 보관합니다. 잠기지 않은 활성 슬롯만 다시 세공되며, 마음에 드는 슬롯은 눌러 잠그세요.</p>'+
+ '<div class="calc3 rune-settings"><div class="field"><label for="rune-cookie">쿠키 선택</label><select class="sel" id="rune-cookie" data-chg="rune-cookie">'+cookieOptions+'</select></div><div class="field"><label for="rune-stars">쿠키 승급</label><select class="sel" id="rune-stars" data-chg="rune-stars">'+starOptions+'</select></div><div class="field"><label>활성 슬롯</label><div class="rune-readout">'+active+' / 8칸</div></div></div>'+
+ '<div class="rune-cookie-head">'+(cookie?avatar(cookie,54):'')+'<div><b>'+(cookie?esc(cookie.name):'쿠키')+'</b><small>'+rec.stars+'성 · 활성 '+active+'칸 · 잠금 '+locked+'칸</small></div></div>'+
+ '<div class="rune-board">'+slots+'</div>'+
+ '<div class="rune-actionbar"><div class="rune-cost"><b>'+cost.toLocaleString("ko-KR")+'</b><span>이번 세공 룬결정 · 잠금 '+locked+'칸 기준</span></div><button type="button" class="btn pri" data-act="rune-craft" '+(open<=0?'disabled':'')+'>세공하기 · '+cost.toLocaleString("ko-KR")+'</button></div>'+
+ '<div class="rune-stats"><div><b>'+rec.tries.toLocaleString("ko-KR")+'</b><small>누적 세공 횟수</small></div><div><b>'+rec.spent.toLocaleString("ko-KR")+'</b><small>누적 룬결정 소모</small></div><div><b>'+open+'</b><small>이번에 다시 굴릴 칸</small></div></div>'+
+ '<div class="row" style="margin-top:12px"><button type="button" class="btn sm" data-act="rune-unlock-all">전체 잠금 해제</button><button type="button" class="btn sm ghost" data-act="rune-reset">이 쿠키 기록 초기화</button></div>'+
+ (last?'<div class="rune-history"><b>최근 세공 기록</b>'+last+'</div>':'')+
+ '<p class="fine" style="margin-top:12px">등급·티어·효과 수치는 공식 확률 공시를 기준으로 각 활성 슬롯을 독립 추첨합니다. 공시 확률은 반올림된 값이므로 전체 합에 맞춰 정규화합니다. 이동속도·스킬가속은 고정 수치이며 나머지 효과는 %입니다.</p></div>';
+}
+function runeCraft(){
+ const ctx=getRuneRecord(),rec=ctx.record,active=runeActiveCount(rec.stars);
+ const locked=rec.locked.slice(0,active).filter(Boolean).length,open=active-locked;
+ if(open<=0){toast("다시 굴릴 수 있는 슬롯이 없습니다. 먼저 잠금을 해제하세요.");return;}
+ const cost=RUNE_LOCK_COSTS[Math.min(7,locked)];
+ for(let i=0;i<active;i++)if(!rec.locked[i])rec.slots[i]=runePick();
+ rec.spent+=cost;rec.tries++;
+ rec.history.unshift({text:"세공 "+rec.tries+"회 · 잠금 "+locked+"칸 · 활성 "+active+"칸",cost:cost});
+ rec.history=rec.history.slice(0,12);
+ saveRuneRecord(ctx);V.grow.draw();
 }
 const PLATE_RATES=[
  [0,0,0,90,10],[0,0,5,85,10],[0,0,10,80,10],[0,0,15,75,10],[0,0,45,50,5],
@@ -3330,87 +3398,91 @@ const PLATE_MATERIAL_COST=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,18,19,20,25,26
 const PLATE_DOWN_PROTECT_COST=[0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,3,3,4,4,4,5,5,5,5,5];
 const PLATE_BREAK_PROTECT_COST={15:2,16:2,17:3,18:4,19:5,20:5,21:5,22:5,23:5,24:5};
 const PLATE_REPAIR_COST={15:20,16:20,17:30,18:40,19:50,20:60,21:65,22:70,23:75,24:80};
-function platePityCap(level){
- if(level<=3)return 20;if(level<=8)return 40;if(level<=13)return 60;return 80;
+function platePityCap(level){if(level<=3)return 20;if(level<=8)return 40;if(level<=13)return 60;return 80;}
+function plateDownSyrup(level){return PLATE_DOWN_PROTECT_COST[level]||0;}
+function plateInputCost(level){return PLATE_MATERIAL_COST[level]||0;}
+function plateBreakSyrup(level){return PLATE_BREAK_PROTECT_COST[level]||0;}
+function plateRepairCost(level){return PLATE_REPAIR_COST[level]||0;}
+function getPlateState(){
+ const v=store.get("plate_simulator_v1",null);
+ if(!v||typeof v!=="object")return {level:0,pity:0,attempts:0,materials:0,syrup:0,down:false,breakProtect:false,broken:null,lastResult:null,history:[]};
+ if(!Array.isArray(v.history))v.history=[];
+ return Object.assign({level:0,pity:0,attempts:0,materials:0,syrup:0,down:false,breakProtect:false,broken:null,lastResult:null},v);
 }
-function plateDownSyrup(level){
- return PLATE_DOWN_PROTECT_COST[level]||0;
-}
-function plateInputCost(level){
- return PLATE_MATERIAL_COST[level]||0;
-}
-function plateBreakSyrup(level){
- return PLATE_BREAK_PROTECT_COST[level]||0;
-}
-function plateRepairCost(level){
- if(PLATE_REPAIR_COST[level]!=null)return PLATE_REPAIR_COST[level];
- return grVal("p-repair-"+level,0);
-}
-function plateTrial(cfg){
- let level=cfg.start,pity=cfg.pity,tries=0,materials=0,syrup=0;
- const capTry=50000;
- while(level<cfg.target&&tries<capTry){
-  const cap=platePityCap(level);
-  const mat=cfg.costs[level];
-  if(!(mat>0))return {done:false,reason:"material"};
-  materials+=mat;tries++;
-  if(pity>=cap){
-   const great=PLATE_RATES[level][4]/100;
-   level+=Math.random()<great?2:1;
-   pity=Math.max(0,pity-cap);
-   continue;
-  }
-  let rates=PLATE_RATES[level].slice();
-  if(cfg.preventDown&&level>=10){rates[2]+=rates[1];rates[1]=0;syrup+=plateDownSyrup(level);}
-  if(cfg.preventBreak&&level>=15){const prevented=rates[0]*0.5;rates[2]+=prevented;rates[0]-=prevented;syrup+=plateBreakSyrup(level);}
-  let roll=Math.random()*100,idx=0;
-  while(idx<4&&roll>=rates[idx]){roll-=rates[idx];idx++;}
-  if(idx===3){level+=1;pity=Math.max(0,pity-cap);}
-  else if(idx===4){level+=2;pity=Math.max(0,pity-cap);}
-  else{
-   pity++;
-   if(idx===1)level=Math.max(0,level-1);
-   else if(idx===0){
-    if(cfg.repair){
-     const rc=cfg.repairCosts[level];
-     if(!(rc>0))return {done:false,reason:"repair"};
-     syrup+=rc;
-    }else level=Math.max(0,level-2);
-   }
-  }
- }
- return {done:level>=cfg.target,tries:tries,materials:materials,syrup:syrup,level:level};
-}
-function runPlateCalculator(){
- const out=document.getElementById("plate-results");if(!out)return;
- try{
-  const start=grVal("p-start",15),target=grVal("p-target",20),pity=grVal("p-pity",0);
-  if(!Number.isInteger(start)||!Number.isInteger(target)||!Number.isInteger(pity)||start<0||start>24||target<1||target>25||target<=start||pity<0||pity>80)throw new Error("현재 단계, 목표 단계, 천장 누적 횟수를 확인해 주세요. 천장 누적은 0~80회입니다.");
-  const cfg={start:start,target:target,pity:pity,preventDown:grChecked("p-down"),preventBreak:grChecked("p-break"),repair:grChecked("p-repair"),costs:{},repairCosts:{}};
-  for(let lv=0;lv<target;lv++){
-   cfg.costs[lv]=plateInputCost(lv);
-   if(!(cfg.costs[lv]>0))throw new Error("+"+lv+"→+"+(lv+1)+" 초코강 소모량을 고급 입력란에 입력해 주세요.");
-   cfg.repairCosts[lv]=plateRepairCost(lv);
-   if(lv>=15&&cfg.repair&&!cfg.preventBreak&&!(cfg.repairCosts[lv]>0))throw new Error("+"+lv+" 파괴 복구에 필요한 시럽쇳물 수치를 입력하거나 파괴 방지를 켜 주세요.");
-  }
-  const n=900,attempts=[],mats=[],syrups=[];let done=0;
-  for(let i=0;i<n;i++){const r=plateTrial(cfg);if(r.done){done++;attempts.push(r.tries);mats.push(r.materials);syrups.push(r.syrup);}}
-  if(!done){out.innerHTML='<div class="pathg">설정값에서 목표 단계까지 도달한 시뮬레이션이 없습니다. 재료 입력과 보호 설정을 확인해 주세요.</div>';return;}
-  function stats(arr){arr.sort(function(a,b){return a-b;});return {avg:arr.reduce(function(s,x){return s+x;},0)/arr.length,p50:arr[Math.floor((arr.length-1)*0.5)],p90:arr[Math.floor((arr.length-1)*0.9)]};}
-  const as=stats(attempts),ms=stats(mats),ss=stats(syrups);
-  out.innerHTML='<div class="kpis"><div class="kpi"><b>'+as.avg.toFixed(1)+'회</b><span>평균 강화 시도</span></div><div class="kpi"><b>'+Math.round(ms.avg).toLocaleString("ko-KR")+'</b><span>평균 초코강</span></div><div class="kpi"><b>'+Math.round(ss.avg).toLocaleString("ko-KR")+'</b><span>평균 시럽쇳물</span></div><div class="kpi"><b>'+(done/n*100).toFixed(1)+'%</b><span>시뮬레이션 완료 비율</span></div></div><p class="fine" style="margin-top:10px">시도 횟수 중앙값 '+as.p50+'회 / 90% 구간 '+as.p90+'회 · 초코강 90% 구간 '+Math.round(ms.p90).toLocaleString("ko-KR")+' · 시럽쇳물 90% 구간 '+Math.round(ss.p90).toLocaleString("ko-KR")+'</p><p class="fine">공식 강화 확률과 천장 규칙을 사용한 '+n+'회 몬테카를로 추정입니다. 보호 설정 및 천장 누적은 현재 입력값에서 시작하며, 실제 소비량을 보장하지 않습니다.</p>';
- }catch(e){out.innerHTML='<div class="pathg">'+esc(e.message||"입력값을 확인해 주세요.")+'</div>';}
+function savePlateState(st){store.set("plate_simulator_v1",st);}
+function plateEffectiveRates(st){
+ const level=Math.max(0,Math.min(24,Number(st.level)||0)),base=PLATE_RATES[level].slice();
+ if((Number(st.pity)||0)>=platePityCap(level)){const great=base[4];return {rates:[0,0,0,100-great,great],guaranteed:true,syrup:0};}
+ let syrup=0;
+ if(st.down&&level>=10){base[2]+=base[1];base[1]=0;syrup+=plateDownSyrup(level);}
+ if(st.breakProtect&&level>=15){const saved=base[0]*0.5;base[2]+=saved;base[0]-=saved;syrup+=plateBreakSyrup(level);}
+ return {rates:base,guaranteed:false,syrup:syrup};
 }
 function renderPlateTab(){
- const rates=PLATE_RATES.map(function(r,i){
-  const costs=PLATE_MATERIAL_COST[i];
-  return '<tr><td>+'+i+'</td>'+[2,3,4,1,0].map(function(j){return '<td>'+r[j]+'%</td>';}).join("")+'<td>'+costs+'</td><td>'+(plateDownSyrup(i)||"—")+'</td><td>'+(plateBreakSyrup(i)||"—")+'</td><td>'+(PLATE_REPAIR_COST[i]||"—")+'</td></tr>';
- }).join("");
- return '<div class="card"><div class="card-h"><h2>플레이트 강화 계산기</h2><span class="pill ok">+0~+24 단계 지원</span></div><p class="fine" style="margin-bottom:12px">현재 단계·목표 단계·천장 누적을 입력하면 단계별 확률과 보호 전략에 따른 평균 재료 소모량을 시뮬레이션합니다.</p><div class="calc3">'+grInput("p-start","현재 강화 단계 (+0~+24)",15,'min="0" max="24" step="1"')+grInput("p-target","목표 강화 단계 (+1~+25)",20,'min="1" max="25" step="1"')+grInput("p-pity","현재 천장 누적 횟수",0,'min="0" step="1"')+'</div><div class="card" style="padding:12px;background:var(--surface-2);margin-top:12px"><b>보호 설정</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input type="checkbox" id="p-down" checked> 하락 방지</label><label class="fine"><input type="checkbox" id="p-break"> 박살 방지</label><label class="fine"><input type="checkbox" id="p-repair" checked> 박살 시 복구</label></div><p class="fine" style="margin-top:6px">하락 방지: +10부터 단계에 따라 시럽쇳물 1~5개. 박살 방지: +15부터 2~5개. 복구 비용은 박살이 발생했을 때만 계산합니다.</p></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="plate-calc">강화 비용 시뮬레이션</button></div><div id="plate-results" style="margin-top:14px"></div><div style="overflow:auto;margin-top:14px"><table class="tbl"><thead><tr><th>시작 단계</th><th>유지</th><th>성공 +1</th><th>대성공 +2</th><th>하락</th><th>박살</th><th>초코강</th><th>하락 방지</th><th>박살 방지</th><th>복구</th></tr></thead><tbody>'+rates+'</tbody></table></div><p class="fine">천장 기준은 구간별 20 / 40 / 60 / 80회로 계산합니다. 확정 강화는 +1 성공을 보장하며 대성공 확률은 유지하고, 하락·박살 방지 비용은 면제합니다. 대성공 시 초코강 환급은 환급률·정수 처리의 최신 근거가 확인되지 않아 이 계산에 포함하지 않았습니다. 실제 비용과 차이가 날 수 있습니다.</p></div>';
+ const st=getPlateState(),level=Math.max(0,Math.min(25,Number(st.level)||0)),cap=platePityCap(Math.min(24,level));
+ const currentCost=level<25?plateInputCost(level):0;
+ const eff=level<25?plateEffectiveRates(st):{rates:[0,0,0,0,0],guaranteed:false,syrup:0};
+ const chanceNames=["박살","하락","유지","+1 성공","+2 대성공"];
+ const chances=eff.rates.map(function(v,i){return '<div class="plate-chance"><b>'+Number(v).toFixed(v%1?1:0)+'%</b><small>'+chanceNames[i]+'</small></div>';}).join("");
+ const levels=Array.from({length:25},function(_,i){return '<option value="'+i+'"'+(i===level?' selected':'')+'>+'+i+'</option>';}).join("");
+ const history=st.history.slice(0,8).map(function(x){return '<div class="plate-history-row"><span>'+esc(x.text)+'</span><small>'+esc(x.cost)+'</small></div>';}).join("");
+ let breakPanel="";
+ if(st.broken){
+  const repair=st.broken.repairCost||0;
+  breakPanel='<div class="plate-break-panel"><b>플레이트가 파손되었습니다.</b><p>복구하면 +'+st.broken.level+' 단계를 유지합니다. 복구하지 않으면 2단계 하락합니다.</p><div class="row"><button class="btn pri" type="button" data-act="plate-repair" '+(repair<=0?'disabled':'')+'>복구 · 시럽쇳물 '+repair+'</button><button class="btn" type="button" data-act="plate-break-accept">복구하지 않기 · −2</button></div></div>';
+ }
+ const result=st.lastResult?'<div class="plate-last"><b>최근 결과</b><span>'+esc(st.lastResult)+'</span></div>':'';
+ return '<div class="card plate-workbench"><div class="card-h"><h2>플레이트 강화 시뮬레이터</h2><span class="pill acc">게임 방식 시뮬레이션</span></div>'+
+ '<p class="fine">강화하기를 한 번 누를 때마다 공식 확률표 기준으로 한 번의 결과가 나옵니다. 보호 설정, 강화 단계, 천장 누적을 직접 조정할 수 있습니다.</p>'+
+ '<div class="plate-level-panel"><div><small>현재 플레이트</small><strong>+'+level+'</strong></div><div><small>천장 누적</small><strong>'+st.pity+' / '+cap+'</strong></div><div><small>총 시도</small><strong>'+st.attempts.toLocaleString("ko-KR")+'회</strong></div></div>'+
+ '<div class="plate-pity-track"><i style="width:'+Math.min(100,st.pity/cap*100)+'%"></i></div>'+
+ '<div class="calc3 plate-settings"><div class="field"><label for="p-start">시작 강화 단계</label><select class="sel" id="p-start">'+levels+'</select></div><div class="field"><label for="p-pity">천장 누적 횟수</label><input class="inp-n" id="p-pity" type="number" min="0" max="80" step="1" value="'+st.pity+'"></div><div class="field"><label>다음 시도 초코강</label><div class="rune-readout">'+(level<25?currentCost.toLocaleString("ko-KR"):"최대 단계")+'</div></div></div>'+
+ '<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="plate-reset">단계·천장 적용 / 초기화</button></div>'+
+ '<div class="card" style="margin-top:14px;background:var(--surface-2);padding:13px"><b>보호 설정</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input type="checkbox" data-chg="plate-down" '+(st.down?'checked':'')+(level<10?' disabled':'')+'> 하락 방지 (+10부터)</label><label class="fine"><input type="checkbox" data-chg="plate-break-protect" '+(st.breakProtect?'checked':'')+(level<15?' disabled':'')+'> 박살 확률 50% 감소 (+15부터)</label></div><p class="fine" style="margin-top:6px">선택한 보호는 시도마다 시럽쇳물을 소모합니다. 천장 확정 시도에서는 보호 비용이 들지 않습니다.</p></div>'+
+ '<div class="plate-cost-row"><div><b>'+(level<25?currentCost:"—")+'</b><small>초코강 / 회</small></div><div><b>'+eff.syrup+'</b><small>시럽쇳물 / 회</small></div><div><b>'+(eff.guaranteed?'확정':'확률')+'</b><small>다음 결과 방식</small></div></div>'+
+ '<div class="plate-chances">'+chances+'</div>'+
+ '<button type="button" class="btn pri plate-hammer" data-act="plate-try" '+(level>=25||st.broken?'disabled':'')+'>강화하기 · '+(level<25?currentCost+' 초코강':'최대 강화')+'</button>'+
+ breakPanel+result+
+ '<div class="rune-stats"><div><b>'+st.materials.toLocaleString("ko-KR")+'</b><small>누적 초코강 소모</small></div><div><b>'+st.syrup.toLocaleString("ko-KR")+'</b><small>누적 시럽쇳물 소모</small></div><div><b>'+st.attempts.toLocaleString("ko-KR")+'</b><small>누적 강화 시도</small></div></div>'+
+ '<div class="row" style="margin-top:12px"><button type="button" class="btn sm ghost" data-act="plate-clear-history">기록 지우기</button></div>'+
+ (history?'<div class="plate-history"><b>강화 기록</b>'+history+'</div>':'')+
+ '<p class="fine" style="margin-top:12px">공식 공시 확률표(+0~+24)를 기반으로 작동하는 브라우저 시뮬레이터입니다. 실제 게임 계정이나 재화와 연결되지 않습니다. 천장 단계·보호 비용·복구 비용은 현재 사이트에 등록된 게임 규칙 데이터 기준이며, 게임 내 안내가 바뀌면 값도 갱신해야 합니다.</p></div>';
 }
+function grVal(id,def){const el=document.getElementById(id);if(!el)return def;const n=Number(el.value);return Number.isFinite(n)?n:def;}
+function grChecked(id){const el=document.getElementById(id);return !!(el&&el.checked);}
+function grInput(id,label,value,attrs){
+ return '<div class="field"><label for="'+id+'">'+label+'</label><input class="inp-n" id="'+id+'" type="number" value="'+value+'" '+(attrs||"")+(id.indexOf("st-")===0?' data-inp="stage-live"':"")+'></div>';
+}
+function grOptionList(items,selected){return items.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===selected?' selected':'')+'>'+x[1]+'</option>';}).join("");}
+function plateTryOnce(){
+ const st=getPlateState();if(st.broken||st.level>=25)return;
+ const level=st.level,eff=plateEffectiveRates(st),rates=eff.rates;
+ let roll=Math.random()*100,index=0;while(index<4&&roll>=rates[index]){roll-=rates[index];index++;}
+ const material=plateInputCost(level),syrup=eff.syrup||0;
+ st.materials+=material;st.syrup+=syrup;st.attempts++;
+ if(index===0){
+  st.pity++;st.broken={level:level,repairCost:plateRepairCost(level)};
+  st.lastResult="박살 · 복구 선택 대기";
+  st.history.unshift({text:"+"+level+" → 박살 · 복구 선택 대기",cost:material+" 초코강 / "+syrup+" 시럽쇳물"});
+ }else if(index===1){
+  st.level=Math.max(0,level-1);st.pity++;st.lastResult="하락 · +"+level+" → +"+st.level;
+  st.history.unshift({text:st.lastResult,cost:material+" 초코강 / "+syrup+" 시럽쇳물"});
+ }else if(index===2){
+  st.pity++;st.lastResult="유지 · +"+level+" 그대로";
+  st.history.unshift({text:st.lastResult,cost:material+" 초코강 / "+syrup+" 시럽쇳물"});
+ }else if(index===3){
+  st.level=Math.min(25,level+1);st.pity=0;st.lastResult="성공 · +"+level+" → +"+st.level;
+  st.history.unshift({text:st.lastResult,cost:material+" 초코강 / "+syrup+" 시럽쇳물"});
+ }else{
+  st.level=Math.min(25,level+2);st.pity=0;st.lastResult="대성공 · +"+level+" → +"+st.level;
+  st.history.unshift({text:st.lastResult,cost:material+" 초코강 / "+syrup+" 시럽쇳물"});
+ }
+ st.history=st.history.slice(0,20);savePlateState(st);V.grow.draw();
+}
+
 function getStagePowerRecords(){
  const saved=store.get("stage_power_data_v1",[]);
- const list=[{stage:"1-1",chapter:1,number:1,powerG:0.0000016,accuracy:null,focus:null,source:"Crumbles.fun v1.8.002 · 2026-12-03",base:true}];
+ const list=[{stage:"1-1",chapter:1,number:1,powerG:0.0000016,accuracy:null,focus:null,source:"기본 예시값",base:true}];
  if(Array.isArray(saved)){
   saved.forEach(function(x){
    if(!x||typeof x.stage!=="string"||!/^([1-9]\d{0,2})-(\d|[12]\d|30)$/.test(x.stage))return;
@@ -3463,7 +3535,7 @@ function renderStageLive(){
 function renderStageTab(){
  const records=getStagePowerRecords();
  const saved=records.map(function(x){return '<option value="'+x.stage+'">'+x.stage+' · '+stagePowerText(x.powerG)+(x.base?' · 예시':' · 저장')+'</option>';}).join("");
- return '<div class="card"><div class="card-h"><h2>스테이지 필요 전투력 계산기</h2><span class="pill ok">v1.8.002 · 2026-12-03</span></div><p class="fine" style="margin-bottom:12px">목표 스테이지의 기준 전투력과 현재 팀 전투력을 비교하고, 명중·집중 부족분도 계산합니다. 스테이지 수치는 직접 저장해 나만의 기준표를 만들 수 있습니다.</p><div class="calc3">'+grInput("st-chapter","챕터 (1~464)",1,'min="1" max="464" step="1"')+grInput("st-number","스테이지 (1~30)",1,'min="1" max="30" step="1"')+grInput("st-current","현재 팀 전투력 (G)",0,'min="0" step="0.000001" placeholder="예: 0.25"')+grInput("st-required","목표 스테이지 기준 전투력 (G)",0.0000016,'min="0" step="0.000001"')+grInput("st-req-acc","필요 명중 (선택)",0,'min="0" step="0.01"')+grInput("st-my-acc","내 명중 (선택)",0,'min="0" step="0.01"')+grInput("st-req-focus","필요 집중 (선택)",0,'min="0" step="0.01"')+grInput("st-my-focus","내 집중 (선택)",0,'min="0" step="0.01"')+'</div><div id="stage-results" style="margin-top:14px"></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="st-save">현재 스테이지 기준 저장</button><button class="btn" type="button" data-act="st-reset">예시값으로 초기화</button></div><div class="card" style="padding:12px;background:var(--surface-2);margin-top:14px"><b>내가 저장한 스테이지 데이터</b><div class="row" style="margin-top:8px"><select class="sel" id="st-saved" style="flex:1;min-width:180px">'+saved+'</select><button class="btn sm" type="button" data-act="st-load">불러오기</button><button class="btn sm" type="button" data-act="st-delete">삭제</button></div><div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-act="st-export">데이터 내보내기</button><button class="btn sm" type="button" data-act="st-import">JSON 가져오기</button></div><p class="fine" style="margin-top:8px">저장 데이터는 이 브라우저에만 보관됩니다. 다른 기기로 옮기려면 JSON 내보내기·가져오기를 사용하세요.</p></div><div class="pathg" style="margin-top:14px"><b>데이터 범위 안내</b><p class="fine" style="margin-top:4px">현재 공개 검색에서 확인된 기본값은 1-1 기준 전투력 1,600(=0.0000016 G)뿐입니다. 최신 전체 스테이지의 숫자표는 동적으로 제공되어 숫자 데이터를 검증할 수 없었으므로 임의로 채우지 않았습니다. 게임 화면이나 검증된 자료에서 확인한 값을 직접 저장하면 목록이 누적됩니다.</p><p class="fine" style="margin-top:6px">자료 확인: <a href="https://crumbles.fun/monsters?stage=1-1" target="_blank" rel="noopener noreferrer">Crumbles.fun 스테이지 데이터 ↗</a></p></div></div>';
+ return '<div class="card"><div class="card-h"><h2>스테이지 필요 전투력 계산기</h2><span class="pill ok">v1.8.002 · 2026-12-03</span></div><p class="fine" style="margin-bottom:12px">목표 스테이지의 기준 전투력과 현재 팀 전투력을 비교하고, 명중·집중 부족분도 계산합니다. 스테이지 수치는 직접 저장해 나만의 기준표를 만들 수 있습니다.</p><div class="calc3">'+grInput("st-chapter","챕터 (1~464)",1,'min="1" max="464" step="1"')+grInput("st-number","스테이지 (1~30)",1,'min="1" max="30" step="1"')+grInput("st-current","현재 팀 전투력 (G)",0,'min="0" step="0.000001" placeholder="예: 0.25"')+grInput("st-required","목표 스테이지 기준 전투력 (G)",0.0000016,'min="0" step="0.000001"')+grInput("st-req-acc","필요 명중 (선택)",0,'min="0" step="0.01"')+grInput("st-my-acc","내 명중 (선택)",0,'min="0" step="0.01"')+grInput("st-req-focus","필요 집중 (선택)",0,'min="0" step="0.01"')+grInput("st-my-focus","내 집중 (선택)",0,'min="0" step="0.01"')+'</div><div id="stage-results" style="margin-top:14px"></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="st-save">현재 스테이지 기준 저장</button><button class="btn" type="button" data-act="st-reset">예시값으로 초기화</button></div><div class="card" style="padding:12px;background:var(--surface-2);margin-top:14px"><b>내가 저장한 스테이지 데이터</b><div class="row" style="margin-top:8px"><select class="sel" id="st-saved" style="flex:1;min-width:180px">'+saved+'</select><button class="btn sm" type="button" data-act="st-load">불러오기</button><button class="btn sm" type="button" data-act="st-delete">삭제</button></div><div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-act="st-export">데이터 내보내기</button><button class="btn sm" type="button" data-act="st-import">JSON 가져오기</button></div><p class="fine" style="margin-top:8px">저장 데이터는 이 브라우저에만 보관됩니다. 다른 기기로 옮기려면 JSON 내보내기·가져오기를 사용하세요.</p></div><div class="pathg" style="margin-top:14px"><b>데이터 범위 안내</b><p class="fine" style="margin-top:4px">현재 공개 검색에서 확인된 기본값은 1-1 기준 전투력 1,600(=0.0000016 G)뿐입니다. 최신 전체 스테이지의 숫자표는 동적으로 제공되어 숫자 데이터를 검증할 수 없었으므로 임의로 채우지 않았습니다. 게임 화면이나 검증된 자료에서 확인한 값을 직접 저장하면 목록이 누적됩니다.</p><p class="fine" style="margin-top:6px">스테이지 값은 예시이며 실제 스테이지 전투력은 게임 내 표기를 확인해 주세요.</p></div></div>';
 }
 function saveStageRecord(){
  const stage=stageCurrentKey(),power=grVal("st-required",0);
@@ -3524,8 +3596,35 @@ V.grow={
  }
 };
 ACT["gr-tab"]=function(t){S.grTab=t.dataset.v;V.grow.draw();};
-ACT["rune-calc"]=function(){runRuneCalculator();};
-ACT["plate-calc"]=function(){runPlateCalculator();};
+ACT["rune-craft"]=function(){runeCraft();};
+ACT["rune-lock"]=function(t){
+ const ctx=getRuneRecord(),i=Number(t.dataset.index),active=runeActiveCount(ctx.record.stars);
+ if(!Number.isInteger(i)||i<0||i>=active||!ctx.record.slots[i])return;
+ ctx.record.locked[i]=!ctx.record.locked[i];saveRuneRecord(ctx);V.grow.draw();
+};
+ACT["rune-unlock-all"]=function(){const ctx=getRuneRecord();ctx.record.locked=Array(8).fill(false);saveRuneRecord(ctx);V.grow.draw();};
+ACT["rune-reset"]=function(){
+ const ctx=getRuneRecord(),stars=ctx.record.stars;
+ ctx.all[ctx.slug]={stars:stars,slots:Array(8).fill(null),locked:Array(8).fill(false),spent:0,tries:0,history:[]};
+ store.set("rune_sim_records_v1",ctx.all);V.grow.draw();
+};
+CHG["rune-cookie"]=function(t){runeSimCookie=t.value;V.grow.draw();};
+CHG["rune-stars"]=function(t){const ctx=getRuneRecord();ctx.record.stars=Number(t.value);saveRuneRecord(ctx);V.grow.draw();};
+ACT["plate-try"]=function(){plateTryOnce();};
+ACT["plate-reset"]=function(){
+ const old=getPlateState(),level=Math.max(0,Math.min(24,Math.floor(grVal("p-start",old.level)))),pity=Math.max(0,Math.min(80,Math.floor(grVal("p-pity",old.pity))));
+ savePlateState({level:level,pity:pity,attempts:0,materials:0,syrup:0,down:old.down,breakProtect:old.breakProtect,broken:null,lastResult:null,history:[]});V.grow.draw();
+};
+ACT["plate-repair"]=function(){
+ const st=getPlateState();if(!st.broken)return;const cost=st.broken.repairCost||0;if(cost<=0){toast("복구 비용 자료가 없습니다.");return;}
+ st.syrup+=cost;st.level=st.broken.level;st.lastResult="복구 완료 · +"+st.level+" 유지";st.history.unshift({text:st.lastResult,cost:cost+" 시럽쇳물"});st.broken=null;st.history=st.history.slice(0,20);savePlateState(st);V.grow.draw();
+};
+ACT["plate-break-accept"]=function(){
+ const st=getPlateState();if(!st.broken)return;st.level=Math.max(0,st.broken.level-2);st.lastResult="복구하지 않음 · +"+st.broken.level+" → +"+st.level;st.history.unshift({text:st.lastResult,cost:"추가 소모 없음"});st.broken=null;st.history=st.history.slice(0,20);savePlateState(st);V.grow.draw();
+};
+ACT["plate-clear-history"]=function(){const st=getPlateState();st.history=[];savePlateState(st);V.grow.draw();};
+CHG["plate-down"]=function(t){const st=getPlateState();st.down=!!t.checked;savePlateState(st);V.grow.draw();};
+CHG["plate-break-protect"]=function(t){const st=getPlateState();st.breakProtect=!!t.checked;savePlateState(st);V.grow.draw();};
 ACT["st-save"]=function(){
  try{
   const r=saveStageRecord(),saved=$("#st-saved");
@@ -3576,16 +3675,6 @@ function onStageLiveInput(input){
  renderStageLive();
 }
 INP["stage-live"]=function(input){onStageLiveInput(input);};
-document.addEventListener("change",function(e){
- if(e.target&&e.target.id&&e.target.id.indexOf("rg-effect-")===0){
-  const i=e.target.id.split("-").pop(),rarity=$("#rg-rarity-"+i),rate=$("#rg-rate-"+i);
-  if(rarity&&rate)rate.textContent="해당 옵션 1칸 등장 확률: "+runeGoalRate(e.target.value,rarity.value).toFixed(4)+"%";
- }
- if(e.target&&e.target.id&&e.target.id.indexOf("rg-rarity-")===0){
-  const i=e.target.id.split("-").pop(),effect=$("#rg-effect-"+i),rate=$("#rg-rate-"+i);
-  if(effect&&rate)rate.textContent="해당 옵션 1칸 등장 확률: "+runeGoalRate(effect.value,e.target.value).toFixed(4)+"%";
- }
-});
 /* ================= GACHA ================= */
 function pull30(lv){
  const row=D.gacha.levels[lv-1],res=[];
@@ -3638,7 +3727,7 @@ INP['gc-n']=t=>{S.calcN=Math.min(180,Math.max(0,+t.value||0));V.gacha.draw();};
 V.coupons={
  html(){
   return `<section class="page-head"><span class="eyebrow">혜택</span><h1>쿠폰 코드 모음</h1><p class="lede">공식 출처에서 유효성과 보상을 확인한 코드만 안내합니다.</p></section>
-  <div class="card"><h2>현재 확인된 쿠폰이 없습니다</h2><p class="fine" style="margin-top:8px">공식 출처에서 사용 가능 여부와 보상을 확인한 코드가 없어, 검증되지 않은 코드는 표시하지 않습니다.</p><a class="btn pri" style="margin-top:12px" href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">쿠키런: 크럼블 공식 홈페이지 확인</a></div>
+  <div class="card"><h2>현재 확인된 쿠폰이 없습니다</h2><p class="fine" style="margin-top:8px">공식 출처에서 사용 가능 여부와 보상을 확인한 코드가 없어, 검증되지 않은 코드는 표시하지 않습니다.</p></div>
   <div class="card" style="margin-top:16px"><div class="card-h"><h2>쿠폰 확인 안내</h2></div><p class="fine">쿠폰의 발급·만료·보상은 수시로 바뀔 수 있습니다. 게임 내 쿠폰 입력 메뉴와 공식 홈페이지 공지를 우선 확인하세요. 비공식 팬 사이트인 크럼블 노트는 쿠폰의 사용 가능 여부를 보장하지 않습니다.</p></div>`;
  },
  draw(){view.innerHTML=this.html();}
@@ -3702,13 +3791,7 @@ V.updates={
 
 V.about={
  html(){
-  return `<section class="page-head"><span class="eyebrow">안내</span><h1>크럼블 노트 소개 · 데이터 기준</h1></section>
-  <div class="prose">
-   <p><b>크럼블 노트</b>는 쿠키런: 크럼블(Cookie Run: Crumble) 이용자를 위한 비공식 팬 도감, 시너지 빌더, 커뮤니티 갤러리 및 콘텐츠별 덱 공유 웹 애플리케이션입니다.</p>
-   <h2>데이터 및 출처</h2>
-   <div class="stack">${D.sources.map(s=>`<a class="src" href="${s.url}" target="_blank" rel="noopener"><b>${esc(s.name)}</b><span>${esc(s.use)}</span></a>`).join('')}</div>
-   <p class="fine" style="margin-top:16px">기준 버전: v${D.version} · 데이터 재확인일: ${D.asOf}. 공식 이미지와 게임 자료의 저작권은 데브시스터즈에 있으며, 크럼블 노트는 비공식 팬 프로젝트입니다. 일부 미공개 스킬 계수와 펫 효과는 게임 내 표기 확인 전까지 추정 또는 미확인으로 구분합니다.</p>
-  </div>`;
+  return '<section class="page-head"><span class="eyebrow">안내</span><h1>크럼블 노트 소개 · 데이터 기준</h1></section><div class="prose"><p><b>크럼블 노트</b>는 쿠키런: 크럼블 이용자를 위한 비공식 팬 도감, 시너지 빌더, 커뮤니티 갤러리 및 콘텐츠별 덱 공유 웹 애플리케이션입니다.</p><h2>데이터 기준</h2><p class="fine">공개된 게임 정보와 확률은 공식 공시를 우선합니다. 아직 확인되지 않은 스킬 계수와 효과는 임의로 확정하지 않습니다. 공식 출처 링크는 페이지 맨 아래에 모아 두었습니다.</p><p class="fine">데이터 재확인일: '+D.asOf+'. 게임 내 표기가 이 사이트 정보보다 우선합니다.</p></div>';
  }
 };
 
