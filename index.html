@@ -3063,7 +3063,7 @@ const DAILY_ITEMS=[
  ['event','진행 중 이벤트 확인','이벤트 임무와 무료 보상을 확인하세요.'],
  ['shop','무료 상점 보상 확인','상점의 일일 무료 항목을 확인하세요.']
 ];
-function todayKey(){const d=new Date(Date.now()+KST);return \`\${d.getUTCFullYear()}-\${pad(d.getUTCMonth()+1)}-\${pad(d.getUTCDate())}\`;}
+function todayKey(){const d=new Date(Date.now()+KST);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;}
 function growthVal(id){
  const el=$('#'+id);
  if(!el)return 0;
@@ -3092,16 +3092,16 @@ function runGrowthStats(){
  const enemy=$('#gs-enemy-el')?.value||'grass';
  const advantage=(mine==='fire'&&enemy==='grass')||(mine==='grass'&&enemy==='water')||(mine==='water'&&enemy==='fire')||(mine==='light'&&enemy==='dark')||(mine==='dark'&&enemy==='light');
  const out=$('#gs-results');if(!out)return;
- out.innerHTML=\`
+ out.innerHTML=`
   <div class="kpis">
-   <div class="kpi"><b>\${fmt(finalAtk)}</b><span>계산 공격력</span></div>
-   <div class="kpi"><b>\${effectiveCooldown===null?'—':effectiveCooldown.toFixed(2)+'초'}</b><span>가속 반영 쿨타임</span></div>
-   <div class="kpi"><b>\${critStages}단계 + \${critRemain}%</b><span>저항 차감 후 치명 단계</span></div>
-   <div class="kpi"><b>\${(combinedDr*100).toFixed(2)}%</b><span>피해감소 합산</span></div>
-   <div class="kpi"><b>\${(defenseMultiplier*100).toFixed(2)}%</b><span>방어 배율 참고값</span></div>
-   <div class="kpi"><b>\${advantage?'+15% 기본 우위':'기본 우위 없음'}</b><span>\${EL[mine].ko} → \${EL[enemy].ko}</span></div>
+   <div class="kpi"><b>${fmt(finalAtk)}</b><span>계산 공격력</span></div>
+   <div class="kpi"><b>${effectiveCooldown===null?'—':effectiveCooldown.toFixed(2)+'초'}</b><span>가속 반영 쿨타임</span></div>
+   <div class="kpi"><b>${critStages}단계 + ${critRemain}%</b><span>저항 차감 후 치명 단계</span></div>
+   <div class="kpi"><b>${(combinedDr*100).toFixed(2)}%</b><span>피해감소 합산</span></div>
+   <div class="kpi"><b>${(defenseMultiplier*100).toFixed(2)}%</b><span>방어 배율 참고값</span></div>
+   <div class="kpi"><b>${advantage?'+15% 기본 우위':'기본 우위 없음'}</b><span>${EL[mine].ko} → ${EL[enemy].ko}</span></div>
   </div>
-  <p class="fine" style="margin-top:10px">공격력은 비율 증가 후 고정 증가를 더하고 내림 처리했습니다. 피해감소는 중첩 공식으로 합산했습니다. 방어 배율·치명 단계·속성 우위는 커뮤니티 전투 가이드의 기준식이며, 쿠키별 스킬·승급·펫·콘텐츠 예외는 포함하지 않습니다.</p>\`;
+  <p class="fine" style="margin-top:10px">공격력은 비율 증가 후 고정 증가를 더하고 내림 처리했습니다. 피해감소는 중첩 공식으로 합산했습니다. 방어 배율·치명 단계·속성 우위는 커뮤니티 전투 가이드의 기준식이며, 쿠키별 스킬·승급·펫·콘텐츠 예외는 포함하지 않습니다.</p>`;
 }
 function runResolveCalc(){
  const atkLv=Math.max(0,Math.floor(growthVal('rc-atk-lv')));
@@ -3111,28 +3111,28 @@ function runResolveCalc(){
  const totalLv=atkLv+defLv+hpLv;
  const totalCost=unitCost>0?totalLv*unitCost:null;
  const out=$('#rc-results');if(!out)return;
- out.innerHTML=\`
+ out.innerHTML=`
   <div class="kpis">
-   <div class="kpi"><b>+\${fmt(atkLv*2)}</b><span>공격력 증가</span></div>
-   <div class="kpi"><b>+\${fmt(defLv*2)}</b><span>방어력 증가</span></div>
-   <div class="kpi"><b>+\${fmt(hpLv*20)}</b><span>체력 증가</span></div>
-   <div class="kpi"><b>\${totalCost===null?'단가 입력 필요':fmt(totalCost)}</b><span>예상 코인 소모</span></div>
+   <div class="kpi"><b>+${fmt(atkLv*2)}</b><span>공격력 증가</span></div>
+   <div class="kpi"><b>+${fmt(defLv*2)}</b><span>방어력 증가</span></div>
+   <div class="kpi"><b>+${fmt(hpLv*20)}</b><span>체력 증가</span></div>
+   <div class="kpi"><b>${totalCost===null?'단가 입력 필요':fmt(totalCost)}</b><span>예상 코인 소모</span></div>
   </div>
-  <p class="fine" style="margin-top:10px">투자 레벨 합계: \${fmt(totalLv)} · 코인 계산은 입력한 현재 단계의 레벨당 비용을 기준으로 합니다. 다음 돌파력 단계로 넘어가면 단가가 바뀌므로 단계를 넘는 계산에는 사용하지 마세요.</p>\`;
+  <p class="fine" style="margin-top:10px">투자 레벨 합계: ${fmt(totalLv)} · 코인 계산은 입력한 현재 단계의 레벨당 비용을 기준으로 합니다. 다음 돌파력 단계로 넘어가면 단가가 바뀌므로 단계를 넘는 계산에는 사용하지 마세요.</p>`;
 }
 V.grow={
  html(arg){
   if(arg&&['daily','own','counter','calc','dps','plate'].includes(arg))S.grTab=arg;
-  return \`<section class="page-head"><span class="eyebrow">성장</span><h1>성장 센터 · 계산 도구</h1><p class="lede">게임 내 표시 수치를 입력해 전투 스탯과 돌파력 증가량을 계산합니다. 검증되지 않은 DPS·강화 성공률은 임의로 산출하지 않습니다.</p></section>
+  return `<section class="page-head"><span class="eyebrow">성장</span><h1>성장 센터 · 계산 도구</h1><p class="lede">게임 내 표시 수치를 입력해 전투 스탯과 돌파력 증가량을 계산합니다. 검증되지 않은 DPS·강화 성공률은 임의로 산출하지 않습니다.</p></section>
   <div class="seg" role="tablist" style="margin-bottom:16px">
-   <button type="button" role="tab" data-act="gr-tab" data-v="daily" aria-selected="\${S.grTab==='daily'}">오늘 할 일</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="dps" aria-selected="\${S.grTab==='dps'}">전투 스탯 계산기</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="calc" aria-selected="\${S.grTab==='calc'}">돌파력 계산기</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="plate" aria-selected="\${S.grTab==='plate'}">성장 도구 모음</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="counter" aria-selected="\${S.grTab==='counter'}">원소 상성</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="own" aria-selected="\${S.grTab==='own'}">내 보유 (\${OWN.c.size+OWN.p.size})</button>
+   <button type="button" role="tab" data-act="gr-tab" data-v="daily" aria-selected="${S.grTab==='daily'}">오늘 할 일</button>
+   <button type="button" role="tab" data-act="gr-tab" data-v="dps" aria-selected="${S.grTab==='dps'}">전투 스탯 계산기</button>
+   <button type="button" role="tab" data-act="gr-tab" data-v="calc" aria-selected="${S.grTab==='calc'}">돌파력 계산기</button>
+   <button type="button" role="tab" data-act="gr-tab" data-v="plate" aria-selected="${S.grTab==='plate'}">성장 도구 모음</button>
+   <button type="button" role="tab" data-act="gr-tab" data-v="counter" aria-selected="${S.grTab==='counter'}">원소 상성</button>
+   <button type="button" role="tab" data-act="gr-tab" data-v="own" aria-selected="${S.grTab==='own'}">내 보유 (${OWN.c.size+OWN.p.size})</button>
   </div>
-  <div id="gr-body"></div>\`;
+  <div id="gr-body"></div>`;
  },
  mount(){this.draw();},
  update(arg){if(arg)S.grTab=arg;this.draw();},
@@ -3140,7 +3140,7 @@ V.grow={
   $$('[data-act="gr-tab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.grTab?'true':'false'));
   const box=$('#gr-body');
   if(S.grTab==='dps'){
-   box.innerHTML=\`
+   box.innerHTML=`
     <div class="stack"><section class="card">
      <div class="card-h"><h2>전투 스탯 계산기</h2><span class="pill">게임 내 수치 입력</span></div>
      <p class="fine" style="margin-bottom:12px">쿠키 상세·전투 화면의 실제 수치를 입력하세요. 레벨만으로 임의의 공격력이나 DPS를 추정하지 않습니다.</p>
@@ -3159,16 +3159,16 @@ V.grow={
       <div class="field"><label for="gs-dr-a">피해감소 1 (%)</label><input class="inp-n" id="gs-dr-a" type="number" min="0" max="100" value="0" data-inp="growth-stats"></div>
       <div class="field"><label for="gs-dr-b">피해감소 2 (%)</label><input class="inp-n" id="gs-dr-b" type="number" min="0" max="100" value="0" data-inp="growth-stats"></div>
       <div class="field"><label for="gs-defense">내 방어력</label><input class="inp-n" id="gs-defense" type="number" min="0" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-my-el">내 쿠키 원소</label><select class="sel" id="gs-my-el" data-chg="growth-element">\${Object.keys(EL).map(e=>\`<option value="\${e}"\${e==='fire'?' selected':''}>\${EL[e].ko}</option>\`).join('')}</select></div>
-      <div class="field"><label for="gs-enemy-el">상대 원소</label><select class="sel" id="gs-enemy-el" data-chg="growth-element">\${Object.keys(EL).map(e=>\`<option value="\${e}"\${e==='grass'?' selected':''}>\${EL[e].ko}</option>\`).join('')}</select></div>
+      <div class="field"><label for="gs-my-el">내 쿠키 원소</label><select class="sel" id="gs-my-el" data-chg="growth-element">${Object.keys(EL).map(e=>`<option value="${e}"${e==='fire'?' selected':''}>${EL[e].ko}</option>`).join('')}</select></div>
+      <div class="field"><label for="gs-enemy-el">상대 원소</label><select class="sel" id="gs-enemy-el" data-chg="growth-element">${Object.keys(EL).map(e=>`<option value="${e}"${e==='grass'?' selected':''}>${EL[e].ko}</option>`).join('')}</select></div>
      </div>
      <div id="gs-results" style="margin-top:14px"></div>
      <p class="fine" style="margin-top:10px">계산 근거: 공격력·스킬 가속·피해감소·치명·방어 공식은 커뮤니티 전투 가이드 기준입니다. 게임 공식 계산식으로 확인되지 않은 보정과 쿠키별 예외는 반영하지 않습니다. <a href="https://sanriocrumble.com/guides/stats" target="_blank" rel="noopener noreferrer">공식이 아닌 참고 가이드</a></p>
-    </section></div>\`;
+    </section></div>`;
    runGrowthStats();return;
   }
   if(S.grTab==='calc'){
-   box.innerHTML=\`
+   box.innerHTML=`
     <div class="card">
      <div class="card-h"><h2>돌파력 투자 계산기</h2><span class="pill acc">최대 4,000단계</span></div>
      <p class="fine" style="margin-bottom:12px">현재 돌파력 단계에서 각 능력치 슬롯에 추가로 투자할 레벨 수를 입력하세요. 한 레벨당 공격력 +2, 방어력 +2, 체력 +20 기준으로 증가량을 계산합니다.</p>
@@ -3184,11 +3184,11 @@ V.grow={
     <div class="card" style="margin-top:14px"><div class="card-h"><h2>확인된 돌파력 규칙</h2></div>
      <p>공격력·방어력·체력 슬롯을 각각 올리는 방식이며, 한 레벨의 증가량은 공격력 +2, 방어력 +2, 체력 +20입니다. 세 슬롯을 모두 채워야 다음 단계가 열립니다.</p>
      <p class="fine" style="margin-top:8px">증가량 및 비용 구조는 2026년 12월 6일 갱신된 커뮤니티 성장 가이드 기준입니다. 게임 버전이 바뀌면 인게임 수치를 우선하세요. <a href="https://crumbles.fun/en/guides/breakthrough-basics" target="_blank" rel="noopener noreferrer">돌파력 참고 가이드</a></p>
-    </div>\`;
+    </div>`;
    runResolveCalc();return;
   }
   if(S.grTab==='plate'){
-   box.innerHTML=\`
+   box.innerHTML=`
     <div class="card"><div class="card-h"><h2>성장 계산 도구</h2><span class="pill">외부 참고 도구</span></div>
      <p class="fine" style="margin-bottom:12px">룬·플레이트·코팅의 확률표와 재화 비용은 단계 및 옵션에 따라 달라집니다. 확인되지 않은 확률을 넣은 간이 시뮬레이터 대신, 세부 조건을 입력할 수 있는 커뮤니티 도구를 연결했습니다. 각 도구의 자료 기준 버전도 확인하세요.</p>
      <div class="stack">
@@ -3201,31 +3201,31 @@ V.grow={
     <div class="card" style="margin-top:14px"><div class="card-h"><h2>플레이트 강화 규칙</h2></div>
      <p>대성공은 +2, 성공은 +1, 유지는 변화 없음입니다. 하락은 +10 이상에서 −1, 박살은 +15 이상에서 −2가 될 수 있습니다. 플레이트별로 천장이 따로 누적되며, 확정까지 필요한 횟수는 강화 단계별로 다릅니다.</p>
      <p class="fine" style="margin-top:8px">기존 사이트의 '실패 5회면 확정' 및 고정 성공률·고정 코인 비용 시뮬레이션은 제거했습니다. 외부 계산 도구도 비공식 자료이므로 인게임 강화 화면과 대조해 사용하세요.</p>
-    </div>\`;
+    </div>`;
    return;
   }
   if(S.grTab==='daily'){
    const tk=todayKey(),done=new Set(store.get('daily:'+tk,[]));
-   box.innerHTML=\`<div class="card"><div class="card-h"><h2>\${tk} 개인 일일 체크리스트</h2><span class="pill ok">\${done.size}/\${DAILY_ITEMS.length} 완료</span></div>
+   box.innerHTML=`<div class="card"><div class="card-h"><h2>${tk} 개인 일일 체크리스트</h2><span class="pill ok">${done.size}/${DAILY_ITEMS.length} 완료</span></div>
     <p class="fine" style="margin-bottom:10px">수량·보상 시간이 바뀔 수 있어 고정 횟수는 적지 않았습니다. 완료 여부만 직접 체크하세요.</p>
-    <ul class="dls">\${DAILY_ITEMS.map(x=>{const on=done.has(x[0]);return \`<li class="dl\${on?' on':''}"><label class="chk"><input type="checkbox" data-chg="daily" data-k="\${x[0]}"\${on?' checked':''}><span class="dl-t"><b>\${x[1]}</b><small>\${x[2]}</small></span></label></li>\`;}).join('')}</ul></div>\`;
+    <ul class="dls">${DAILY_ITEMS.map(x=>{const on=done.has(x[0]);return `<li class="dl${on?' on':''}"><label class="chk"><input type="checkbox" data-chg="daily" data-k="${x[0]}"${on?' checked':''}><span class="dl-t"><b>${x[1]}</b><small>${x[2]}</small></span></label></li>`;}).join('')}</ul></div>`;
    return;
   }
   if(S.grTab==='counter'){
    const beat={fire:'water',water:'grass',grass:'fire',light:'dark',dark:'light'}[S.enemy];
    const good=D.cookies.filter(c=>c.el===beat).sort((a,b)=>(OWN.c.has(b.slug)?10:0)-(OWN.c.has(a.slug)?10:0)||RK[b.rarity]-RK[a.rarity]).slice(0,18);
-   box.innerHTML=\`<div class="card"><div class="card-h"><h2>적 원소별 유리한 쿠키 찾기</h2></div>
-    <div class="chips" style="margin-bottom:14px">\${Object.keys(EL).map(e=>\`<button type="button" class="chip el-\${e}" data-act="gr-el" data-v="\${e}" aria-pressed="\${S.enemy===e}">\${IC[e]}적: \${EL[e].ko}</button>\`).join('')}</div>
-    <div class="pathg"><b>\${EL[S.enemy].ko} 원소 적</b> 상대로는 \${elBadge(beat)} 쿠키가 유리합니다. 빛과 어둠도 서로 유리합니다.</div>
+   box.innerHTML=`<div class="card"><div class="card-h"><h2>적 원소별 유리한 쿠키 찾기</h2></div>
+    <div class="chips" style="margin-bottom:14px">${Object.keys(EL).map(e=>`<button type="button" class="chip el-${e}" data-act="gr-el" data-v="${e}" aria-pressed="${S.enemy===e}">${IC[e]}적: ${EL[e].ko}</button>`).join('')}</div>
+    <div class="pathg"><b>${EL[S.enemy].ko} 원소 적</b> 상대로는 ${elBadge(beat)} 쿠키가 유리합니다. 빛과 어둠도 서로 유리합니다.</div>
     <p class="fine" style="margin:8px 0 10px">커뮤니티 전투 가이드 기준 기본 속성 우위는 피해 +15%이며, 추가 속성 피해 증가와 쿠키별 효과는 별도입니다.</p>
-    <div class="chiplist">\${good.map(mchip).join('')}</div></div>\`;
+    <div class="chiplist">${good.map(mchip).join('')}</div></div>`;
    return;
   }
   const myC=D.cookies.filter(c=>OWN.c.has(c.slug)),myP=D.pets.filter(p=>OWN.p.has(p.slug));
-  box.innerHTML=\`<div class="card"><div class="card-h"><h2>보유 현황 (\${myC.length}/\${D.cookies.length} 쿠키 · \${myP.length}/\${D.pets.length} 펫)</h2><div class="row"><button type="button" class="btn sm" data-act="own-export">보유 백업 복사</button><button type="button" class="btn sm" data-act="own-import">복원</button></div></div>
+  box.innerHTML=`<div class="card"><div class="card-h"><h2>보유 현황 (${myC.length}/${D.cookies.length} 쿠키 · ${myP.length}/${D.pets.length} 펫)</h2><div class="row"><button type="button" class="btn sm" data-act="own-export">보유 백업 복사</button><button type="button" class="btn sm" data-act="own-import">복원</button></div></div>
    <p class="fine" style="margin-bottom:12px">쿠키 도감이나 펫 도감에서 카드 왼쪽 위의 <b>+ 버튼</b>을 누르면 이 브라우저에 보유 여부가 저장됩니다.</p>
-   <h3>보유 쿠키 (\${myC.length})</h3><div class="chiplist" style="margin:8px 0 16px">\${myC.length?myC.map(mchip).join(''):'<span class="muted">아직 표시한 쿠키가 없어요.</span>'}</div>
-   <h3>보유 펫 (\${myP.length})</h3><div class="chiplist" style="margin-top:8px">\${myP.length?myP.map(pchip).join(''):'<span class="muted">아직 표시한 펫이 없어요.</span>'}</div></div>\`;
+   <h3>보유 쿠키 (${myC.length})</h3><div class="chiplist" style="margin:8px 0 16px">${myC.length?myC.map(mchip).join(''):'<span class="muted">아직 표시한 쿠키가 없어요.</span>'}</div>
+   <h3>보유 펫 (${myP.length})</h3><div class="chiplist" style="margin-top:8px">${myP.length?myP.map(pchip).join(''):'<span class="muted">아직 표시한 펫이 없어요.</span>'}</div></div>`;
  }
 };
 ACT['gr-tab']=t=>{S.grTab=t.dataset.v;V.grow.draw();};
