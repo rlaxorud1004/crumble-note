@@ -3472,6 +3472,39 @@ function getPlateState(){
  return Object.assign({level:0,pity:0,attempts:0,materials:0,syrup:0,down:false,breakProtect:false,broken:null,lastResult:null},v);
 }
 function savePlateState(st){store.set("plate_simulator_v1",st);}
+let plateAutoRun=null,plateAutoMessage="자동 강화 대기 중";
+function plateAutoStop(message){
+ if(!plateAutoRun)return;
+ const run=plateAutoRun;clearTimeout(run.timer);plateAutoRun=null;
+ plateAutoMessage=message||("자동 강화 완료 · "+run.done+"회 시도");
+ if(document.getElementById("gr-body"))V.grow.draw();
+}
+function plateAutoStart(){
+ if(plateAutoRun)return;
+ const total=Math.max(1,Math.min(2000,Math.floor(grVal("p-auto-count",300))));
+ const target=Math.max(0,Math.min(25,Math.floor(grVal("p-auto-target",25))));
+ const st=getPlateState();
+ if(st.broken){toast("파손된 플레이트를 먼저 복구하거나 초기화해 주세요.");return;}
+ if(st.level>=target){toast("목표 강화 단계가 현재 단계보다 높게 설정되어야 합니다.");return;}
+ plateAutoRun={done:0,total:total,target:target,timer:null};plateAutoMessage="자동 강화 준비 중";V.grow.draw();
+ function tick(){
+  if(!plateAutoRun)return;
+  let batch=0;
+  while(batch<5&&plateAutoRun&&plateAutoRun.done<plateAutoRun.total){
+   if(!plateTryOnce(false)){plateAutoStop("자동 강화 중지 · 더 이상 강화할 수 없습니다.");return;}
+   plateAutoRun.done++;batch++;
+   const current=getPlateState();
+   if(current.broken){plateAutoStop("자동 강화 중지 · 플레이트 파손, 복구 선택 필요");return;}
+   if(current.level>=plateAutoRun.target){plateAutoStop("목표 달성 · +"+current.level+" · "+plateAutoRun.done+"회 시도");return;}
+  }
+  if(!plateAutoRun)return;
+  plateAutoMessage="자동 강화 진행 중 · "+plateAutoRun.done+" / "+plateAutoRun.total+"회 · 현재 +"+getPlateState().level;
+  const status=document.getElementById("plate-auto-status");if(status)status.textContent=plateAutoMessage;
+  if(plateAutoRun.done>=plateAutoRun.total){plateAutoStop("자동 강화 완료 · 시도 한도 "+plateAutoRun.done+"회 도달");return;}
+  plateAutoRun.timer=setTimeout(tick,0);
+ }
+ tick();
+}
 function plateEffectiveRates(st){
  const level=Math.max(0,Math.min(24,Number(st.level)||0)),base=PLATE_RATES[level].slice();
  if((Number(st.pity)||0)>=platePityCap(level)){const great=base[4];return {rates:[0,0,0,100-great,great],guaranteed:true,syrup:0};}
@@ -3498,12 +3531,13 @@ function renderPlateTab(){
  '<p class="fine">강화하기를 한 번 누를 때마다 공식 확률표 기준으로 한 번의 결과가 나옵니다. 보호 설정, 강화 단계, 천장 누적을 직접 조정할 수 있습니다.</p>'+
  '<div class="plate-level-panel"><div><small>현재 플레이트</small><strong>+'+level+'</strong></div><div><small>천장 누적</small><strong>'+st.pity+' / '+cap+'</strong></div><div><small>총 시도</small><strong>'+st.attempts.toLocaleString("ko-KR")+'회</strong></div></div>'+
  '<div class="plate-pity-track"><i style="width:'+Math.min(100,st.pity/cap*100)+'%"></i></div>'+
- '<div class="calc3 plate-settings"><div class="field"><label for="p-start">시작 강화 단계</label><select class="sel" id="p-start">'+levels+'</select></div><div class="field"><label for="p-pity">천장 누적 횟수</label><input class="inp-n" id="p-pity" type="number" min="0" max="80" step="1" value="'+st.pity+'"></div><div class="field"><label>다음 시도 초코강</label><div class="rune-readout">'+(level<25?currentCost.toLocaleString("ko-KR"):"최대 단계")+'</div></div></div>'+
- '<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="plate-reset">단계·천장 적용 / 초기화</button></div>'+
- '<div class="card" style="margin-top:14px;background:var(--surface-2);padding:13px"><b>보호 설정</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input type="checkbox" data-chg="plate-down" '+(st.down?'checked':'')+(level<10?' disabled':'')+'> 하락 방지 (+10부터)</label><label class="fine"><input type="checkbox" data-chg="plate-break-protect" '+(st.breakProtect?'checked':'')+(level<15?' disabled':'')+'> 박살 확률 50% 감소 (+15부터)</label></div><p class="fine" style="margin-top:6px">선택한 보호는 시도마다 시럽쇳물을 소모합니다. 천장 확정 시도에서는 보호 비용이 들지 않습니다.</p></div>'+
+ '<div class="calc3 plate-settings"><div class="field"><label for="p-start">시작 강화 단계</label><select class="sel" id="p-start" '+(plateAutoRun?'disabled':'')+'>'+levels+'</select></div><div class="field"><label for="p-pity">천장 누적 횟수</label><input class="inp-n" id="p-pity" type="number" min="0" max="80" step="1" value="'+st.pity+'" '+(plateAutoRun?'disabled':'')+'></div><div class="field"><label>다음 시도 초코강</label><div class="rune-readout">'+(level<25?currentCost.toLocaleString("ko-KR"):"최대 단계")+'</div></div></div>'+
+ '<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="plate-reset" '+(plateAutoRun?'disabled':'')+'>단계·천장 적용 / 초기화</button></div>'+
+ '<div class="card" style="margin-top:14px;background:var(--surface-2);padding:13px"><b>보호 설정</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input type="checkbox" data-chg="plate-down" '+(st.down?'checked':'')+(level<10||plateAutoRun?' disabled':'')+'> 하락 방지 (+10부터)</label><label class="fine"><input type="checkbox" data-chg="plate-break-protect" '+(st.breakProtect?'checked':'')+(level<15||plateAutoRun?' disabled':'')+'> 박살 확률 50% 감소 (+15부터)</label></div><p class="fine" style="margin-top:6px">선택한 보호는 시도마다 시럽쇳물을 소모합니다. 천장 확정 시도에서는 보호 비용이 들지 않습니다.</p></div>'+
  '<div class="plate-cost-row"><div><b>'+(level<25?currentCost:"—")+'</b><small>초코강 / 회</small></div><div><b>'+eff.syrup+'</b><small>시럽쇳물 / 회</small></div><div><b>'+(eff.guaranteed?'확정':'확률')+'</b><small>다음 결과 방식</small></div></div>'+
  '<div class="plate-chances">'+chances+'</div>'+
- '<button type="button" class="btn pri plate-hammer" data-act="plate-try" '+(level>=25||st.broken?'disabled':'')+'>강화하기 · '+(level<25?currentCost+' 초코강':'최대 강화')+'</button>'+
+ '<button type="button" class="btn pri plate-hammer" data-act="plate-try" '+(level>=25||st.broken||plateAutoRun?'disabled':'')+'>강화하기 · '+(level<25?currentCost+' 초코강':'최대 강화')+'</button>'+
+ '<div class="card" style="margin-top:12px;padding:13px;background:var(--surface-2)"><div class="card-h"><b>자동 강화</b><span class="pill '+(plateAutoRun?'acc':'')+'">'+(plateAutoRun?'실행 중':'대기')+'</span></div><div class="calc3"><div class="field"><label for="p-auto-count">최대 시도 횟수 (최대 2,000회)</label><input class="inp-n" id="p-auto-count" type="number" min="1" max="2000" step="1" value="300" '+(plateAutoRun?'disabled':'')+'></div><div class="field"><label for="p-auto-target">목표 강화 단계 (0~25)</label><input class="inp-n" id="p-auto-target" type="number" min="0" max="25" step="1" value="25" '+(plateAutoRun?'disabled':'')+'></div></div><div class="row" style="margin-top:10px"><button type="button" class="btn pri" data-act="plate-auto-start" '+(plateAutoRun||level>=25||st.broken?'disabled':'')+'>자동 강화 시작</button><button type="button" class="btn" data-act="plate-auto-stop" '+(!plateAutoRun?'disabled':'')+'>중지</button></div><p class="fine" id="plate-auto-status" style="margin-top:7px">'+esc(plateAutoRun?(plateAutoMessage+' · '+plateAutoRun.done+' / '+plateAutoRun.total+'회 · 목표 +'+plateAutoRun.target):plateAutoMessage)+'</p><p class="fine">목표 단계 달성, 파손, 설정한 시도 횟수 도달 또는 직접 중지 시 멈춥니다. 시도 결과와 소모량은 매회 자동 저장됩니다.</p></div>'+
  breakPanel+result+
  '<div class="rune-stats"><div><b>'+st.materials.toLocaleString("ko-KR")+'</b><small>누적 초코강 소모</small></div><div><b>'+st.syrup.toLocaleString("ko-KR")+'</b><small>누적 시럽쇳물 소모</small></div><div><b>'+st.attempts.toLocaleString("ko-KR")+'</b><small>누적 강화 시도</small></div></div>'+
  '<div class="row" style="margin-top:12px"><button type="button" class="btn sm ghost" data-act="plate-clear-history">기록 지우기</button></div>'+
@@ -3516,8 +3550,8 @@ function grInput(id,label,value,attrs){
  return '<div class="field"><label for="'+id+'">'+label+'</label><input class="inp-n" id="'+id+'" type="number" value="'+value+'" '+(attrs||"")+(id.indexOf("st-")===0?' data-inp="stage-live"':"")+'></div>';
 }
 function grOptionList(items,selected){return items.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===selected?' selected':'')+'>'+x[1]+'</option>';}).join("");}
-function plateTryOnce(){
- const st=getPlateState();if(st.broken||st.level>=25)return;
+function plateTryOnce(shouldDraw){
+ const st=getPlateState();if(st.broken||st.level>=25)return false;
  const level=st.level,eff=plateEffectiveRates(st),rates=eff.rates;
  let roll=Math.random()*100,index=0;while(index<4&&roll>=rates[index]){roll-=rates[index];index++;}
  const material=plateInputCost(level),syrup=eff.syrup||0;
@@ -3539,7 +3573,7 @@ function plateTryOnce(){
   st.level=Math.min(25,level+2);st.pity=0;st.lastResult="대성공 · +"+level+" → +"+st.level;
   st.history.unshift({text:st.lastResult,cost:material+" 초코강 / "+syrup+" 시럽쇳물"});
  }
- st.history=st.history.slice(0,20);savePlateState(st);V.grow.draw();
+ st.history=st.history.slice(0,20);savePlateState(st);if(shouldDraw!==false)V.grow.draw();return true;
 }
 
 function getStagePowerRecords(){
@@ -3677,8 +3711,11 @@ CHG["rune-discount"]=function(t){
  const d=getRuneDiscounts();d[t.dataset.key]=!!t.checked;store.set("rune_sim_discounts_v1",d);V.grow.draw();
 };
 CHG["rune-stars"]=function(t){const ctx=getRuneRecord();ctx.record.stars=Number(t.value);saveRuneRecord(ctx);V.grow.draw();};
-ACT["plate-try"]=function(){plateTryOnce();};
+ACT["plate-try"]=function(){if(!plateAutoRun)plateTryOnce();};
+ACT["plate-auto-start"]=function(){plateAutoStart();};
+ACT["plate-auto-stop"]=function(){plateAutoStop("사용자가 자동 강화를 중지했습니다.");};
 ACT["plate-reset"]=function(){
+ if(plateAutoRun)plateAutoStop("초기화로 자동 강화를 중지했습니다.");
  const old=getPlateState(),level=Math.max(0,Math.min(24,Math.floor(grVal("p-start",old.level)))),pity=Math.max(0,Math.min(80,Math.floor(grVal("p-pity",old.pity))));
  savePlateState({level:level,pity:pity,attempts:0,materials:0,syrup:0,down:old.down,breakProtect:old.breakProtect,broken:null,lastResult:null,history:[]});V.grow.draw();
 };
@@ -3690,8 +3727,8 @@ ACT["plate-break-accept"]=function(){
  const st=getPlateState();if(!st.broken)return;st.level=Math.max(0,st.broken.level-2);st.lastResult="복구하지 않음 · +"+st.broken.level+" → +"+st.level;st.history.unshift({text:st.lastResult,cost:"추가 소모 없음"});st.broken=null;st.history=st.history.slice(0,20);savePlateState(st);V.grow.draw();
 };
 ACT["plate-clear-history"]=function(){const st=getPlateState();st.history=[];savePlateState(st);V.grow.draw();};
-CHG["plate-down"]=function(t){const st=getPlateState();st.down=!!t.checked;savePlateState(st);V.grow.draw();};
-CHG["plate-break-protect"]=function(t){const st=getPlateState();st.breakProtect=!!t.checked;savePlateState(st);V.grow.draw();};
+CHG["plate-down"]=function(t){if(plateAutoRun)return;const st=getPlateState();st.down=!!t.checked;savePlateState(st);V.grow.draw();};
+CHG["plate-break-protect"]=function(t){if(plateAutoRun)return;const st=getPlateState();st.breakProtect=!!t.checked;savePlateState(st);V.grow.draw();};
 ACT["st-save"]=function(){
  try{
   const r=saveStageRecord(),saved=$("#st-saved");
