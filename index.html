@@ -3930,11 +3930,11 @@ function openBanDialog(uid){
   '<p><b>'+esc(target.nick)+'</b> <span class="fine">@'+esc(target.username||'아이디 확인 불가')+'</span></p>'+
   '<div class="field"><label for="mod-ban-days">정지 기간</label><select class="sel" name="days" id="mod-ban-days"><option value="1">1일</option><option value="2">2일</option><option value="7">7일</option><option value="permanent">영구 정지</option></select></div>'+
   '<div class="field"><label for="mod-ban-reason">사유 (선택)</label><textarea class="ta" name="reason" id="mod-ban-reason" maxlength="300" placeholder="예: 도배, 욕설, 부적절한 게시물"></textarea></div>'+
-  '<p class="fine">정지 중에는 새 게시글·덱·댓글 작성이 차단됩니다. 영구 정지는 운영자가 직접 해제해야 합니다.</p>'+
+  '<p class="fine">정지 중에는 새 게시글·덱·댓글 작성이 차단됩니다. 영구 정지도 운영 관리 화면의 정지 해제 버튼으로 해제할 수 있습니다.</p>'+
   '<div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="modal-close">취소</button><button type="submit" class="btn warn">정지 적용</button></div></form>');
 }
 V.moderation={
- html(){return '<section class="page-head"><span class="eyebrow">운영 도구</span><h1>글쓰기 정지 관리</h1><p class="lede">관리자와 운영자가 사용자에게 1일 또는 2일 글쓰기 정지를 적용할 수 있습니다.</p></section><div id="moderation-content"><div class="card"><p class="fine">사용자 목록을 확인하고 있어요.</p></div></div>';},
+ html(){return '<section class="page-head"><span class="eyebrow">운영 도구</span><h1>글쓰기 정지 관리</h1><p class="lede">관리자와 운영자가 사용자에게 1일·2일·7일 또는 영구 글쓰기 정지를 적용하고 필요하면 해제할 수 있습니다.</p></section><div id="moderation-content"><div class="card"><p class="fine">사용자 목록을 확인하고 있어요.</p></div></div>';},
  mount(){DB.startModerationRealtime();this.draw();},
  draw(){
   const root=$('#moderation-content');if(!root)return;
@@ -3952,7 +3952,7 @@ V.moderation={
    const canBan=user.uid!==current.id&&!isAdmin&&(AUTH.isAdmin()||(AUTH.isOperator()&&!protectedUser));
    const buttons=canBan?(active
     ?'<button type="button" class="btn xs ghost" data-act="mod-unban" data-uid="'+esc(user.uid)+'">정지 해제</button>'
-    :'<button type="button" class="btn xs warn" data-act="mod-ban-open" data-uid="'+esc(user.uid)+'">1일·2일 정지</button>'):'';
+    :'<button type="button" class="btn xs warn" data-act="mod-ban-open" data-uid="'+esc(user.uid)+'">정지 설정</button>'):'';
    const role=isAdmin?'<span class="pill acc">관리자</span>':isOperator?'<span class="pill acc">운영자</span>':'<span class="pill">일반</span>';
    const banLabel=active?(ban.permanent===true?'<span class="pill bad">영구 정지</span>':'<span class="pill bad">정지 중 · '+esc(formatBanExpiry(ban))+'까지</span>'):ban?'<span class="pill">이전 정지 만료</span>':'';
    return '<article class="card" style="padding:13px 15px;display:flex;flex-direction:column;gap:9px">'+
