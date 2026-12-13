@@ -249,7 +249,16 @@ main{padding-bottom:64px;min-height:70vh}
 .official-game-card{display:grid;grid-template-columns:minmax(180px,36%) 1fr;gap:18px;align-items:center}
 .official-game-card img{width:100%;height:auto;display:block;border-radius:14px}
 .official-credit{font-size:11px;color:var(--muted);margin-top:6px}
-@media(max-width:640px){.hero-official-art{width:180px;opacity:.16}.official-game-card{grid-template-columns:1fr}.official-game-card img{max-height:190px;object-fit:cover}}
+.cookie-photo-layout{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(0,1.35fr);gap:12px;align-items:stretch}
+.cookie-photo-feature{display:flex;flex-direction:column;gap:12px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--surface);text-decoration:none;min-width:0}
+.cookie-photo-feature img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--surface-2)}
+.cookie-photo-feature b{display:block;font:400 22px/1.25 var(--f-display)}
+.cookie-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cookie-photo-item{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 8px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-decoration:none;text-align:center}
+.cookie-photo-item:hover{border-color:var(--accent)}
+.cookie-photo-item b{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.cookie-photo-item .fine{font-size:11px}
+@media(max-width:640px){.hero-official-art{width:180px;opacity:.16}.official-game-card{grid-template-columns:1fr}.official-game-card img{max-height:190px;object-fit:cover}.cookie-photo-layout{grid-template-columns:1fr}.cookie-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.cookie-photo-item{padding:10px 5px}.cookie-photo-item .av{--sz:64px!important}}
 .hero .lede{color:var(--muted);max-width:60ch}
 .hsearch{display:flex;gap:8px;max-width:560px}
 .hero-stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:6px}
@@ -1269,6 +1278,7 @@ const banners=[
 const coupons=[]; // 공식 출처에서 현재 유효성을 확인한 쿠폰 코드가 없어 미검증 코드는 표시하지 않음
 
 const updates=[
+{v:'1.8',date:'2026-12-03',title:'시나몬맛 쿠키의 달콤한 마술쇼',items:['시나몬맛 쿠키 추가','쿠키 레벨 및 돌파력 확장','메인 스테이지 및 일일 던전 확장'],cookies:[],pets:[],note:'Apple App Store 공식 업데이트 기록'},
 {v:'1.7',date:'2026-11-19',title:'부스러기 쟁탈전',items:['신규 쿠키 5종: TSSR 2종, SSR 1종, SR 2종','신규 펫 2종: 새벽빛 선캐쳐 별빛 드림캐쳐 · 파도방울','신규 콘텐츠 부스러기 쟁탈전 · 용병단 훈련','플레이트 강화에 천장 시스템 도입','일일던전 최대 레벨 1,200 → 1,400','이벤트 7개'],cookies:["Moonlight's Crescent Guardian","Sea Fairy's Rippling Moonlight","Space Doughnut's Healthy Bagel",'Cucumber',"Muscle's Green Broccoli Giant"],pets:["Dreamcatcher's Night Sky Suncatcher",'Wave Bubble']},
 {v:'1.6',date:'2026-10-22',title:'어메이징 디지털 서커스 콜라보',items:['콜라보 SP 쿠키 7종: 폼니 · 래거사 · 킹어 · 케인 · 잭스 · 갱글 · 주블','레디베리 쿠키 (TSSR)','일일던전 레벨 확장'],cookies:['Pomni','Ragatha','Kinger','Caine','Jax','Gangle','Zooble','Readyberry'],pets:['Bubble']},
 {v:'1.5',date:'2026-10-08',title:'샤르도네맛 쿠키',items:['샤르도네맛 쿠키 (SSR)','일일던전 · 연구소 레벨 확장'],cookies:['Chardonnay'],pets:[]},
@@ -1310,6 +1320,8 @@ const clashNot=['명성','놈 연구소','길드 연구센터','스텔라 링크
 
 const sources=[
  {name:'쿠키런: 크럼블 공식 홈페이지',url:'https://cookieruncrumble.com/ko',use:'공식 게임 소개·오븐방랑자 쿠키 설명·크럼블 던전 및 공식 이미지 원본 링크'},
+ {name:'Apple App Store 공식 업데이트 기록 (2026.12.03 · v1.8.001)',url:'https://apps.apple.com/kr/app/%EC%BF%A0%ED%82%A4%EB%9F%B0-%ED%82%A4%EC%9A%B0%EA%B8%B0-%EC%BF%A0%ED%82%A4%EB%9F%B0-%ED%81%AC%EB%9F%BC%EB%B8%94/id6749251466',use:'시나몬맛 쿠키 추가, 쿠키 레벨·돌파력 및 메인 스테이지·일일 던전 확장 확인'},
+ {name:'Cookie Run Wiki · The Greatest Magician',url:'https://cookierun.wiki/w/The_Greatest_Magician',use:'시나몬맛 쿠키 마술사 일러스트 참고 이미지 출처'},
  {name:'데브시스터즈 공식 업데이트 공지 (2026.09.23)',url:'https://www.devsisters.com/stories/news/CK-CC-Update-Chuseok',use:'바리공주맛 쿠키·감감술래 놀이 달토끼맛 쿠키·색동주머니·차원의 이면·와글와글 아레나 확인'},
  {name:'Google Play 공식 게임 페이지 (2026.11.18 업데이트 기록)',url:'https://play.google.com/store/apps/details?id=com.devsisters.cc&hl=ko',use:'달빛술사·바다요정 포함 신규 쿠키, 부스러기 쟁탈전, 용병단 훈련 등 공개 업데이트 항목 확인'},
  {name:'데브시스터즈 공식 출시 안내 (2026.07.30)',url:'https://www.devsisters.com/stories/news/CC-global-launch',use:'출시일·출시 당시 쿠키 69종·펫 54종·지원 플랫폼 및 공식 안내'},
@@ -1320,7 +1332,7 @@ const sources=[
  {name:'한국어 10주년 연동 이벤트 안내 (커뮤니티)',url:'https://gall.dcinside.com/mgallery/board/view/?id=projectcc&no=93771',use:'토마토 찹찹·멈추지 마요 관련 이벤트 정보의 보조 확인'}
 ];
 
-return{asOf:'2026-12-04',version:'1.7',EL,ROLE,RARITY,PET_RARITY,cookies,byKey,find,pets,petByKey,syn,synById,cookieBySlug,petBySlug,matchups,pairLD,gacha,clash,banners,bannerEnd,coupons,updates,upcoming,modes,dungeon,regions,clashApplied,clashNot,sources,slug,norm,errs,kEff,cho,SYN_KO};
+return{asOf:'2026-12-13',version:'1.8',EL,ROLE,RARITY,PET_RARITY,cookies,byKey,find,pets,petByKey,syn,synById,cookieBySlug,petBySlug,matchups,pairLD,gacha,clash,banners,bannerEnd,coupons,updates,upcoming,modes,dungeon,regions,clashApplied,clashNot,sources,slug,norm,errs,kEff,cho,SYN_KO};
 })();
 
 
@@ -1999,6 +2011,7 @@ V.home={
   const newc=D.cookies.filter(c=>c.isNew).sort((a,b)=>RK[b.rarity]-RK[a.rarity]);
   const hotGal=[...DB.gallery].sort((a,b)=>b.views-a.views).slice(0,3);
   const hotDecks=[...DB.decks].sort((a,b)=>b.likes-a.likes).slice(0,3);
+  const photoCookies=['oven-wanderer','dark-cherry','grapevine','berry-yogurt','cool-mint','brightseeker'].map(slug=>D.cookies.find(c=>c.slug===slug)).filter(Boolean);
   const TOOLS=[
    ['#gallery','커뮤니티 갤러리','글·다중 사진 업로드, 댓글, 따봉·역다봉 추천, 기간별(일/주/월/전체) 인기순 정렬을 지원합니다.','갤러리 열기'],
    ['#decks','콘텐츠별 덱 공유','스테이지·던전·길드전·쟁탈전 12인 덱을 공유하고 원클릭으로 빌더에 불러옵니다.','덱 게시판 보기'],
@@ -2017,6 +2030,10 @@ V.home={
   <p class="official-credit">캐릭터 일러스트 및 로고 저작권: © Devsisters Corp. · 비공식 팬 사이트</p>
   </div></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · <a href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></p></div></article></section>
+  <section class="sect"><div class="sect-h"><h2>쿠키 캐릭터 사진</h2><a href="#cookies">전체 도감 →</a></div><div class="cookie-photo-layout">
+   <a class="cookie-photo-feature" href="https://cookierun.wiki/w/The_Greatest_Magician" target="_blank" rel="noopener noreferrer"><img src="https://cdn.wikimg.net/en/cookierunwiki/images/3/3a/EpStart3000010.png" alt="시나몬맛 쿠키의 마술사 일러스트" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">v1.8 신규 합류</span><b>시나몬맛 쿠키</b><p class="fine">마술쇼 테마 일러스트 · 이미지 출처: Cookie Run Wiki</p></div></a>
+   <div class="cookie-photo-grid">${photoCookies.map(c=>`<a class="cookie-photo-item" href="#cookie-${c.slug}">${avatar(c,82)}<b>${esc(c.name)}</b><span class="fine">${c.rarity} · ${EL[c.el].ko} · ${ROLE[c.role].ko}</span></a>`).join('')}</div>
+  </div><p class="official-credit">도감 초상화 출처: 데브시스터즈 공식 홈페이지 공개 이미지. 캐릭터와 일러스트 저작권은 각 원저작권자에게 있습니다.</p></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><div class="grid2">${clashCard()}${bannerCard()}</div></section>
   <section class="sect"><div class="sect-h"><h2>인기 갤러리 & 추천 덱</h2><a href="#gallery">갤러리 전체 →</a></div>
    <div class="grid2">
