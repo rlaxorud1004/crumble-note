@@ -870,20 +870,16 @@ small{font-size:13px}
 .rune-cell-no,.rune-lock-state{font-size:12px}
 .rune-cell small,.rune-result-card small,.rune-stats small,.plate-cost-row small{font-size:12px}
 .stage-workbench{overflow:hidden}
-.stage-intro{max-width:68ch}
-.stage-search{margin-top:18px;max-width:440px}
+.stage-search{margin-top:12px;max-width:440px}
 .stage-search .field{margin:0}
 .stage-search .inp-n{height:52px;font-weight:700;letter-spacing:.01em}
 .stage-results{margin-top:16px}
 .stage-empty{display:flex;flex-direction:column;gap:5px;padding:17px 18px;border:1px dashed var(--line-2);border-radius:14px;background:var(--surface-2);color:var(--muted);font-size:14px;line-height:1.7}
 .stage-empty b{color:var(--ink);font-size:15px}
 .stage-result{padding:22px;border:1px solid var(--accent-line);border-radius:16px;background:linear-gradient(135deg,var(--accent-soft),var(--surface))}
-.stage-result-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}
-.stage-result-top b{color:var(--accent);font-size:17px}
+.stage-result-stage{display:block;color:var(--muted);font-size:14px;font-weight:700}
 .stage-result-value{margin-top:14px;font-size:clamp(34px,7vw,48px);line-height:1.15;font-weight:900;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink)}
 .stage-result-label{margin-top:5px;font-size:14px;font-weight:800;color:var(--accent)}
-.stage-result-note{margin-top:12px;font-size:13px;color:var(--muted)}
-.stage-footnote{margin-top:14px}
 @media(max-width:620px){
  body{font-size:15.5px}
  .card{padding:16px}
@@ -3714,19 +3710,19 @@ function renderStageLive(){
   return;
  }
  if(!stagePowerRows){
-  const message=stagePowerLoadState==="error"?'최신 스테이지 데이터를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 접속해 주세요.':'1.8.002 스테이지 전투력 데이터를 불러오는 중입니다.';
+  const message=stagePowerLoadState==="error"?'전투력 정보를 불러오지 못했습니다. 다시 접속해 주세요.':'불러오는 중...';
   out.innerHTML='<div class="stage-empty">'+message+'</div>';
   return;
  }
  const parts=key.split("-").map(Number),record=stagePowerRows.find(function(row){return row[0]===parts[0]&&row[1]===parts[1];});
  if(!record){
-  out.innerHTML='<div class="stage-empty"><b>'+esc(key)+' 데이터가 없습니다.</b><span>현재 데이터 범위는 1-1부터 464-30까지입니다.</span></div>';
+  out.innerHTML='<div class="stage-empty">해당 스테이지를 찾지 못했어요.</div>';
   return;
  }
- out.innerHTML='<div class="stage-result"><div class="stage-result-top"><span>조회된 스테이지</span><b>'+esc(key)+'</b></div><div class="stage-result-value">'+stagePowerText(record[2])+'</div><div class="stage-result-label">권장 전투력</div><p class="stage-result-note">게임 버전 '+STAGE_POWER_DATA_VERSION+' · 데이터 기준 '+STAGE_POWER_DATA_DATE+' · 실제 게임 내 표기를 우선해 주세요.</p></div>';
+ out.innerHTML='<div class="stage-result"><span class="stage-result-stage">'+esc(key)+'</span><div class="stage-result-value">'+stagePowerText(record[2])+'</div><div class="stage-result-label">권장 전투력</div></div>';
 }
 function renderStageTab(){
- return '<div class="card stage-workbench"><div class="card-h"><h2>스테이지 전투력 조회</h2><span class="pill acc">단위 자동 변환</span></div><p class="fine stage-intro">스테이지만 입력하면 권장 전투력을 바로 확인할 수 있습니다. 전투력은 수치 크기에 따라 만·억·조·경·해 단위로 자동 표시됩니다.</p><div class="stage-search"><div class="field"><label for="st-stage">스테이지</label><input class="inp-n" id="st-stage" type="text" inputmode="numeric" maxlength="8" placeholder="예: 1-1" autocomplete="off" data-inp="stage-live"></div><p class="fine">입력 형식: 챕터-스테이지 (예: 1-1, 12-5)</p></div><div id="stage-results" class="stage-results" aria-live="polite"><div class="stage-empty">스테이지를 입력하면 기준 전투력이 표시됩니다.</div></div><p class="fine stage-footnote">일반 스테이지 464챕터 · 총 13,920개 · 게임 버전 1.8.002 · 데이터 기준 2026.12.03. 확인되지 않은 수치는 임의로 추정하지 않습니다.</p></div>';
+ return '<div class="card stage-workbench"><div class="card-h"><h2>스테이지 전투력</h2></div><div class="stage-search"><div class="field"><label for="st-stage">스테이지</label><input class="inp-n" id="st-stage" type="text" inputmode="numeric" maxlength="8" placeholder="예: 1-1" autocomplete="off" data-inp="stage-live"></div></div><div id="stage-results" class="stage-results" aria-live="polite"><div class="stage-empty">스테이지를 입력해 주세요.</div></div></div>';
 }
 V.grow={
  html(arg){
