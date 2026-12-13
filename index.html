@@ -1176,29 +1176,29 @@ const kEff=t=>{let o=String(t||'');KE.forEach(r=>{o=o.replace(r[0],r[1]);});retu
 
 /* 주요 쿠키 고유 스킬 & 계수 상세 데이터 (확인된 스킬명 + 커뮤니티 분석 계수) */
 const SKILL_CUSTOM={
- "Oven Wanderer":{name:"오븐 돌파 연쇄베기",cool:11,type:"연쇄 광역 피해",basePct:380,perLvPct:16.5,hits:"최대 6회 연쇄",synBonus:"연쇄 시너지 활성 시 1회 연쇄당 피해량 +24% 증폭",verified:true,desc:"뜨거운 반죽의 검기를 날려 적진 사이를 최대 6회 튕기며 불 원소 피해를 입힙니다. 연쇄 시너지가 활성화되면 연쇄 횟수와 치명타 계수가 폭발적으로 상승해 스테이지·보스 양쪽에서 최상위 화력을 발휘합니다."},
- "Princess Bari":{name:"영혼 인도자의 꽃불",cool:12,type:"광역 돌진 · 지속 피해",basePct:410,perLvPct:17.2,hits:"전방 광역 4연타",synBonus:"범위 시너지 활성 시 타격 반경 +35% 및 화상 지속시간 연장",verified:true,desc:"영혼의 등불을 휘둘러 전방 광역 적들에게 불 원소 피해를 입히고 5초간 초당 공격력의 65% 화상 피해를 부여합니다. 범위 시너지와 조합 시 화면 전체를 덮는 광역 섬멸력을 보여줍니다."},
- "Moonlight's Crescent Guardian":{name:"초승달 수호의 별빛",cool:13,type:"광역 지원 · 연쇄/범위 제공",basePct:310,perLvPct:13.8,hits:"광역 3연타 + 아군 버프",synBonus:"범위 시너지 제공 및 연쇄 시너지 수혜 시 아군 치명타 피해 +25%",verified:true,desc:"초승달의 기운을 내려 적들에게 빛 원소 피해를 입히고 잠듦(행동불가) 효과를 부여하며, 아군 전체의 스킬 피해량과 치명타 확률을 끌어올립니다."},
- "Sea Fairy's Rippling Moonlight":{name:"잔물결 해일",cool:13,type:"광역 제어 · 물 원소 극딜",basePct:440,perLvPct:18.0,hits:"해일 3연타 + 기절",synBonus:"지속/범위 시너지 활성 시 기절 시간 +1.2초 및 추가 수압 피해 +40%",verified:true,desc:"거대한 달빛 파도를 소환해 넓은 범위의 적에게 물 원소 피해를 입히고 2초간 기절시킵니다. 지속 시너지와 결합하면 군중 제어와 광역 누킹이 극대화됩니다."},
- "Brightseeker":{name:"새틀라이트 쇼크",cool:12,type:"궤도 포격 · 단일/광역",basePct:465,perLvPct:19.0,hits:"위성 레이저 5연타",synBonus:"지속 시너지 활성 시 레이저 궤도 유지시간 +40% (추가 3타)",verified:true,desc:"상공의 위성에서 고출력 빛 줄기를 투하해 대상과 주변 적에게 막대한 빛 원소 피해를 입힙니다. 지속 시너지가 켜지면 레이저 조사 시간이 늘어나 보스전 단일 DPS가 급상승합니다."},
- "Wind Archer":{name:"천년의 바람화살",cool:11,type:"관통 집중 사격",basePct:450,perLvPct:18.5,hits:"관통 화살 5발",synBonus:"관통 시너지 활성 시 적 방어력 30% 무시 및 관통당 피해 +18%",verified:true,desc:"정령의 활을 당겨 일직선상의 모든 적을 꿰뚫는 바람 화살을 연사합니다. 관통 시너지(락스타·딸기쇼트케이크 등)와 함께 쓰면 보스 및 다수 웨이브 모두에서 압도적인 관통 딜을 냅니다."},
- "Readyberry":{name:"베리빛 희망의 선율",cool:12,type:"아군 회복 · 시너지 증폭",basePct:260,perLvPct:11.5,hits:"아군 전체 회복 + 버프",synBonus:"범위·지속 시너지 동시 수혜 시 아군 공격력 +22% 추가 부여",verified:true,desc:"상큼한 베리 에너지를 퍼뜨려 아군 전체의 체력을 자신의 공격력 비례로 회복하고, 디버프 해제 및 공격력·이동속도 버프를 부여합니다."},
- "Milk Cookie's Crunchy Strong Pediatrician":{name:"튼튼 처방전 보호막",cool:12,type:"공격력 비례 회복 · 보호막",basePct:290,perLvPct:13.0,hits:"아군 전체 보호막 + 치유",synBonus:"지속 시너지 제공 및 탄속 시너지 수혜 시 보호막 지속시간 +3초",verified:true,desc:"자신의 공격력에 비례해 아군 전체에게 두꺼운 우유 보호막과 지속 치유를 부여하고 공격력 버프를 제공합니다. 복지 효과(최고 공격력 쿠키 버프)를 받도록 공격력을 세팅하면 팀 전체 생존력이 수직 상승합니다."},
- "Pomegranate":{name:"그림자 결속 · 붉은 주술",cool:13,type:"아군 공격력 버프 · 디버프",basePct:210,perLvPct:9.5,hits:"아군 버프 + 적 약화",synBonus:"탄속 시너지 제공 및 다발 시너지 수혜 시 아군 공격력 +20%",verified:true,desc:"석류 주술로 아군 전체의 공격력을 높이고 적들의 받는 피해량을 증가시킵니다. 자신의 공격력 계수 의존도가 낮아 생존 세팅만 갖추면 제 몫을 다합니다."},
- "Herb":{name:"치유의 새싹 정원",cool:12,type:"지속 회복 · 정화",basePct:245,perLvPct:11.0,hits:"5초간 초당 치유",synBonus:"다발 시너지 제공 및 연타 시너지 수혜 시 치유 주기 가속",verified:true,desc:"새싹을 피워 아군 전체의 해로운 효과를 정화하고 공격력 비례 지속 체력 회복을 제공합니다."},
- "Espresso":{name:"블랙홀 소용돌이",cool:13,type:"광역 흡입 · 풀 원소",basePct:360,perLvPct:15.2,hits:"소용돌이 6연타",synBonus:"범위 시너지 활성 시 끌어당김 반경 +30%",verified:false,desc:"중력장을 생성해 주변 적들을 중앙으로 끌어모으며 연속 피해를 입힙니다."},
- "Dark Choco":{name:"암흑의 검기",cool:12,type:"방어력 감소 · 전열 탱킹",basePct:310,perLvPct:13.5,hits:"전방 3연타 + 방깎",synBonus:"지속 시너지 활성 시 방어력 감소(-25%) 지속시간 +2.5초",verified:false,desc:"검을 내리쳐 적들의 방어력을 깎아내고 아군 전체의 물리·원소 피해 효율을 높입니다."},
- "Pomni":{name:"서커스의 어지러운 곡예",cool:11,type:"랜덤 광역 연타 (콜라보)",basePct:375,perLvPct:16.0,hits:"곡예 5연타",synBonus:"범위·지속 시너지 동시 수혜 시 치명타 확률 +20%",verified:false,desc:"디지털 서커스 특유의 예측 불가한 움직임으로 적진에 혼란과 연속 피해를 입힙니다."},
- "Caine":{name:"링마스터의 쇼타임",cool:13,type:"지속 시너지 제공 · 광역 지원",basePct:285,perLvPct:12.5,hits:"아군 버프 + 불 원소 포격",synBonus:"지속 시너지 제공 및 범위 시너지 수혜 시 버프 효과 +25%",verified:false,desc:"화려한 무대 연출로 아군의 버프 지속시간을 늘리고 불 원소 광역 피해를 가합니다."},
- "Jax":{name:"장난꾸러기 돌진",cool:11,type:"단일/소규모 폭발 돌격",basePct:395,perLvPct:16.8,hits:"돌진 3연타",synBonus:"지속 시너지 활성 시 회피율 및 공격속도 +25%",verified:false,desc:"빠르게 전열을 파고들어 대상에게 높은 계수의 연속 타격을 가합니다."}
+ "Oven Wanderer":{name:"오븐 돌파 연쇄베기",cool:11,type:"연쇄 광역 피해",basePct:380,hits:"최대 6회 연쇄",synBonus:"연쇄 시너지 활성 시 1회 연쇄당 피해량 +24% 증폭",verified:true,desc:"뜨거운 반죽의 검기를 날려 적진 사이를 최대 6회 튕기며 불 원소 피해를 입힙니다. 연쇄 시너지가 활성화되면 연쇄 횟수와 치명타 계수가 폭발적으로 상승해 스테이지·보스 양쪽에서 최상위 화력을 발휘합니다."},
+ "Princess Bari":{name:"영혼 인도자의 꽃불",cool:12,type:"광역 돌진 · 지속 피해",basePct:410,hits:"전방 광역 4연타",synBonus:"범위 시너지 활성 시 타격 반경 +35% 및 화상 지속시간 연장",verified:true,desc:"영혼의 등불을 휘둘러 전방 광역 적들에게 불 원소 피해를 입히고 5초간 초당 공격력의 65% 화상 피해를 부여합니다. 범위 시너지와 조합 시 화면 전체를 덮는 광역 섬멸력을 보여줍니다."},
+ "Moonlight's Crescent Guardian":{name:"초승달 수호의 별빛",cool:13,type:"광역 지원 · 연쇄/범위 제공",basePct:310,hits:"광역 3연타 + 아군 버프",synBonus:"범위 시너지 제공 및 연쇄 시너지 수혜 시 아군 치명타 피해 +25%",verified:true,desc:"초승달의 기운을 내려 적들에게 빛 원소 피해를 입히고 잠듦(행동불가) 효과를 부여하며, 아군 전체의 스킬 피해량과 치명타 확률을 끌어올립니다."},
+ "Sea Fairy's Rippling Moonlight":{name:"잔물결 해일",cool:13,type:"광역 제어 · 물 원소 극딜",basePct:440,hits:"해일 3연타 + 기절",synBonus:"지속/범위 시너지 활성 시 기절 시간 +1.2초 및 추가 수압 피해 +40%",verified:true,desc:"거대한 달빛 파도를 소환해 넓은 범위의 적에게 물 원소 피해를 입히고 2초간 기절시킵니다. 지속 시너지와 결합하면 군중 제어와 광역 누킹이 극대화됩니다."},
+ "Brightseeker":{name:"새틀라이트 쇼크",cool:12,type:"궤도 포격 · 단일/광역",basePct:465,hits:"위성 레이저 5연타",synBonus:"지속 시너지 활성 시 레이저 궤도 유지시간 +40% (추가 3타)",verified:true,desc:"상공의 위성에서 고출력 빛 줄기를 투하해 대상과 주변 적에게 막대한 빛 원소 피해를 입힙니다. 지속 시너지가 켜지면 레이저 조사 시간이 늘어나 보스전 단일 DPS가 급상승합니다."},
+ "Wind Archer":{name:"천년의 바람화살",cool:11,type:"관통 집중 사격",basePct:450,hits:"관통 화살 5발",synBonus:"관통 시너지 활성 시 적 방어력 30% 무시 및 관통당 피해 +18%",verified:true,desc:"정령의 활을 당겨 일직선상의 모든 적을 꿰뚫는 바람 화살을 연사합니다. 관통 시너지(락스타·딸기쇼트케이크 등)와 함께 쓰면 보스 및 다수 웨이브 모두에서 압도적인 관통 딜을 냅니다."},
+ "Readyberry":{name:"베리빛 희망의 선율",cool:12,type:"아군 회복 · 시너지 증폭",basePct:260,hits:"아군 전체 회복 + 버프",synBonus:"범위·지속 시너지 동시 수혜 시 아군 공격력 +22% 추가 부여",verified:true,desc:"상큼한 베리 에너지를 퍼뜨려 아군 전체의 체력을 자신의 공격력 비례로 회복하고, 디버프 해제 및 공격력·이동속도 버프를 부여합니다."},
+ "Milk Cookie's Crunchy Strong Pediatrician":{name:"튼튼 처방전 보호막",cool:12,type:"공격력 비례 회복 · 보호막",basePct:290,hits:"아군 전체 보호막 + 치유",synBonus:"지속 시너지 제공 및 탄속 시너지 수혜 시 보호막 지속시간 +3초",verified:true,desc:"자신의 공격력에 비례해 아군 전체에게 두꺼운 우유 보호막과 지속 치유를 부여하고 공격력 버프를 제공합니다. 복지 효과(최고 공격력 쿠키 버프)를 받도록 공격력을 세팅하면 팀 전체 생존력이 수직 상승합니다."},
+ "Pomegranate":{name:"그림자 결속 · 붉은 주술",cool:13,type:"아군 공격력 버프 · 디버프",basePct:210,hits:"아군 버프 + 적 약화",synBonus:"탄속 시너지 제공 및 다발 시너지 수혜 시 아군 공격력 +20%",verified:true,desc:"석류 주술로 아군 전체의 공격력을 높이고 적들의 받는 피해량을 증가시킵니다. 자신의 공격력 계수 의존도가 낮아 생존 세팅만 갖추면 제 몫을 다합니다."},
+ "Herb":{name:"치유의 새싹 정원",cool:12,type:"지속 회복 · 정화",basePct:245,hits:"5초간 초당 치유",synBonus:"다발 시너지 제공 및 연타 시너지 수혜 시 치유 주기 가속",verified:true,desc:"새싹을 피워 아군 전체의 해로운 효과를 정화하고 공격력 비례 지속 체력 회복을 제공합니다."},
+ "Espresso":{name:"블랙홀 소용돌이",cool:13,type:"광역 흡입 · 풀 원소",basePct:360,hits:"소용돌이 6연타",synBonus:"범위 시너지 활성 시 끌어당김 반경 +30%",verified:false,desc:"중력장을 생성해 주변 적들을 중앙으로 끌어모으며 연속 피해를 입힙니다."},
+ "Dark Choco":{name:"암흑의 검기",cool:12,type:"방어력 감소 · 전열 탱킹",basePct:310,hits:"전방 3연타 + 방깎",synBonus:"지속 시너지 활성 시 방어력 감소(-25%) 지속시간 +2.5초",verified:false,desc:"검을 내리쳐 적들의 방어력을 깎아내고 아군 전체의 물리·원소 피해 효율을 높입니다."},
+ "Pomni":{name:"서커스의 어지러운 곡예",cool:11,type:"랜덤 광역 연타 (콜라보)",basePct:375,hits:"곡예 5연타",synBonus:"범위·지속 시너지 동시 수혜 시 치명타 확률 +20%",verified:false,desc:"디지털 서커스 특유의 예측 불가한 움직임으로 적진에 혼란과 연속 피해를 입힙니다."},
+ "Caine":{name:"링마스터의 쇼타임",cool:13,type:"지속 시너지 제공 · 광역 지원",basePct:285,hits:"아군 버프 + 불 원소 포격",synBonus:"지속 시너지 제공 및 범위 시너지 수혜 시 버프 효과 +25%",verified:false,desc:"화려한 무대 연출로 아군의 버프 지속시간을 늘리고 불 원소 광역 피해를 가합니다."},
+ "Jax":{name:"장난꾸러기 돌진",cool:11,type:"단일/소규모 폭발 돌격",basePct:395,hits:"돌진 3연타",synBonus:"지속 시너지 활성 시 회피율 및 공격속도 +25%",verified:false,desc:"빠르게 전열을 파고들어 대상에게 높은 계수의 연속 타격을 가합니다."}
 };
 
 const RAR_MULT={C:0.72,U:0.82,R:0.92,SR:1.05,SSR:1.22,SP:1.28,TSSR:1.42};
 const ROLE_BASE={
- charge:{atk:1480,def:420,hp:11500,crit:12,basePct:320,perLv:14.0,cool:11,type:'근접 광역 돌격',hits:'전방 3연타'},
- tank:{atk:920,def:780,hp:18500,crit:6,basePct:230,perLv:10.5,cool:13,type:'보호막 · 피해 감소',hits:'전방 충격파 + 방어막'},
- ranged:{atk:1680,def:330,hp:9400,crit:15,basePct:345,perLv:15.0,cool:12,type:'원거리 집중 포격',hits:'원거리 4연타'},
- support:{atk:1180,def:490,hp:12800,crit:8,basePct:220,perLv:9.8,cool:12,type:'아군 회복 · 버프',hits:'아군 전체 지원'}
+ charge:{atk:1480,def:420,hp:11500,crit:12,basePct:320,cool:11,type:'근접 광역 돌격',hits:'전방 3연타'},
+ tank:{atk:920,def:780,hp:18500,crit:6,basePct:230,cool:13,type:'보호막 · 피해 감소',hits:'전방 충격파 + 방어막'},
+ ranged:{atk:1680,def:330,hp:9400,crit:15,basePct:345,cool:12,type:'원거리 집중 포격',hits:'원거리 4연타'},
+ support:{atk:1180,def:490,hp:12800,crit:8,basePct:220,cool:12,type:'아군 회복 · 버프',hits:'아군 전체 지원'}
 };
 
 function buildSkill(c){
@@ -1211,7 +1211,7 @@ function buildSkill(c){
   cool:cust?cust.cool:rb.cool,
   type:cust?cust.type:rb.type,
   basePct:cust?cust.basePct:Math.round(rb.basePct*rm),
-  perLvPct:cust?cust.perLvPct:+(rb.perLv*rm).toFixed(1),
+
   hits:cust?cust.hits:rb.hits,
   synBonus:cust?cust.synBonus:autoSyn,
   verified:cust?cust.verified:false,
@@ -1285,7 +1285,8 @@ const banners=[
 const coupons=[]; // 공식 출처에서 현재 유효성을 확인한 쿠폰 코드가 없어 미검증 코드는 표시하지 않음
 
 const updates=[
-{v:'1.8',date:'2026-12-03',title:'시나몬맛 쿠키의 달콤한 마술쇼',items:['시나몬맛 쿠키 추가','쿠키 레벨 및 돌파력 확장','메인 스테이지 및 일일 던전 확장'],cookies:[],pets:[],note:'Apple App Store 공식 업데이트 기록'},
+{v:'1.8 후속',date:'2026-12-08',title:'돌파력 최고 단계 추가 확장',items:['돌파력 최고 단계 2,500 → 4,000으로 확장','도시를 지키는 초승달 달빛술사 쿠키의 스킬 효과 상향'],cookies:[],pets:[],note:'12월 7일 안내 · 12월 8일 17:00 적용'},
+{v:'1.8',date:'2026-12-03',title:'시나몬맛 쿠키의 달콤한 마술쇼',items:['시나몬맛 쿠키 추가','쿠키 최대 레벨 Lv.140으로 확장','돌파력 최대 2,500단계로 확장','메인 스테이지 464-30 · 일일 던전 1,500까지 확장'],cookies:[],pets:[],note:'App Store 업데이트 기록 및 12월 2일 업데이트 요약'},
 {v:'1.7',date:'2026-11-19',title:'부스러기 쟁탈전',items:['신규 쿠키 5종: TSSR 2종, SSR 1종, SR 2종','신규 펫 2종: 새벽빛 선캐쳐 별빛 드림캐쳐 · 파도방울','신규 콘텐츠 부스러기 쟁탈전 · 용병단 훈련','플레이트 강화에 천장 시스템 도입','일일던전 최대 레벨 1,200 → 1,400','이벤트 7개'],cookies:["Moonlight's Crescent Guardian","Sea Fairy's Rippling Moonlight","Space Doughnut's Healthy Bagel",'Cucumber',"Muscle's Green Broccoli Giant"],pets:["Dreamcatcher's Night Sky Suncatcher",'Wave Bubble']},
 {v:'1.6',date:'2026-10-22',title:'어메이징 디지털 서커스 콜라보',items:['콜라보 SP 쿠키 7종: 폼니 · 래거사 · 킹어 · 케인 · 잭스 · 갱글 · 주블','레디베리 쿠키 (TSSR)','일일던전 레벨 확장'],cookies:['Pomni','Ragatha','Kinger','Caine','Jax','Gangle','Zooble','Readyberry'],pets:['Bubble']},
 {v:'1.5',date:'2026-10-08',title:'샤르도네맛 쿠키',items:['샤르도네맛 쿠키 (SSR)','일일던전 · 연구소 레벨 확장'],cookies:['Chardonnay'],pets:[]},
@@ -2267,9 +2268,9 @@ V.cookies={
 ACT['c-reset']=()=>{S.cq='';S.cr.clear();S.ce.clear();S.cro.clear();S.csyn='';S.cmode='any';S.cown='';view.innerHTML=V.cookies.html();V.cookies.mount();syncChips();};
 
 /* ---- Cookie Detail Drawer with Skill Damage Calculator & Custom Photo Upload ---- */
-function calcSkillOutput(c,cLv,sLv){
+function calcSkillOutput(c,cLv){
  const sk=c.skill;
- const totalPct=+(sk.basePct+(sLv-1)*sk.perLvPct).toFixed(1);
+ const totalPct=+sk.basePct.toFixed(1);
  const synPct=+(totalPct*1.24).toFixed(1);
  const lvMult=1+(cLv-1)*0.085;
  const atk=Math.round(sk.stats.atk*lvMult);
@@ -2292,19 +2293,18 @@ function cookieDetail(c){
  const subs=D.cookies.filter(x=>x.idx!==c.idx&&(x.role===c.role&&(x.el===c.el||[...c.recv].some(s=>x.recv.has(s))))).sort((a,b)=>RK[b.rarity]-RK[a.rarity]).slice(0,6);
  const inTeam=S.team.c.includes(c.idx);
  const sk=c.skill;
- const initCalc=calcSkillOutput(c,100,30);
+ const initCalc=calcSkillOutput(c,140);
  const hasCustom=!!CUSTOM_IMGS['cookies:'+c.slug];
 
  return `<header class="dr-head el-${c.el}"><button class="dr-x" type="button" data-act="close" aria-label="닫기">${IC.close}</button><div class="dr-id">${avatar(c,96)}<div style="min-width:0"><h2>${esc(c.name)}</h2><div class="badges">${rarBadge(c.rarity)}${elBadge(c.el)}${roleBadge(c.role)}${c.starter?'<span class="flag">시작 쿠키</span>':''}${c.isNew?'<span class="flag">v1.7 신규</span>':''}</div></div></div></header>
  <div class="dr-body">
   <section class="dr-sec">
-   <h3>고유 스킬 · 계수 계산기 <span class="pill ${sk.verified?'ok':'warn'}">${sk.verified?'스킬 정보 반영':'계수 추정치 · 인게임 확인'}</span></h3>
+   <h3>고유 스킬 · 계수 계산기 <span class="pill">스킬 레벨 없음</span></h3>
    <div class="skill-box" id="sk-box" data-slug="${c.slug}">
     <div class="skill-head"><b>${esc(sk.name)}</b><span class="pill acc">${esc(sk.type)} · 쿨타임 ${sk.cool}초</span></div>
     <p style="font-size:14px">${esc(sk.desc)}</p>
-    <div class="fine"><b>타격 구조:</b> ${esc(sk.hits)} · <b>기본 계수:</b> 공격력의 ${sk.basePct}% (레벨당 +${sk.perLvPct}%)<br><b>시너지 연동:</b> ${esc(sk.synBonus)}</div>
-    <div class="range-row"><label for="sl-clv">쿠키 레벨</label><input id="sl-clv" type="range" min="1" max="100" value="100" data-inp="sk-calc"><b id="sl-clv-v">Lv.100</b></div>
-    <div class="range-row"><label for="sl-slv">스킬 레벨</label><input id="sl-slv" type="range" min="1" max="60" value="30" data-inp="sk-calc"><b id="sl-slv-v">Lv.30</b></div>
+    <div class="fine"><b>타격 구조:</b> ${esc(sk.hits)} · <b>기준 계수:</b> 공격력의 ${sk.basePct}%<br><b>시너지 연동:</b> ${esc(sk.synBonus)}</div>
+    <div class="range-row"><label for="sl-clv">쿠키 레벨</label><input id="sl-clv" type="range" min="1" max="140" value="140" data-inp="sk-calc"><b id="sl-clv-v">Lv.140</b></div>
     <div class="skill-metrics" id="sk-metrics">
      <div class="sm-tile"><b>${initCalc.totalPct}%</b><span>총 스킬 계수</span></div>
      <div class="sm-tile"><b>${initCalc.synPct}%</b><span>시너지 활성 계수</span></div>
@@ -2340,10 +2340,9 @@ function cookieDetail(c){
 INP['sk-calc']=()=>{
  const box=$('#sk-box');if(!box)return;
  const c=D.cookieBySlug[box.dataset.slug];if(!c)return;
- const cLv=+$('#sl-clv').value,sLv=+$('#sl-slv').value;
+ const cLv=+$('#sl-clv').value;
  $('#sl-clv-v').textContent='Lv.'+cLv;
- $('#sl-slv-v').textContent='Lv.'+sLv;
- const out=calcSkillOutput(c,cLv,sLv);
+ const out=calcSkillOutput(c,cLv);
  $('#sk-metrics').innerHTML=`<div class="sm-tile"><b>${out.totalPct}%</b><span>총 스킬 계수</span></div><div class="sm-tile"><b>${out.synPct}%</b><span>시너지 활성 계수</span></div><div class="sm-tile"><b>${fmt(out.estDmg)}</b><span>1사이클 예상 수치</span></div>`;
  $('#sk-stats').innerHTML=`<div class="st-box"><b>${fmt(out.atk)}</b><span>공격력</span></div><div class="st-box"><b>${fmt(out.def)}</b><span>방어력</span></div><div class="st-box"><b>${fmt(out.hp)}</b><span>체력</span></div><div class="st-box"><b>${c.skill.stats.crit}%</b><span>치명타</span></div>`;
 };
@@ -3103,13 +3102,13 @@ V.grow={
    const teamC=S.team.c.length?S.team.c.map(i=>D.cookies[i]):SEED_DECKS[0].cookies.slice(0,12).map(k=>D.find(k)).filter(Boolean);
    const teamP=S.team.p.length?S.team.p.map(i=>D.pets[i]):SEED_DECKS[0].pets.map(k=>D.petByKey[k]).filter(Boolean);
    const a=analyze({c:teamC.map(x=>x.idx),p:teamP.map(x=>x.idx)});
-   const lv=S.simCookieLv||100;
+   const lv=S.simCookieLv||140;
    const bossEl=S.simBossEl||'grass';
    const ldr=teamC[0]||null;
    const leff=leaderEffById[autoLeaderEffect(ldr)]||LEADER_EFFECTS[0];
    const rows=teamC.map((c,idx)=>{
     const baseAtk=c.skill.stats.atk*(1+(lv-1)*0.085);
-    const skillMult=(c.skill.basePct+c.skill.perLvPct*(lv-1))/100;
+    const skillMult=c.skill.basePct/100;
     const casts=Math.floor(60/c.skill.cool)+1;
     let synMult=1+a.active*0.07;
     a.syns.filter(x=>x.active).forEach(x=>{if(c.recv.has(x.s.id))synMult+=0.22;});
@@ -3121,9 +3120,10 @@ V.grow={
    }).sort((x,y)=>y.totalDmg-x.totalDmg);
    const grandTotal=rows.reduce((s,r)=>s+r.totalDmg,0)||1;
    const dps=Math.round(grandTotal/60);
-   box.innerHTML=`<div class="card"><div class="card-h"><h2>60초 보스 DPS · 시너지 전투 시뮬레이터</h2><span class="pill acc">${S.team.c.length?'현재 빌더 라인업 기준':'추천 종결 12인 덱 기준'}</span></div>
+   box.innerHTML=`<div class="card"><div class="card-h"><h2>60초 보스 DPS · 참고용 추정 시뮬레이터</h2><span class="pill acc">${S.team.c.length?'현재 빌더 라인업 기준':'추천 종결 12인 덱 기준'}</span></div>
+   <p class="fine" style="margin:-4px 0 10px">쿠키 최대 레벨 Lv.140 기준 · 스킬 레벨은 별도로 계산하지 않습니다. 실제 전투 수치와 차이가 날 수 있는 참고용 추정치입니다.</p>
    <div class="row" style="margin-bottom:12px">
-    <label>쿠키 레벨<select class="sel" data-chg="sim-lv">${[60,80,100,120].map(v=>opt(v,`Lv.${v}`,lv)).join('')}</select></label>
+    <label>쿠키 레벨<select class="sel" data-chg="sim-lv">${[60,80,100,120,140].map(v=>opt(v,`Lv.${v}`,lv)).join('')}</select></label>
     <label>보스 원소<select class="sel" data-chg="sim-boss">${Object.keys(EL).map(e=>opt(e,`${EL[e].ko} 원소 보스`,bossEl)).join('')}</select></label>
     <a class="btn sm" href="#builder">빌더에서 덱 변경</a>
    </div>
