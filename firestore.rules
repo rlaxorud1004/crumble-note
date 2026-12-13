@@ -29,6 +29,12 @@ service cloud.firestore {
         || exists(/databases/$(database)/documents/operators/$(uid));
     }
 
+    // Operators may moderate ordinary accounts, never admin/operator accounts.
+    function canModerateOwner(uid) {
+      return isAdmin()
+        || (isOperator(request.auth.uid) && !isProtectedUser(uid));
+    }
+
     function isBanned(uid) {
       return exists(/databases/$(database)/documents/bans/$(uid))
         && get(/databases/$(database)/documents/bans/$(uid)).data.expiresAt is timestamp
@@ -150,7 +156,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images','cat'])
           && validBasePost())
         || validViewIncrement();
-      allow delete: if owns(resource.data) || isAdmin();
+      allow delete: if owns(resource.data) || canModerateOwner(resource.data.ownerUid);
     }
 
     match /decks/{postId} {
@@ -183,10 +189,10 @@ service cloud.firestore {
             'id','mode','title','author','ownerUid','c','p','leader','leaderEff',
             'body','images','createdAt','views','likes','dislikes','comments'
           ])
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images','mode'])
           && validBasePost())
         || validViewIncrement();
-      allow delete: if owns(resource.data) || isAdmin();
+      allow delete: if owns(resource.data) || canModerateOwner(resource.data.ownerUid);
     }
 
     match /comments/{commentId} {
@@ -211,7 +217,7 @@ service cloud.firestore {
         && request.resource.data.postType in ['g', 'd']
         && parentExists(request.resource.data.postType, request.resource.data.postId);
       allow update: if false;
-      allow delete: if owns(resource.data) || isAdmin();
+      allow delete: if owns(resource.data) || canModerateOwner(resource.data.ownerUid);
     }
 
     function validVote(postType, postId, targetType, targetId) {
@@ -254,33 +260,32 @@ service cloud.firestore {
 
     match /profiles/{profileId} {
       allow read: if signedIn() && (request.auth.uid == profileId || isModerator());
+
       allow create: if signedIn()
         && request.auth.uid == profileId
         && request.resource.data.keys().hasOnly(['uid','username','nick','createdAt','updatedAt'])
         && request.resource.data.uid == profileId
         && request.resource.data.username is string
-        && request.resource.data.username.matches('^[a-z0-9_]{3,16}
-  }
-})
+        && request.resource.data.username.matches('^[a-z0-9_]{3,16}$')
         && request.resource.data.nick is string
         && request.resource.data.nick.size() >= 2
         && request.resource.data.nick.size() <= 16
         && request.resource.data.createdAt is int
         && request.resource.data.updatedAt is int;
+
       allow update: if signedIn()
         && request.auth.uid == profileId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username','nick','updatedAt'])
         && request.resource.data.keys().hasOnly(['uid','username','nick','createdAt','updatedAt'])
         && request.resource.data.uid == profileId
         && request.resource.data.username is string
-        && request.resource.data.username.matches('^[a-z0-9_]{3,16}
-  }
-})
+        && request.resource.data.username.matches('^[a-z0-9_]{3,16}$')
         && request.resource.data.nick is string
         && request.resource.data.nick.size() >= 2
         && request.resource.data.nick.size() <= 16
         && request.resource.data.createdAt is int
         && request.resource.data.updatedAt is int;
+
       allow delete: if isAdmin();
     }
 
