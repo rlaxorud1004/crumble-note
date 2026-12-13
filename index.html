@@ -252,7 +252,7 @@ main{padding-bottom:64px;min-height:70vh}
 .pav.rar-TSSR::after{border-radius:32%}
 .av-img{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;padding:5%;object-fit:contain;border-radius:24%;z-index:1;background:transparent}
 .av-empty{width:100%;height:100%;display:grid;place-items:center;border-radius:inherit;background:var(--surface-2);font-size:calc(var(--sz,64px)*.42);color:var(--muted)}
-.av.has-img .av-empty{display:none}
+.av.img-loaded .av-empty{display:none}
 
 /* chips for cookies */
 .mchip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px 0 5px;border-radius:999px;background:var(--surface-2);border:1px solid transparent;text-decoration:none;font-size:13px;font-weight:500;color:var(--ink);max-width:100%}
@@ -1896,7 +1896,7 @@ const PORTRAIT_URLS={
  'cookies:brightseeker':'https://sugar-gnome-warehouse-img.org/wiki-mirror/crc/cookies/brightseeker/illustration.png',
  'cookies:wind-archer':'https://www.cookieruncrumbles.com/images/cookies/cookie0070.webp',
  'cookies:oven-wanderer':'https://sugar-gnome-warehouse-img.org/wiki-mirror/crc/cookies/ovenwanderer/illustration-78e2fce1f39a.png',
- 'cookies:cinnamon':'https://sugar-gnome-warehouse-img.org/images/game-weekly-20261207/605251178f1799929f351196ccd98411194ee9cb383d93f92c08245534a4a408.png',
+ 'cookies:cinnamon':'https://www.cookieruncrumbles.com/images/cookies/cookie0060.webp',
  'pets:unpeeled-garlic':'https://www.cookieruncrumbles.com/images/pets/pet0010.webp',
  'pets:dust-unicorn':'https://www.cookieruncrumbles.com/images/pets/pet0005.webp',
  'pets:cheese-drop':'https://www.cookieruncrumbles.com/images/pets/pet0002.webp',
@@ -1964,7 +1964,7 @@ const PORTRAIT_URLS={
 const hasPortrait=(k,slug)=>!!PORTRAIT_URLS[k+':'+slug];
 const imgTag=(k,slug,name='')=>{
  const src=PORTRAIT_URLS[k+':'+slug];
- if(src)return `<img class="av-img" src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.parentElement.classList.remove('has-img');this.remove()">`;
+ if(src)return `<img class="av-img" src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async" onload="this.parentElement.classList.add('img-loaded')" onerror="this.parentElement.classList.remove('has-img','img-loaded');this.remove()">`;
  return '';
 };
 const avatar=(c,sz=64,cls='')=>`<span class="av el-${c.el} rar-${c.rarity} ${cls}${hasPortrait('cookies',c.slug)?' has-img':''}" style="--sz:${sz}px"><span class="av-empty" aria-label="${esc(c.name)} 사진 미등록">🍪</span>${imgTag('cookies',c.slug,c.name)}</span>`;
@@ -2578,7 +2578,7 @@ V.home={
   </div></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · 비공식 팬 사이트</p></div></article></section>
   <section class="sect"><div class="sect-h"><h2>쿠키 캐릭터 사진</h2><a href="#cookies">전체 도감 →</a></div><div class="cookie-photo-layout">
-   <a class="cookie-photo-feature" href="#cookie-oven-wanderer"><img src="https://sugar-gnome-warehouse-img.org/wiki-mirror/crc/cookies/ovenwanderer/illustration-78e2fce1f39a.png" alt="오븐방랑자 쿠키 캐릭터 일러스트" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">공식 캐릭터</span><b>오븐방랑자 쿠키</b><p class="fine">캐릭터 일러스트</p></div></a>
+   <a class="cookie-photo-feature" href="#cookie-oven-wanderer"><img src="https://sugar-gnome-warehouse-img.org/wiki-mirror/crc/cookies/ovenwanderer/illustration-78e2fce1f39a.png" alt="오븐방랑자 쿠키 캐릭터 일러스트" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">캐릭터 일러스트</span><b>오븐방랑자 쿠키</b><p class="fine">게임 캐릭터 이미지</p></div></a>
    <div class="cookie-photo-grid">${photoCookies.map(c=>`<a class="cookie-photo-item" href="#cookie-${c.slug}">${avatar(c,82)}<b>${esc(c.name)}</b><span class="fine">${c.rarity} · ${EL[c.el].ko} · ${ROLE[c.role].ko}</span></a>`).join('')}</div>
   </div><p class="official-credit">캐릭터 이미지와 게임 자료의 저작권은 데브시스터즈 및 각 권리자에게 있습니다.</p></section>
   <section class="sect"><div class="sect-h"><h2>펫 사진</h2><a href="#pets">펫 도감 전체 →</a></div><div class="cookie-photo-grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${photoPets.map(p=>`<a class="cookie-photo-item" href="#pet-${p.slug}">${petAvatar(p,76)}<b>${esc(p.name)}</b><span class="fine">${p.rarity} 펫</span></a>`).join('')}</div><p class="official-credit">일부 캐릭터는 공식 이미지가 연결되지 않아 기본 초상화로 표시될 수 있습니다.</p></section>
