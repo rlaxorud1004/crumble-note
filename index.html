@@ -2131,14 +2131,6 @@ const DB={
   if(type==='g')this.gallery=this.gallery.filter(p=>p.id!==id);else this.decks=this.decks.filter(p=>p.id!==id);
   this.saveLocal();
  },
- async removeSeedDecks(){
-  if(!AUTH.isAdmin())throw new Error('관리자 계정만 샘플 덱을 정리할 수 있어요.');
-  if(!fbDb||!deleteDoc||!doc)throw new Error('게시판 서버에 연결되지 않았어요.');
-  await Promise.all(SEED_DECK_IDS.map(id=>deleteDoc(doc(fbDb,'decks',id))));
-  this.decks=this.decks.filter(p=>!SEED_DECK_IDS.includes(String(p.id)));
-  this.saveLocal();
-  return {decks:SEED_DECK_IDS.length,comments:SEED_COMMENT_IDS.length};
- },
  async createComment(type,postId,comment){
   if(!fbDb||!setDoc||!doc)throw new Error('게시판 서버 연결에 실패했어요.');
   const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
@@ -3149,15 +3141,6 @@ ACT['del-cmt']=async t=>{
  if(ty==='g')openGalleryPost(id,false);else openDeckPost(id,false);
  redraw(S.view);toast('댓글을 삭제했어요');
 };
-ACT['admin-clean-seed-decks']=async()=>{
- if(!AUTH.isAdmin()){toast('관리자 계정으로 로그인해 주세요.');return;}
- if(!window.confirm('기본 예시 가짜 덱 5개(d1~d5)만 삭제할까요? 실제 사용자가 작성한 덱은 삭제하지 않습니다.'))return;
- try{
-  await DB.removeSeedDecks();
-  redraw('decks');
-  toast('기본 샘플 덱과 예시 댓글을 정리했어요.');
- }catch(e){console.error('샘플 덱 정리 실패',e);toast('삭제 실패: 최신 Firestore 관리자 규칙이 게시됐는지 확인해 주세요.');}
-};
 ACT['del-post']=async t=>{
  const ty=t.dataset.t,id=t.dataset.id,u=AUTH.user();
  if(!u){toast('로그인이 필요해요.');return;}
@@ -3184,18 +3167,11 @@ V.decks={
     <div class="search">${IC.search}<input class="inp" type="search" value="${esc(S.deckQ)}" placeholder="덱 제목·포함 쿠키·공략 내용·초성 검색" data-inp="sv" data-key="deckQ" data-re="decks"></div>
    </div>
   </div>
-  <div id="deck-admin-tools"></div>
   <div class="result-bar"><span id="deck-cnt"></span><span class="fine">카드를 누르면 상세 시너지 분석·댓글·빌더 불러오기가 열립니다.</span></div>
   <div class="post-list" id="deck-list"></div>`;
  },
  mount(){this.draw();},
  draw(){
-  const adminTools=$('#deck-admin-tools');
-  if(adminTools){
-   if(AUTH.isAdmin())adminTools.innerHTML='<section class="admin-panel"><div><span class="admin-kicker">ADMIN</span><b>관리자 도구</b><small>기본 예시로 넣었던 가짜 덱 5개만 정리합니다.</small></div><button type="button" class="btn sm warn" data-act="admin-clean-seed-decks">샘플 정리</button></section>';
-   else if(AUTH.user())adminTools.innerHTML='<div class="admin-hint">현재 로그인 아이디: <b>'+esc(AUTH.adminInfo().username)+'</b> · 관리자 아이디와 일치하지 않습니다.</div>';
-   else adminTools.innerHTML='';
-  }
   $$('[data-act="deck-period"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.deckPeriod?'true':'false'));
   $$('[data-act="deck-sort"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.deckSort?'true':'false'));
   $$('[data-act="deck-mode"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.deckMode?'true':'false'));
