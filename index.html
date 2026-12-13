@@ -1945,6 +1945,7 @@ const DB={
   this.saveLocal();
  },
  canModerateOwner(uid){
+  if(this.admins.some(x=>x.uid===uid)||(AUTH.isAdmin()&&AUTH.user()?.id===uid))return false;
   return AUTH.isAdmin()||(AUTH.isOperator()&&!this.isProtectedAccount(uid));
  },
  async updatePost(type,id,patch){
