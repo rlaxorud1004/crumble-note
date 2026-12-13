@@ -1102,7 +1102,7 @@ SSR|Nameless Cake Hound
 SSR|Milky Way
 SSR|Milk Cookie's Crunchy Strong Pediatrician
 SSR|Melon Soda
-SSR|Cinnamon
+SSR|Cinnamon||시나몬맛 쿠키
 SSR|Madeleine
 SSR|Ion Cookie Robot
 SSR|Espresso
@@ -1209,7 +1209,7 @@ SSR|Holy Baby Drop|Ally ATK +10%|Charge Cookie CRIT% 0.20%
 SSR|Sweet n' Sour|Ally CRIT DMG +7%|Fire Cookie ATK +10
 SSR|Majestic King Choco Drop|Ally Max HP +10%|Fire Cookie Elemental DMG 0.60%
 SP|Bubble|콜라보 한정 펫 · 아군 생존 및 회복 보조 (세부 수치 확인 중)|Water Ally HP +10 (추정)|버블
-SSR|Wave Bubble|전투 시작 시 아군 쿠키에게 보호막 부여 (보호막 수치 미확인)|보유 효과 미확인|파도방울
+SSR|Wave Drop|전투 시작 시 아군 쿠키에게 보호막 부여 (보호막 수치 미확인)|보유 효과 미확인|파도방울
 SSR|Ketch-Up|아군 명중 +150|돌격형 쿠키 공격력 +128|토마토 찹찹
 SSR|Go-Mayo|아군 밀치기 저항 +30%|사격형 쿠키 명중 +56|멈추지 마요`;
 const PET_FIX={'Little Ghost':'원문의 "Push REF"를 위키 스탯 표기(Push RES)에 맞춰 밀치기 저항으로 옮겼습니다.',"Sweet n' Sour":'원문의 "ARK +10"을 ATK로 보정했습니다.'};
@@ -1366,7 +1366,7 @@ Bubble|버블
 Dreamcatcher's Night Sky Suncatcher|새벽빛 선캐쳐 별빛 드림캐쳐
 Candy Shade Pouch|색동 주머니
 Chargemellow|전지멜로우
-Wave Bubble|파도방울
+Wave Drop|파도방울
 Ketch-Up|토마토 찹찹
 Go-Mayo|멈추지 마요`;const KOP={};KOP_RAW.split('\n').forEach(l=>{const f=l.split('|');KOP[f[0]]=f[1];});
 const KO_PET_OFF={};
@@ -1537,7 +1537,7 @@ const coupons=[]; // 공식 출처에서 현재 유효성을 확인한 쿠폰 �
 const updates=[
 {v:'1.8 후속',date:'2026-12-08',title:'초승달 달빛술사 상향 · 돌파력 확장',items:['도시를 지키는 초승달 달빛술사 쿠키 스킬증폭 증가 35% → 50% (9성 55% → 70%)','돌파력 최고 단계 2,500 → 4,000으로 확장'],cookies:[],pets:[],note:'12월 7일 안내 · 12월 8일 17:00 적용'},
 {v:'1.8',date:'2026-12-03',title:'시나몬맛 쿠키의 달콤한 마술쇼',items:['시나몬맛 쿠키 추가','쿠키 최대 레벨 Lv.140으로 확장','돌파력 최대 2,500단계로 확장','메인 스테이지 464-30 · 일일 던전 1,500까지 확장'],cookies:['Cinnamon'],pets:[],note:'App Store 업데이트 기록 및 12월 2일 업데이트 요약'},
-{v:'1.7',date:'2026-11-19',title:'부스러기 쟁탈전',items:['신규 쿠키 5종: TSSR 2종, SSR 1종, SR 2종','신규 펫 2종: 새벽빛 선캐쳐 별빛 드림캐쳐 · 파도방울','신규 콘텐츠 부스러기 쟁탈전 · 용병단 훈련','플레이트 강화에 천장 시스템 도입','일일던전 최대 레벨 1,200 → 1,400','이벤트 7개'],cookies:["Moonlight's Crescent Guardian","Sea Fairy's Rippling Moonlight","Space Doughnut's Healthy Bagel",'Cucumber',"Muscle's Green Broccoli Giant"],pets:["Dreamcatcher's Night Sky Suncatcher",'Wave Bubble']},
+{v:'1.7',date:'2026-11-19',title:'부스러기 쟁탈전',items:['신규 쿠키 5종: TSSR 2종, SSR 1종, SR 2종','신규 펫 2종: 새벽빛 선캐쳐 별빛 드림캐쳐 · 파도방울','신규 콘텐츠 부스러기 쟁탈전 · 용병단 훈련','플레이트 강화에 천장 시스템 도입','일일던전 최대 레벨 1,200 → 1,400','이벤트 7개'],cookies:["Moonlight's Crescent Guardian","Sea Fairy's Rippling Moonlight","Space Doughnut's Healthy Bagel",'Cucumber',"Muscle's Green Broccoli Giant"],pets:["Dreamcatcher's Night Sky Suncatcher",'Wave Drop']},
 {v:'1.6',date:'2026-10-22',title:'어메이징 디지털 서커스 콜라보',items:['콜라보 SP 쿠키 7종: 폼니 · 래거사 · 킹어 · 케인 · 잭스 · 갱글 · 주블','레디베리 쿠키 (TSSR)','일일던전 레벨 확장'],cookies:['Pomni','Ragatha','Kinger','Caine','Jax','Gangle','Zooble','Readyberry'],pets:['Bubble']},
 {v:'1.5',date:'2026-10-08',title:'샤르도네맛 쿠키',items:['샤르도네맛 쿠키 (SSR)','일일던전 · 연구소 레벨 확장'],cookies:['Chardonnay'],pets:[]},
 {v:'1.4',date:'2026-09-23',title:'차원의 이면 · 와글와글 아레나',items:['바리공주맛 쿠키 (TSSR · 불 · 돌격형)','감감술래 놀이 달토끼맛 쿠키 (SSR · 풀 · 방어형)','펫 색동주머니','엔드 콘텐츠 차원의 이면, 서버 통합 시즌제 와글와글 아레나','일일던전 Lv770까지 확장','앱 아이콘이 용감한 쿠키로 교체'],cookies:['Princess Bari',"Moon Rabbit's"],pets:['Candy Shade Pouch'],note:'적용 시각 15:00 (GMT+9)'},
@@ -1830,13 +1830,13 @@ const PORTRAIT_URLS={
  'cookies:space-doughnut':'https://www.cookieruncrumbles.com/images/cookies/cookie0106.webp',
  'cookies:poison-mushroom':'https://www.cookieruncrumbles.com/images/cookies/cookie0502.webp',
  'cookies:lilac':'https://www.cookieruncrumbles.com/images/cookies/cookie0522.webp',
- 'cookies:grapevine':'https://assets.devsisters.com/cc/world-intro/indicator-grapevine.png',
- 'cookies:dark-cherry':'https://assets.devsisters.com/cc/world-intro/indicator-dark-cherry.png',
+ 'cookies:grapevine':'https://sugar-gnome-warehouse-img.org/wiki-mirror/crc/cookies/grapevine/illustration.png',
+ 'cookies:dark-cherry':'https://cdn.wikimg.net/en/cookierunwiki/images/thumb/b/b1/Cookie-portrait-dark-cherry.png/1200px-Cookie-portrait-dark-cherry.png',
  'cookies:cocoa':'https://www.cookieruncrumbles.com/images/cookies/cookie0045.webp',
  'cookies:cherry':'https://www.cookieruncrumbles.com/images/cookies/cookie0028.webp',
  'cookies:cheesecake':'https://www.cookieruncrumbles.com/images/cookies/cookie0037.webp',
  'cookies:blackberry':'https://www.cookieruncrumbles.com/images/cookies/cookie0042.webp',
- 'cookies:berry-yogurt':'https://assets.devsisters.com/cc/world-intro/indicator-yogurt-berry.png',
+ 'cookies:berry-yogurt':'https://sugar-gnome-warehouse-img.org/wiki-mirror/crc/cookies/berryyogurt/illustration.png',
  'cookies:bear-jelly-worker':'https://www.cookieruncrumbles.com/images/cookies/cookie4023.webp',
  'cookies:alchemist':'https://www.cookieruncrumbles.com/images/cookies/cookie0034.webp',
  'cookies:muscle-s-green-broccoli-giant':'https://www.cookieruncrumbles.com/images/cookies/cookie4029.webp',
@@ -1861,7 +1861,7 @@ const PORTRAIT_URLS={
  'cookies:cherry-cola':'https://www.cookieruncrumbles.com/images/cookies/cookie0250.webp',
  'cookies:tea-knight':'https://www.cookieruncrumbles.com/images/cookies/cookie0532.webp',
  'cookies:pinot-noir':'https://www.cookieruncrumbles.com/images/cookies/cookie4010.webp',
- 'cookies:cool-mint':'https://assets.devsisters.com/cc/world-intro/indicator-cooling-mint.png',
+ 'cookies:cool-mint':'https://sugar-gnome-warehouse-img.org/wiki-mirror/crc/cookies/coolmint/illustration.png',
  'cookies:vampire':'https://www.cookieruncrumbles.com/images/cookies/cookie0035.webp',
  'cookies:twizzly-gummy':'https://www.cookieruncrumbles.com/images/cookies/cookie0527.webp',
  'cookies:toothpaste':'https://www.cookieruncrumbles.com/images/cookies/cookie4017.webp',
@@ -1893,9 +1893,10 @@ const PORTRAIT_URLS={
  'cookies:moonlight-s-crescent-guardian':'https://www.cookieruncrumbles.com/images/cookies/cookie4026.webp',
  'cookies:readyberry':'https://www.cookieruncrumbles.com/images/cookies/cookie4014.webp',
  'cookies:princess-bari':'https://www.cookieruncrumbles.com/images/cookies/cookie0081.webp',
- 'cookies:brightseeker':'https://assets.devsisters.com/cc/world-intro/indicator-brightseeker.png',
+ 'cookies:brightseeker':'https://sugar-gnome-warehouse-img.org/wiki-mirror/crc/cookies/brightseeker/illustration.png',
  'cookies:wind-archer':'https://www.cookieruncrumbles.com/images/cookies/cookie0070.webp',
- 'cookies:oven-wanderer':'https://assets.devsisters.com/cc/world-intro/indicator-oven-wanderer-active.png',
+ 'cookies:oven-wanderer':'https://sugar-gnome-warehouse-img.org/wiki-mirror/crc/cookies/ovenwanderer/illustration-78e2fce1f39a.png',
+ 'cookies:cinnamon':'https://sugar-gnome-warehouse-img.org/images/game-weekly-20261207/605251178f1799929f351196ccd98411194ee9cb383d93f92c08245534a4a408.png',
  'pets:unpeeled-garlic':'https://www.cookieruncrumbles.com/images/pets/pet0010.webp',
  'pets:dust-unicorn':'https://www.cookieruncrumbles.com/images/pets/pet0005.webp',
  'pets:cheese-drop':'https://www.cookieruncrumbles.com/images/pets/pet0002.webp',
@@ -1956,7 +1957,7 @@ const PORTRAIT_URLS={
  'pets:sweet-n-sour':'https://www.cookieruncrumbles.com/images/pets/pet4004.webp',
  'pets:majestic-king-choco-drop':'https://www.cookieruncrumbles.com/images/pets/pet4003.webp',
  'pets:bubble':'https://www.cookieruncrumbles.com/images/pets/pet4006.webp',
- 'pets:wave-bubble':'https://www.cookieruncrumbles.com/images/pets/pet0068.webp',
+ 'pets:wave-drop':'https://www.cookieruncrumbles.com/images/pets/pet0068.webp',
  'pets:ketch-up':'https://www.cookieruncrumbles.com/images/pets/pet0303.webp',
  'pets:go-mayo':'https://www.cookieruncrumbles.com/images/pets/pet0304.webp'
 };
