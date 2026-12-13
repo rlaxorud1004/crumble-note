@@ -1802,9 +1802,7 @@ function buildPetSVG(p){
 D.cookies.forEach(c=>{c.svgArt=buildCookieSVG(c);});
 D.pets.forEach(p=>{p.svgArt=buildPetSVG(p);});
 
-/* Custom user-uploaded portrait storage */
-let CUSTOM_IMGS=store.get('custom_imgs',{});
-function saveCustomImgs(){store.set('custom_imgs',CUSTOM_IMGS);}
+/* Portraits use the site's published image set or built-in artwork. */
 /* Publicly hosted Crumble portraits. Remote images keep their source URLs; unavailable files fall back to the built-in avatar. */
 const PORTRAIT_URLS={
  'cookies:chardonnay':'https://www.cookieruncrumbles.com/images/cookies/chardonnay.webp',
@@ -1961,9 +1959,9 @@ const PORTRAIT_URLS={
  'pets:ketch-up':'https://www.cookieruncrumbles.com/images/pets/pet0303.webp',
  'pets:go-mayo':'https://www.cookieruncrumbles.com/images/pets/pet0304.webp',
 };
-const hasPortrait=(k,slug)=>!!(CUSTOM_IMGS[k+':'+slug]||PORTRAIT_URLS[k+':'+slug]);
+const hasPortrait=(k,slug)=>!!PORTRAIT_URLS[k+':'+slug];
 const imgTag=(k,slug,name='')=>{
- const src=CUSTOM_IMGS[k+':'+slug]||PORTRAIT_URLS[k+':'+slug];
+ const src=PORTRAIT_URLS[k+':'+slug];
  if(src)return `<img class="av-img" src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.parentElement.classList.remove('has-img');this.remove()">`;
  return '';
 };
@@ -3632,6 +3630,7 @@ function loadStagePowerData(){
   return stagePowerRows;
  }).catch(function(error){
   stagePowerLoadState="error";
+  stagePowerLoadPromise=null;
   console.error("스테이지 데이터 로드 실패",error);
   renderStageLive();
   throw error;
@@ -3667,8 +3666,11 @@ function renderStageLive(){
   return;
  }
  if(!stagePowerRows){
-  const message=stagePowerLoadState==="error"?'전투력 정보를 불러오지 못했습니다. 다시 접속해 주세요.':'불러오는 중...';
-  out.innerHTML='<div class="stage-empty">'+message+'</div>';
+  if(stagePowerLoadState==="error"){
+   out.innerHTML='<div class="stage-empty"><span>전투력 정보를 불러오지 못했어요.</span><button type="button" class="btn sm" data-act="stage-retry">다시 시도</button></div>';
+  }else{
+   out.innerHTML='<div class="stage-empty">불러오는 중...</div>';
+  }
   return;
  }
  const parts=key.split("-").map(Number),record=stagePowerRows.find(function(row){return row[0]===parts[0]&&row[1]===parts[1];});
@@ -3706,6 +3708,7 @@ V.grow={
  }
 };
 ACT["gr-tab"]=function(t){S.grTab=t.dataset.v;V.grow.draw();};
+ACT["stage-retry"]=function(){loadStagePowerData().catch(function(){});renderStageLive();};
 ACT["rune-craft"]=function(){if(!runeAutoRun)runeCraft();};
 ACT["rune-auto-start"]=function(){runeAutoStart();};
 ACT["rune-auto-stop"]=function(){runeAutoStop("사용자가 자동 세공을 중지했습니다.");};
