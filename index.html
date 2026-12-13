@@ -3180,7 +3180,7 @@ function grChecked(id){
  const el=document.getElementById(id);return !!(el&&el.checked);
 }
 function grInput(id,label,value,attrs){
- return '<div class="field"><label for="'+id+'">'+label+'</label><input class="inp-n" id="'+id+'" type="number" value="'+value+'" '+(attrs||"")+'></div>';
+ return '<div class="field"><label for="'+id+'">'+label+'</label><input class="inp-n" id="'+id+'" type="number" value="'+value+'" '+(attrs||"")+(id.indexOf("st-")===0?' data-inp="stage-live"':"")+'></div>';
 }
 function grOptionList(items,selected){
  return items.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===selected?' selected':'')+'>'+x[1]+'</option>';}).join("");
@@ -3331,6 +3331,7 @@ function getStagePowerRecords(){
    if(!x||typeof x.stage!=="string"||!/^([1-9]\d{0,2})-(\d|[12]\d|30)$/.test(x.stage))return;
    if(!Number.isFinite(Number(x.powerG))||Number(x.powerG)<=0)return;
    const p=x.stage.split("-").map(Number);
+   if(p[0]>464||p[1]>30)return;
    const row={stage:x.stage,chapter:p[0],number:p[1],powerG:Number(x.powerG),accuracy:x.accuracy==null?null:Number(x.accuracy),focus:x.focus==null?null:Number(x.focus),source:String(x.source||"사용자 입력"),base:false};
    const idx=list.findIndex(function(y){return y.stage===row.stage;});
    if(idx>=0)list[idx]=row;else list.push(row);
@@ -3401,6 +3402,7 @@ function stageImport(){
  let added=0;
  arr.forEach(function(x){
   if(!x||typeof x.stage!=="string"||!/^([1-9]\d{0,2})-(\d|[12]\d|30)$/.test(x.stage)||!Number.isFinite(Number(x.powerG))||Number(x.powerG)<=0)return;
+  const stageParts=x.stage.split("-").map(Number);if(stageParts[0]>464||stageParts[1]>30)return;
   const rec={stage:x.stage,powerG:Number(x.powerG),accuracy:x.accuracy==null?null:Number(x.accuracy),focus:x.focus==null?null:Number(x.focus),source:"가져온 JSON"};
   const idx=list.findIndex(function(y){return y&&y.stage===rec.stage;});
   if(idx>=0)list[idx]=rec;else list.push(rec);
