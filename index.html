@@ -967,7 +967,7 @@ let fbAuth = null, fbDb = null, firebaseLoadFailed = false, firebaseLoadError = 
 let createUserWithEmailAndPassword = null, signInWithEmailAndPassword = null;
 let signOut = null, updateProfile = null, onAuthStateChanged = null;
 let collection = null, doc = null, setDoc = null, deleteDoc = null;
-let updateDoc = null, increment = null, onSnapshot = null;
+let updateDoc = null, increment = null, onSnapshot = null, getDoc = null;
 
 async function loadClassicScript(file){
  const sources=[
@@ -1005,7 +1005,8 @@ const firebaseBoot = (async()=>{
  onAuthStateChanged=(a,callback)=>a.onAuthStateChanged(callback);
  collection=(d,name)=>d.collection(name);
  doc=(d,name,id)=>id===undefined?d.collection(name):d.collection(name).doc(id);
- setDoc=(ref,data)=>ref.set(data);
+ setDoc=(ref,data,options)=>options?ref.set(data,options):ref.set(data);
+ getDoc=ref=>ref.get();
  deleteDoc=ref=>ref.delete();
  updateDoc=(ref,data)=>ref.update(data);
  increment=n=>firebase.firestore.FieldValue.increment(n);
@@ -1874,12 +1875,14 @@ const NOW=Date.now(),H=36e5,DAY=864e5;
 const SEED_GALLERY=[];
 
 const SEED_DECK_IDS=['d1','d2','d3','d4','d5'];
+function dateMillis(value){if(value&&typeof value.toDate==='function')return value.toDate().getTime();const n=new Date(value).getTime();return Number.isFinite(n)?n:0;}
 
 const DB={
  url:'',
  gallery:(store.get('gallery_posts',[])||[]).filter(p=>!/^g[1-5]$/.test(String(p.id))).map(p=>{const x={...p};delete x.pin;x.comments=(x.comments||[]).map(c=>{const y={...c};delete y.pin;return y;});return x;}),
  decks:(store.get('deck_posts',[])||[]).filter(p=>!SEED_DECK_IDS.includes(String(p.id))).map(p=>{const x={...p};delete x.pin;x.comments=(x.comments||[]).map(c=>{const y={...c};delete y.pin;return y;});return x;}),
  votes:store.get('votes',{}),cloudComments:[],cloudVotes:[],listeners:[],
+ profiles:[],operators:[],admins:[],bans:[],moderationListeners:[],accountListeners:[],
  saveLocal(){store.set('gallery_posts',this.gallery);store.set('deck_posts',this.decks);store.set('votes',this.votes);},
  attachComments(){
   for(const [type,list] of [['g',this.gallery],['d',this.decks]])for(const post of list){
@@ -1928,6 +1931,7 @@ const DB={
  async createPost(type,post){
   if(!fbDb||!setDoc||!doc)throw new Error('게시판 서버 연결에 실패했어요. 페이지를 새로고침해 주세요.');
   const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
+  if(AUTH.isBanned())throw new Error('계정이 일시 정지되어 글을 작성할 수 없어요.');
   const data={...post,ownerUid:user.id,comments:[]};delete data.pin;
   const imageSize=(data.images||[]).reduce((n,x)=>n+String(x).length,0);
   if((data.images||[]).length>3||imageSize>600000||(data.images||[]).some(x=>!safeImageSrc(x)||String(x).length>200000)||String(data.body||'').length>5000)
@@ -1957,6 +1961,7 @@ const DB={
  async createComment(type,postId,comment){
   if(!fbDb||!setDoc||!doc)throw new Error('게시판 서버 연결에 실패했어요.');
   const user=AUTH.user();if(!user)throw new Error('로그인이 필요해요.');
+  if(AUTH.isBanned())throw new Error('계정이 일시 정지되어 댓글을 작성할 수 없어요.');
   const data={...comment,postType:type,postId,ownerUid:user.id};
   await setDoc(doc(fbDb,'comments',comment.id),data);
   const post=(type==='g'?this.gallery:this.decks).find(p=>p.id===postId);
@@ -1977,6 +1982,109 @@ const DB={
  async incrementViews(type,id){
   if(!fbDb||!updateDoc||!doc||!increment)return;
   try{await updateDoc(doc(fbDb,type==='g'?'gallery':'decks',id),{views:increment(1)});}catch(e){console.warn('조회수 동기화 실패',e);}
+ },
+ async syncAccountProfile(user){
+  if(!fbDb||!setDoc||!doc||!user)return;
+  const email=String(user.email||'').toLowerCase(),username=email.endsWith(AUTH_USERNAME_DOMAIN)?email.slice(0,-AUTH_USERNAME_DOMAIN.length):'';
+  const createdAt=Date.parse(user.metadata?.creationTime||'')||Date.now();
+  await setDoc(doc(fbDb,'profiles',user.uid),{uid:user.uid,username,nick:user.displayName||'쿠키',createdAt,updatedAt:Date.now()},{merge:true});
+  if(AUTH.isAdmin()&&getDoc){
+   const adminRef=doc(fbDb,'admins',user.uid),adminSnap=await getDoc(adminRef);
+   if(!adminSnap.exists)await setDoc(adminRef,{uid:user.uid,username,nick:user.displayName||'쿠키',createdAt:Date.now()});
+  }
+ },
+ bindAccount(user){
+  this.accountListeners.forEach(fn=>{try{fn();}catch(e){}});
+  this.accountListeners=[];this.stopModerationRealtime();
+  AUTH.operatorRecord=null;AUTH.banRecord=null;
+  if(!user){AUTH.roleReady=true;AUTH.renderHeader();return;}
+  AUTH.roleReady=AUTH.isAdmin();
+  if(!fbDb||!doc||!onSnapshot)return;
+  this.accountListeners.push(onSnapshot(doc(fbDb,'operators',user.uid),snap=>{
+   AUTH.operatorRecord=snap.exists?snap.data():null;AUTH.roleReady=true;AUTH.renderHeader();
+   if(AUTH.isModerator())this.startModerationRealtime();else this.stopModerationRealtime();
+   if(S.view==='moderation')redraw('moderation');
+  },error=>{AUTH.roleReady=true;console.warn('운영자 권한 확인 실패',error);AUTH.renderHeader();}));
+  this.accountListeners.push(onSnapshot(doc(fbDb,'bans',user.uid),snap=>{
+   AUTH.banRecord=snap.exists?snap.data():null;AUTH.renderHeader();
+   if(S.view==='moderation')redraw('moderation');
+  },error=>console.warn('내 이용 제한 확인 실패',error)));
+  this.syncAccountProfile(user).catch(error=>console.warn('계정 정보 동기화 실패',error));
+  if(AUTH.isAdmin())this.startModerationRealtime();
+ },
+ startModerationRealtime(){
+  if(!AUTH.isModerator()||!fbDb||!onSnapshot||this.moderationListeners.length)return;
+  const watch=(name,field)=>{
+   this.moderationListeners.push(onSnapshot(collection(fbDb,name),snapshot=>{
+    this[field]=snapshot.docs.map(item=>({...item.data(),uid:item.id}));
+    if(name==='operators'){
+     const current=AUTH.user();
+     if(current)AUTH.operatorRecord=this.operators.find(x=>x.uid===current.id)||null;
+     AUTH.renderHeader();
+    }
+    if(S.view==='moderation')redraw('moderation');
+   },error=>console.warn(name+' 관리 데이터 동기화 실패',error)));
+  };
+  watch('profiles','profiles');watch('operators','operators');watch('admins','admins');watch('bans','bans');
+ },
+ stopModerationRealtime(){
+  this.moderationListeners.forEach(fn=>{try{fn();}catch(e){}});
+  this.moderationListeners=[];this.profiles=[];this.operators=[];this.admins=[];this.bans=[];
+ },
+ managedUsers(){
+  const users=new Map();
+  const add=(uid,data)=>{
+   if(!uid)return;
+   const before=users.get(uid)||{uid,nick:'쿠키',username:''},next={...before};
+   if(data.username)next.username=data.username;
+   if(data.nick)next.nick=data.nick;
+   if(data.author&&(!next.nick||next.nick==='쿠키'))next.nick=data.author;
+   if(data.displayName)next.nick=data.displayName;
+   users.set(uid,next);
+  };
+  this.profiles.forEach(x=>add(x.uid,x));
+  [...this.gallery,...this.decks].forEach(post=>{
+   add(post.ownerUid,{author:post.author});
+   (post.comments||[]).forEach(comment=>add(comment.ownerUid,{author:comment.author}));
+  });
+  this.cloudComments.forEach(comment=>add(comment.ownerUid,{author:comment.author}));
+  this.operators.forEach(x=>add(x.uid,x));this.admins.forEach(x=>add(x.uid,x));this.bans.forEach(x=>add(x.uid,x));
+  const current=AUTH.user();if(current)add(current.id,{username:current.username,nick:current.nick});
+  return [...users.values()].sort((a,b)=>a.nick.localeCompare(b.nick,'ko'));
+ },
+ isProtectedAccount(uid){
+  return this.admins.some(x=>x.uid===uid)||(AUTH.isAdmin()&&AUTH.user()?.id===uid)||this.operators.some(x=>x.uid===uid);
+ },
+ isActiveBan(ban){return !!ban&&dateMillis(ban.expiresAt)>Date.now();},
+ async grantOperator(uid){
+  if(!AUTH.isAdmin())throw new Error('관리자만 운영자를 지정할 수 있어요.');
+  if(!uid||uid===AUTH.user()?.id||this.admins.some(x=>x.uid===uid))throw new Error('관리자 계정은 운영자로 지정할 수 없어요.');
+  if(this.operators.some(x=>x.uid===uid))return;
+  const target=this.managedUsers().find(x=>x.uid===uid)||{uid,nick:'쿠키',username:''},current=AUTH.user();
+  await setDoc(doc(fbDb,'operators',uid),{uid,username:target.username||'',nick:target.nick||'쿠키',grantedAt:Date.now(),grantedBy:current.id,grantedByName:current.nick});
+ },
+ async revokeOperator(uid){
+  if(!AUTH.isAdmin())throw new Error('관리자만 운영자를 해제할 수 있어요.');
+  if(!uid||this.admins.some(x=>x.uid===uid))throw new Error('관리자 권한은 해제할 수 없어요.');
+  await deleteDoc(doc(fbDb,'operators',uid));
+ },
+ async issueBan(uid,days,reason){
+  if(!AUTH.isModerator())throw new Error('운영 권한이 필요해요.');
+  const actor=AUTH.user(),duration=Number(days);
+  if(!uid||uid===actor?.id)throw new Error('본인 계정은 차단할 수 없어요.');
+  if(this.admins.some(x=>x.uid===uid))throw new Error('관리자 계정은 차단할 수 없어요.');
+  if(AUTH.isOperator()&&!AUTH.isAdmin()&&this.operators.some(x=>x.uid===uid))throw new Error('운영자는 다른 운영자를 차단할 수 없어요.');
+  if(duration!==1&&duration!==2)throw new Error('차단 기간은 1일 또는 2일만 선택할 수 있어요.');
+  const target=this.managedUsers().find(x=>x.uid===uid)||{uid,nick:'쿠키',username:''};
+  const createdAt=Date.now(),expiresAt=new Date(createdAt+duration*DAY);
+  await setDoc(doc(fbDb,'bans',uid),{uid,username:target.username||'',nick:target.nick||'쿠키',durationDays:duration,reason:String(reason||'운영 정책 위반').trim().slice(0,300),createdAt,expiresAt,issuedBy:actor.id,issuedByName:actor.nick});
+ },
+ async removeBan(uid){
+  if(!AUTH.isModerator())throw new Error('운영 권한이 필요해요.');
+  if(!uid||uid===AUTH.user()?.id)throw new Error('본인 계정의 차단 정보는 여기서 변경할 수 없어요.');
+  if(this.admins.some(x=>x.uid===uid))throw new Error('관리자 계정의 차단 정보는 변경할 수 없어요.');
+  if(AUTH.isOperator()&&!AUTH.isAdmin()&&this.operators.some(x=>x.uid===uid))throw new Error('운영자는 다른 운영자의 차단을 해제할 수 없어요.');
+  await deleteDoc(doc(fbDb,'bans',uid));
  },
  async pushToCloud(){this.saveLocal();}
 };
