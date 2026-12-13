@@ -1320,6 +1320,8 @@ const clashNot=['명성','놈 연구소','길드 연구센터','스텔라 링크
 
 const sources=[
  {name:'쿠키런: 크럼블 공식 홈페이지',url:'https://cookieruncrumble.com/ko',use:'공식 게임 소개·오븐방랑자 쿠키 설명·크럼블 던전 및 공식 이미지 원본 링크'},
+ {name:'Cookie Run Wiki · Wizard Cookie',url:'https://cookierun.wiki/w/Wizard_Cookie',use:'Wizard Cookie의 Crumble 일러스트 출처'},
+ {name:'CookieRun: Crumble Guide',url:'https://cookieruncrumble.net/',use:'일부 펫 이미지 공개 경로 참고. 비공식 팬 데이터베이스이며 이미지 권리는 각 권리자에게 있습니다.'},
  {name:'Apple App Store 공식 업데이트 기록 (2026.12.03 · v1.8.001)',url:'https://apps.apple.com/kr/app/%EC%BF%A0%ED%82%A4%EB%9F%B0-%ED%82%A4%EC%9A%B0%EA%B8%B0-%EC%BF%A0%ED%82%A4%EB%9F%B0-%ED%81%AC%EB%9F%BC%EB%B8%94/id6749251466',use:'시나몬맛 쿠키 추가, 쿠키 레벨·돌파력 및 메인 스테이지·일일 던전 확장 확인'},
  {name:'Cookie Run Wiki · The Greatest Magician',url:'https://cookierun.wiki/w/The_Greatest_Magician',use:'시나몬맛 쿠키 마술사 일러스트 참고 이미지 출처'},
  {name:'데브시스터즈 공식 업데이트 공지 (2026.09.23)',url:'https://www.devsisters.com/stories/news/CK-CC-Update-Chuseok',use:'바리공주맛 쿠키·감감술래 놀이 달토끼맛 쿠키·색동주머니·차원의 이면·와글와글 아레나 확인'},
@@ -1557,18 +1559,29 @@ D.pets.forEach(p=>{p.svgArt=buildPetSVG(p);});
 /* Custom user-uploaded portrait storage */
 let CUSTOM_IMGS=store.get('custom_imgs',{});
 function saveCustomImgs(){store.set('custom_imgs',CUSTOM_IMGS);}
-/* Official CookieRun: Crumble artwork published on the game's official website. */
-const OFFICIAL_PORTRAITS={
+/* Publicly hosted Crumble portraits. Remote images keep their source URLs; unavailable files fall back to the built-in avatar. */
+const PORTRAIT_URLS={
  'cookies:dark-cherry':'https://assets.devsisters.com/cc/world-intro/indicator-dark-cherry.png',
  'cookies:grapevine':'https://assets.devsisters.com/cc/world-intro/indicator-grapevine.png',
  'cookies:berry-yogurt':'https://assets.devsisters.com/cc/world-intro/indicator-yogurt-berry.png',
  'cookies:oven-wanderer':'https://assets.devsisters.com/cc/world-intro/indicator-oven-wanderer-active.png',
  'cookies:cool-mint':'https://assets.devsisters.com/cc/world-intro/indicator-cooling-mint.png',
- 'cookies:brightseeker':'https://assets.devsisters.com/cc/world-intro/indicator-brightseeker.png'
+ 'cookies:brightseeker':'https://assets.devsisters.com/cc/world-intro/indicator-brightseeker.png',
+ 'cookies:wizard':'https://cdn.wikimg.net/en/cookierunwiki/images/3/30/Cc_illustration_wizard.png',
+ 'pets:choco-drop':'https://cookieruncrumble.net/assets/pets/pet0001/portrait.webp',
+ 'pets:avocatapult':'https://cookieruncrumble.net/assets/pets/pet0115/portrait.webp',
+ 'pets:banana-lion':'https://cookieruncrumble.net/assets/pets/pet0080/portrait.webp',
+ 'pets:eggbeak':'https://cookieruncrumble.net/assets/pets/pet0239/portrait.webp',
+ 'pets:fluffy-cheese-cat':'https://cookieruncrumble.net/assets/pets/pet0047/portrait.webp',
+ 'pets:gold-drop':'https://cookieruncrumble.net/assets/pets/pet0029/portrait.webp',
+ 'pets:hot-doggie':'https://cookieruncrumble.net/assets/pets/pet0111/portrait.webp',
+ 'pets:kiwi-bird':'https://cookieruncrumble.net/assets/pets/pet0052/portrait.webp',
+ 'pets:octo-wasabi':'https://cookieruncrumble.net/assets/pets/pet0110/portrait.webp',
+ 'pets:rooty':'https://cookieruncrumble.net/assets/pets/pet0183/portrait.webp'
 };
-const hasPortrait=(k,slug)=>!!(CUSTOM_IMGS[k+':'+slug]||OFFICIAL_PORTRAITS[k+':'+slug]);
+const hasPortrait=(k,slug)=>!!(CUSTOM_IMGS[k+':'+slug]||PORTRAIT_URLS[k+':'+slug]);
 const imgTag=(k,slug)=>{
- const src=CUSTOM_IMGS[k+':'+slug]||OFFICIAL_PORTRAITS[k+':'+slug];
+ const src=CUSTOM_IMGS[k+':'+slug]||PORTRAIT_URLS[k+':'+slug];
  if(src)return `<img class="av-img" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.remove('has-img');this.remove()">`;
  return ''; // 확인된 사진이 없으면 내장 SVG 초상화를 그대로 사용합니다.
 };
@@ -2011,7 +2024,8 @@ V.home={
   const newc=D.cookies.filter(c=>c.isNew).sort((a,b)=>RK[b.rarity]-RK[a.rarity]);
   const hotGal=[...DB.gallery].sort((a,b)=>b.views-a.views).slice(0,3);
   const hotDecks=[...DB.decks].sort((a,b)=>b.likes-a.likes).slice(0,3);
-  const photoCookies=['oven-wanderer','dark-cherry','grapevine','berry-yogurt','cool-mint','brightseeker'].map(slug=>D.cookies.find(c=>c.slug===slug)).filter(Boolean);
+  const photoCookies=['oven-wanderer','dark-cherry','grapevine','berry-yogurt','cool-mint','brightseeker','wizard'].map(slug=>D.cookies.find(c=>c.slug===slug)).filter(Boolean);
+  const photoPets=['choco-drop','avocatapult','banana-lion','eggbeak','fluffy-cheese-cat','gold-drop','hot-doggie','kiwi-bird','octo-wasabi','rooty'].map(slug=>D.pets.find(p=>p.slug===slug)).filter(Boolean);
   const TOOLS=[
    ['#gallery','커뮤니티 갤러리','글·다중 사진 업로드, 댓글, 따봉·역다봉 추천, 기간별(일/주/월/전체) 인기순 정렬을 지원합니다.','갤러리 열기'],
    ['#decks','콘텐츠별 덱 공유','스테이지·던전·길드전·쟁탈전 12인 덱을 공유하고 원클릭으로 빌더에 불러옵니다.','덱 게시판 보기'],
@@ -2033,7 +2047,8 @@ V.home={
   <section class="sect"><div class="sect-h"><h2>쿠키 캐릭터 사진</h2><a href="#cookies">전체 도감 →</a></div><div class="cookie-photo-layout">
    <a class="cookie-photo-feature" href="https://cookierun.wiki/w/The_Greatest_Magician" target="_blank" rel="noopener noreferrer"><img src="https://cdn.wikimg.net/en/cookierunwiki/images/3/3a/EpStart3000010.png" alt="시나몬맛 쿠키의 마술사 일러스트" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">v1.8 신규 합류</span><b>시나몬맛 쿠키</b><p class="fine">마술쇼 테마 일러스트 · 이미지 출처: Cookie Run Wiki</p></div></a>
    <div class="cookie-photo-grid">${photoCookies.map(c=>`<a class="cookie-photo-item" href="#cookie-${c.slug}">${avatar(c,82)}<b>${esc(c.name)}</b><span class="fine">${c.rarity} · ${EL[c.el].ko} · ${ROLE[c.role].ko}</span></a>`).join('')}</div>
-  </div><p class="official-credit">도감 초상화 출처: 데브시스터즈 공식 홈페이지 공개 이미지. 캐릭터와 일러스트 저작권은 각 원저작권자에게 있습니다.</p></section>
+  </div><p class="official-credit">공식 홈페이지 및 공개 팬 데이터베이스의 이미지 링크를 사용합니다. 이미지 저작권은 데브시스터즈 및 각 권리자에게 있습니다.</p></section>
+  <section class="sect"><div class="sect-h"><h2>펫 사진</h2><a href="#pets">펫 도감 전체 →</a></div><div class="cookie-photo-grid" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${photoPets.map(p=>`<a class="cookie-photo-item" href="#pet-${p.slug}">${petAvatar(p,76)}<b>${esc(p.name)}</b><span class="fine">${p.rarity} 펫</span></a>`).join('')}</div><p class="official-credit">일부 펫의 이미지 주소가 확인되어 먼저 연결했습니다. 모든 캐릭터와 펫의 이미지가 확보된 것은 아닙니다.</p></section>
   <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><div class="grid2">${clashCard()}${bannerCard()}</div></section>
   <section class="sect"><div class="sect-h"><h2>인기 갤러리 & 추천 덱</h2><a href="#gallery">갤러리 전체 →</a></div>
    <div class="grid2">
