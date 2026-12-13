@@ -2120,7 +2120,7 @@ const AUTH_USERNAME_DOMAIN='@crumble-note.firebaseapp.com';
 const ADMIN_USERNAME='rlaxorud101004';
 const ADMIN_EMAIL=ADMIN_USERNAME+AUTH_USERNAME_DOMAIN;
 const AUTH={
- fbUser:null,
+ fbUser:null,operatorRecord:null,banRecord:null,roleReady:false,
  adminInfo(){
   const email=String(this.fbUser?.email||'').trim().toLowerCase();
   const at=email.lastIndexOf('@');
@@ -2129,11 +2129,17 @@ const AUTH={
   return {username:username||'확인 불가',domain,allowed:username===ADMIN_USERNAME&&domain===AUTH_USERNAME_DOMAIN};
  },
  setUser(user){
+  const previous=this.fbUser?.uid||null,next=user?.uid||null;
   this.fbUser=user||null;
+  if(previous!==next)DB.bindAccount(this.fbUser);
   this.renderHeader();
   if(S.view)redraw(S.view);
  },
  isAdmin(){return this.adminInfo().allowed;},
+ isOperator(){return !!this.operatorRecord;},
+ isModerator(){return this.isAdmin()||this.isOperator();},
+ isBanned(){return !!this.banRecord&&dateMillis(this.banRecord.expiresAt)>Date.now();},
+ roleName(){return this.isAdmin()?'관리자':this.isOperator()?'운영자':'일반 사용자';},
  user(){
   const u=this.fbUser;
   if(!u)return null;
@@ -2150,7 +2156,7 @@ const AUTH={
   const box=$('#auth-box');if(!box)return;
   const u=this.user();
   if(u){
-   box.innerHTML=`${this.isAdmin()?'<span class="pill acc" aria-label="관리자 권한">관리자</span>':''}<button type="button" class="user-chip" data-act="auth-profile" title="내 계정 관리">🍪 ${esc(u.nick)}</button><button type="button" class="btn xs ghost" data-act="auth-logout">로그아웃</button>`;
+   box.innerHTML=`${this.isAdmin()?'<span class="pill acc" aria-label="관리자 권한">관리자</span>':this.isOperator()?'<span class="pill acc" aria-label="운영자 권한">운영자</span>':''}${this.isBanned()?'<span class="pill bad">글쓰기 정지</span>':''}${this.isModerator()?'<button type="button" class="btn xs" data-act="moderation-open">관리</button>':''}<button type="button" class="user-chip" data-act="auth-profile" title="내 계정 관리">🍪 ${esc(u.nick)}</button><button type="button" class="btn xs ghost" data-act="auth-logout">로그아웃</button>`;
   }else{
    const status=firebaseLoadFailed?'계정 서버 연결 실패':(!fbAuth?'계정 서버 연결 중':'');
    box.innerHTML=`<button type="button" class="btn xs" data-act="auth-open" data-tab="login" title="${esc(status)}">로그인</button><button type="button" class="btn xs pri" data-act="auth-open" data-tab="signup" title="${esc(status)}">회원가입</button>`;
@@ -2200,7 +2206,7 @@ function openAuthModal(tab='login'){
 ACT['auth-open']=t=>openAuthModal(t.dataset.tab||'login');
 ACT['auth-logout']=async()=>{
  if(!fbAuth||!signOut){toast('계정 서버에 연결되지 않았어요.');return;}
- try{await signOut(fbAuth);AUTH.fbUser=null;AUTH.renderHeader();toast('로그아웃되었습니다.');}
+ try{await signOut(fbAuth);AUTH.setUser(null);toast('로그아웃되었습니다.');}
  catch(e){toast(authErrorMessage(e));}
 };
 ACT['auth-profile']=()=>{
@@ -2217,7 +2223,7 @@ ACT['auth-profile']=()=>{
    </div>
    <p class="fine">가입일: ${fmtDate(u.joinedAt)}</p>
    <p class="fine">로그인 아이디: <b>${esc(u.username||'확인 불가')}</b></p>
-   <div class="admin-status ${AUTH.isAdmin()?'is-admin':'is-user'}"><span class="admin-status-dot"></span><div><b>${AUTH.isAdmin()?'관리자 권한 활성화':'일반 계정'}</b><small>현재 로그인: ${esc(AUTH.adminInfo().username)} · 관리자 지정: ${ADMIN_USERNAME}</small>${!AUTH.isAdmin()&&AUTH.adminInfo().username===ADMIN_USERNAME?'<small>아이디는 일치하지만 인증 이메일 별칭 도메인이 예상과 다릅니다.</small>':''}</div></div>
+   <div class="admin-status ${AUTH.isModerator()?'is-admin':'is-user'}"><span class="admin-status-dot"></span><div><b>${esc(AUTH.roleName())}</b><small>로그인 아이디: ${esc(u.username||'확인 불가')}</small>${AUTH.isBanned()?'<small>글쓰기 정지 상태입니다.</small>':''}</div></div>
    <div class="row" style="justify-content:flex-end"><button type="button" class="btn warn" data-act="auth-logout">로그아웃</button><button type="button" class="btn pri" data-act="modal-close">닫기</button></div>
   </div>
  `);
@@ -2262,7 +2268,7 @@ const S={
  pq:'',pr:new Set(),pf:new Set(),psort:'rar',pown:'',
  synSel:'range',synEl:new Set(),
  team:{c:[],p:[]},bq:'',bTab:'c',br:new Set(),be:new Set(),bro:new Set(),bsort:'gain',bown:false,
- gTab:'table',gLv:10,sim:null,calcN:60,
+ gTab:'table',gLv:10,sim:null,calcN:60,modQ:'',
  grTab:'daily',enemy:'fire',grTimer:0,
  // Gallery state
  galPeriod:'all',galSort:'views',galCat:'전체',galQ:'',
@@ -2652,6 +2658,7 @@ function openGalleryPost(id,incView=true){
 function openGalleryComposer(){
  const u=AUTH.user();
  if(!u){openAuthModal('login');toast('글쓰기는 로그인 후 이용할 수 있어요.');return;}
+ if(AUTH.isBanned()){toast('계정이 일시 정지되어 글을 작성할 수 없어요.');return;}
  S.draftImgs=[];
  openModal(`
   <div class="card-h"><h2>갤러리 글쓰기</h2><button type="button" class="dr-x" style="position:static" data-act="modal-close">${IC.close}</button></div>
@@ -2699,6 +2706,7 @@ function renderDraftImgs(){
 
 SUB['new-gal']=async f=>{
  const user=AUTH.user();if(!user){toast('로그인이 필요해요.');openAuthModal('login');return;}
+ if(AUTH.isBanned()){toast('계정이 일시 정지되어 글을 작성할 수 없어요.');return;}
  const el=f.elements;
  const post={id:'g'+Date.now().toString(36),cat:el.cat.value,title:el.title.value.trim(),author:user.nick,ownerUid:user.id,body:el.body.value.trim(),images:[...S.draftImgs],createdAt:Date.now(),views:1,likes:0,dislikes:0,comments:[]};
  try{await DB.createPost('g',post);closeModal();redraw('gallery');toast('게시글이 등록되었어요!');}
@@ -2808,6 +2816,7 @@ function openDeckPost(id,incView=true){
 function openDeckComposer(fromBuilder=false){
  const u=AUTH.user();
  if(!u){openAuthModal('login');toast('덱 공유는 로그인 후 이용할 수 있어요.');return;}
+ if(AUTH.isBanned()){toast('계정이 일시 정지되어 덱을 공유할 수 없어요.');return;}
  S.draftImgs=[];
  const initC=[...S.team.c];
  const initLdr=S.team.leader!=null&&initC.includes(S.team.leader)?S.team.leader:(initC[0]??null);
@@ -2871,6 +2880,7 @@ ACT['dd-rm']=t=>{const arr=S.draftDeck[t.dataset.t],k=arr.indexOf(+t.dataset.i);
 
 SUB['new-deck']=async f=>{
  const user=AUTH.user();if(!user){toast('로그인이 필요해요.');openAuthModal('login');return;}
+ if(AUTH.isBanned()){toast('계정이 일시 정지되어 덱을 공유할 수 없어요.');return;}
  if(!S.draftDeck.c.length){toast('최소 1명 이상의 쿠키를 편성해 주세요');return;}
  const el=f.elements;
  const ldr=S.draftDeck.leader!=null&&S.draftDeck.c.includes(S.draftDeck.leader)?S.draftDeck.leader:S.draftDeck.c[0];
@@ -2896,6 +2906,7 @@ SUB['new-deck']=async f=>{
 SUB['add-cmt']=async f=>{
  const u=AUTH.user();
  if(!u){toast('댓글 작성은 로그인 후 이용할 수 있어요.');openAuthModal('login');return;}
+ if(AUTH.isBanned()){toast('계정이 일시 정지되어 댓글을 작성할 수 없어요.');return;}
  const ty=f.dataset.t,id=f.dataset.id,el=f.elements;
  const item=(ty==='g'?DB.gallery:DB.decks).find(x=>x.id===id);if(!item)return;
  item.comments=item.comments||[];
