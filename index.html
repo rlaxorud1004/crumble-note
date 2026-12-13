@@ -281,6 +281,7 @@ main{padding-bottom:64px;min-height:70vh}
 .kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 12px;font-size:14px;margin:0}
 .kv dt{color:var(--muted)}.kv dd{margin:0}
 .skill-box{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px}
+.skill-desc{font-size:14px;line-height:1.65;margin:0;color:var(--ink)}
 .skill-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .skill-head b{font-size:16px;color:var(--accent)}
 .skill-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -2524,20 +2525,18 @@ function cookieDetail(c){
  return `<header class="dr-head el-${c.el}"><button class="dr-x" type="button" data-act="close" aria-label="닫기">${IC.close}</button><div class="dr-id">${avatar(c,96)}<div style="min-width:0"><h2>${esc(c.name)}</h2><div class="badges">${rarBadge(c.rarity)}${elBadge(c.el)}${roleBadge(c.role)}${c.starter?'<span class="flag">시작 쿠키</span>':''}${c.isNew?'<span class="flag">v1.7 신규</span>':''}</div></div></div></header>
  <div class="dr-body">
   ${sk?`<section class="dr-sec">
-   <h3>실제 스킬 능력 <span class="pill ok">검증 데이터</span></h3>
+   <h3>스킬</h3>
    <div class="skill-box">
-    <div class="skill-head"><b>${esc(sk.name)}</b><span class="pill acc">사용 주기 ${esc(sk.cool)}</span></div>
-    <p style="font-size:14px">${esc(sk.desc)}</p>
-    <div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>능력 항목</th><th>0★</th><th>9★</th></tr></thead><tbody>
+    <div class="skill-head"><b>${esc(sk.name)}</b><span class="pill acc">쿨타임 ${esc(sk.cool)}</span></div>
+    <p class="skill-desc">${esc(sk.desc)}</p>
+    ${sk.metrics&&sk.metrics.length?`<div class="tbl-wrap"><table class="tbl sm"><thead><tr><th>능력</th><th>0★</th><th>9★</th></tr></thead><tbody>
      ${sk.metrics.map(m=>`<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td>${esc(m[2])}</td></tr>`).join('')}
-    </tbody></table></div>
+    </tbody></table></div>`:''}
     ${sk.note?`<p class="fine">${esc(sk.note)}</p>`:''}
-    <p class="fine">자료 기준 v${sk.version} · 갱신일 ${sk.updated}. 사용 주기와 스킬 효과는 게임 내 성급 비교 자료를 반영했습니다. 표의 0★·9★는 성급 비교값이며 스킬 레벨이 아닙니다. 별도의 스킬 레벨은 없습니다. 쿠키 레벨 상한은 Lv.140입니다.</p>
-    <p class="fine">공식 자료 링크는 페이지 맨 아래에 모아 두었습니다.</p>
    </div>
   </section>`:`<section class="dr-sec">
-   <h3>실제 스킬 능력 <span class="pill warn">자료 확인 중</span></h3>
-   <div class="skill-box"><p style="font-size:14px">이 쿠키의 실제 스킬명·효과·수치는 아직 검증 가능한 자료를 자체 도감에 반영하지 못했습니다. 기존의 역할별 임의 설명과 추정 계수는 제거했습니다.</p><p class="fine">확인되지 않은 능력치를 실제 수치처럼 표시하지 않습니다.</p></div>
+   <h3>스킬</h3>
+   <div class="skill-box"><p class="skill-desc">아직 확인된 스킬 정보가 없습니다.</p></div>
   </section>`}
 
   <section class="dr-sec"><h3>기본 정보 · 상성</h3><dl class="kv"><dt>등급 / 원소</dt><dd>${c.rarity} · ${EL[c.el].ko}</dd><dt>역할</dt><dd>${ROLE[c.role].ko}</dd>${c.since?`<dt>출시 버전</dt><dd>${c.since}</dd>`:''}<dt>${lo?'상성':'유리한 상대'}</dt><dd>${lo?`${elBadge(strong[0])} 과(와) 서로 유리`:strong.map(elBadge).join(' ')}</dd>${lo?'':`<dt>불리한 상대</dt><dd>${weak.map(elBadge).join(' ')}</dd>`}</dl></section>
