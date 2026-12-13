@@ -227,8 +227,10 @@ main{padding-bottom:64px;min-height:70vh}
 
 /* element / role / rarity */
 .el-fire{--c:var(--fire)}.el-water{--c:var(--water)}.el-grass{--c:var(--grass)}.el-light{--c:var(--light)}.el-dark{--c:var(--dark)}
-.elb{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 6px;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,var(--surface));color:color-mix(in srgb,var(--c) 68%,var(--ink));font-size:12px;font-weight:700;white-space:nowrap}
-.elb .ic{width:13px;height:13px;color:var(--c)}
+.elb{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px 0 5px;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,var(--surface));color:color-mix(in srgb,var(--c) 68%,var(--ink));font-size:10.5px;font-weight:700;white-space:nowrap}
+.elb .ic{width:10px;height:10px;color:var(--c)}
+.chip.el-fire .ic,.chip.el-water .ic,.chip.el-grass .ic,.chip.el-light .ic,.chip.el-dark .ic{width:12px;height:12px}
+.chip.el-fire,.chip.el-water,.chip.el-grass,.chip.el-light,.chip.el-dark{gap:4px;padding-inline:8px;font-size:12px}
 .rolb{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 6px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-size:12px;font-weight:600;white-space:nowrap}
 .rolb .ic{width:13px;height:13px}
 .rar-C{--rc:var(--r-C)}.rar-U{--rc:var(--r-U)}.rar-R{--rc:var(--r-R)}.rar-SR{--rc:var(--r-SR)}.rar-SSR{--rc:var(--r-SSR)}.rar-SP{--rc:var(--r-SP)}.rar-TSSR{--rc:#B86CF5}
@@ -387,18 +389,9 @@ main{padding-bottom:64px;min-height:70vh}
 .eff-t b.r{font-weight:700}
 
 /* own buttons */
-.own-btn{position:absolute;z-index:2;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line-2);background:var(--surface);color:var(--faint);display:grid;place-items:center;padding:0}
-.own-btn .ic{width:14px;height:14px}
-.ccw .own-btn{top:36px;left:8px}
-.pcw .own-btn{top:12px;right:12px}
-.own-btn:hover{border-color:var(--ink-2);color:var(--ink)}
-.own-btn[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
-.ownl[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
-.ccw:has(.own-btn[aria-pressed="true"]) .ccard{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
-
 /* pets */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
-.pcw .pcard{height:100%;padding-right:48px}
+.pcw .pcard{height:100%}
 .pcard{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-decoration:none;color:inherit;min-width:0;transition:border-color .15s,transform .15s}
 .pcard:hover{border-color:var(--accent);transform:translateY(-2px)}
 .pc-top{display:flex;gap:12px;align-items:center}
@@ -1391,69 +1384,69 @@ const SYN_RAW=[
 const ALIAS={"Sea Fairy's":"Sea Fairy's Rippling Moonlight"};
 
 /* 등급|이름|동반 효과|일반 효과|한글명 */
-const PET_RAW=`C|Unpeeled Garlic|Ally RES +10|Support ATK +6
-C|Dust Unicorn|Ally Focus +10|Ranged ATK +6 (추정)
-C|Cheese Drop|Ally Evasion +10|Charge ATK +6
-C|Choco Drop|Ally Accuracy +10|Tank ATK +8
-U|Pocket Strawberry|Ally DMG Reduction +4%|Charge HP +5
-U|Flame Bat|Ally CRIT DMG +4%|Tank HP +8
-U|Celestial Star|Ally Max HP +100|Support DEF +8
-U|Mocha Delight|Ally CRIT% +4%|Ranged DEF +8
-U|Brain Gum|Ally DEF +10|Charge DEF +8
-U|Dragon's Tail|Ally ATK +10|Tank DEF +5
-R|Toofie|Ally ATK +5%|Ranged CRIT RES 0.14%
-R|Floofy Fruity|Dark Ally Max HP +9%|Charge CRIT RES 0.14%
-R|Jingle Deer|Light Ally Max HP +9%|Tank CRIT RES 0.14%
-R|Fruit Doe|Water Ally Max HP +9%|Ranged CRIT% 0.14%
-R|Dark Spirit Helmet|Ally Mov SPD +4%|Tank CRIT% 0.14%
-R|Little Ghost|Ally Push REF +10%|Ranged HP +6
-R|Carrot Cake Rabbit|Grass Ally Max HP +9%|Support CRIT% 0.14%
-R|Cloud Pelican|Fire Ally Max HP +9%|Charge CRIT% 0.14%
-R|Panda Dumpling|Ally Lift RES +10%|Support HP +6
-SR|Milk Angel|Tank Ally CRIT RES +7%|Charge Resistance +2
-SR|Owlcorn|Grass Ally ATK +12%|Charge Focus +2
-SR|Soda Dollop|Ally Max HP +6%|Ranged CRIT% 0.17%
-SR|Lord Crumbles III|Support Ally Skill AMP +6%|Support Resistance +2
-SR|Junior Sleuth Ted|Ranged Ally CRIT DMG +7%|Ranged Resistance +2
-SR|Sweet Rice Seal|Dark Ally ATK +12%|Support Focus +2
-SR|Icy Birdie|Ally DMG Reduction +6%|Charge CRIT% 0.17%
-SR|Creamtese|Ally ATK +6%|Tank CRIT% 0.17%
-SR|Firestarter|Charge Ally CRIT DMG +7%|Tank Resistance +2
-SR|Mini Orange Mouse|Light Ally ATK +12%|Ranged Focus +2
-SR|Apple Rabbit|Fire Ally ATK +12%|Support Evasion +2
-SR|Lemon Slice|Water Ally ATK +12%|Tank Focus +2
-SSR|Dreamcatcher's Night Sky Suncatcher|아군 연쇄 시너지 +1, 연쇄 시너지 수혜 아군 스킬 증폭 증가 (수치 미확인)|보유 효과 미확인|새벽빛 선캐쳐 별빛 드림캐쳐
-SSR|Candy Shade Pouch|아군 치명타 피해 및 원소 피해 증가 (v1.4 신규, 세부 수치 확인 중)|Grass Ally ATK +10 (추정)|색동주머니
-SSR|Flowercopter|풀 원소 아군 공격 속도 및 이동 속도 증가 (세부 수치 확인 중)|Grass Ally CRIT% 0.20% (추정)|플라워콥터
-SSR|Continuum Cog|아군 스킬 쿨타임 감소 및 탄속 보조 (세부 수치 확인 중)|Light Ally DEF +10 (추정)|컨티뉴엄 코그
-SSR|Chargemellow|Ally Rapid Fire Synergy +1, 수혜 아군 ATK +5%|Support Cookie ATK +6|전지멜로우
-SSR|Pterosatchel|Grass Ally CRIT DMG +14%|Light Cookie DEF +10
-SSR|Furball Pup|Ally Projectile Speed Synergy +30%, 수혜 아군 +5%|Ranged Cookie CRIT RES 0.20%
-SSR|Breadog|Tank Ally Evasion +10%|Grass Cookie HP +10
-SSR|Bonbon Birdy|Light Ally CRIT DMG +14%|Dark Cookie DEF +10
-SSR|Fluffy Cheese Cat|Ally Chain Synergy +1, Chain 수혜 아군 ATK +5%|Tank Cookie CRIT RES 0.20%
-SSR|Berry Angrybeak|Ranged Ally Accuracy +10%|Light Cookie HP +10
-SSR|Eggbeak|Charge Ally DMG Reduction +10%|Water Cookie HP +10
-SSR|Octo Wasabi|Ally Duration Synergy +25%, 수혜 아군 ATK +5%|Water Cookie ATK +10
-SSR|Banana Lion|Ally Range Synergy +20%, 수혜 아군 ATK +5%|Grass Cookie Elemental DMG 0.60%
-SSR|Constable Whiskers|Support Ally Focus Rate +10%|Dark Cookie HP +10
-SSR|Yakgwa Pupper|Ally Focus Rate +5%|Fire Cookie HP +10
-SSR|Mango Toucan|Ally Evasion Rate +5%|Dark Cookie ATK +10
-SSR|Avocatapult|Ally Resistance Rate +5%|Light Cookie ATK +10
-SSR|Marshmallow Hamster|Dark Ally CRIT DMG +14%|Support Cookie CRIT RES 0.20%
-SSR|Kiwi Bird|Ally DEF +10%|Charge Cookie CRIT RES 0.20%
-SSR|Gold Drop|Ally CRIT% +7%|Support Cookie CRIT% 0.20%
-SSR|Floral Froglet|Fire Ally CRIT DMG +14%|Water Cookie DEF +10
-SSR|Hot Doggie|Ally Skill AMP +5%|Grass Cookie ATK +10
-SSR|Yule Log Cake|Water Ally CRIT DMG +14%|Grass Cookie DEF +10
-SSR|Rooty|Ally Accuracy Rate +5%|Fire Cookie DEF +10
-SSR|Holy Baby Drop|Ally ATK +10%|Charge Cookie CRIT% 0.20%
-SSR|Sweet n' Sour|Ally CRIT DMG +7%|Fire Cookie ATK +10
-SSR|Majestic King Choco Drop|Ally Max HP +10%|Fire Cookie Elemental DMG 0.60%
-SP|Bubble|콜라보 한정 펫 · 아군 생존 및 회복 보조 (세부 수치 확인 중)|Water Ally HP +10 (추정)|버블
-SSR|Wave Drop|전투 시작 시 아군 쿠키에게 보호막 부여 (보호막 수치 미확인)|보유 효과 미확인|파도방울
-SSR|Ketch-Up|아군 명중 +150|돌격형 쿠키 공격력 +128|토마토 찹찹
-SSR|Go-Mayo|아군 밀치기 저항 +30%|사격형 쿠키 명중 +56|멈추지 마요`;
+const PET_RAW=`C|Unpeeled Garlic|Ally RES +100|Support Cookie ATK +44
+C|Dust Unicorn|Ally Focus +100|Ranged Cookie ATK +44
+C|Cheese Drop|Ally Evasion +100|Charge Cookie ATK +44
+C|Choco Drop|Ally Accuracy +100|Tank Cookie ATK +44
+U|Pocket Strawberry|Ally DMG Reduction +8%|Charge Cookie HP +65
+U|Flame Bat|Ally CRIT DMG +8%|Tank Cookie HP +65
+U|Celestial Star|Ally Max HP +1000|Support Cookie DEF +65
+U|Mocha Delight|Ally CRIT% +8%|Ranged Cookie DEF +65
+U|Brain Gum|Ally DEF +100|Charge Cookie DEF +65
+U|Dragon's Tail|Ally ATK +100|Tank Cookie DEF +65
+R|Toofie|Ally ATK +10%|Ranged Cookie CRIT RES +2.78%
+R|Floofy Fruity|Dark Ally Max HP +18%|Charge Cookie CRIT RES +2.78%
+R|Jingle Deer|Light Ally Max HP +18%|Tank Cookie CRIT RES +2.78%
+R|Fruit Doe|Water Ally Max HP +18%|Ranged Cookie CRIT% +2.78%
+R|Dark Spirit Helmet|Ally Mov SPD +8%|Tank Cookie CRIT% +2.78%
+R|Little Ghost|Ally Push RES +20%|Ranged Cookie HP +86
+R|Carrot Cake Rabbit|Grass Ally Max HP +18%|Support Cookie CRIT% +2.78%
+R|Cloud Pelican|Fire Ally Max HP +18%|Charge Cookie CRIT% +2.78%
+R|Panda Dumpling|Ally Lift RES +20%|Support Cookie HP +86
+SR|Milk Angel|Tank Ally CRIT RES +14%|Charge Cookie Resistance +3.33%
+SR|Owlcorn|Grass Ally ATK +24%|Charge Cookie Focus +3.33%
+SR|Soda Dollop|Ally Max HP +12%|Ranged Cookie CRIT% +3.33%
+SR|Lord Crumbles III|Support Ally Skill AMP +12%|Support Cookie Resistance +3.33%
+SR|Junior Sleuth Ted|Ranged Ally CRIT DMG +14%|Ranged Cookie Resistance +3.33%
+SR|Sweet Rice Seal|Dark Ally ATK +24%|Support Cookie Focus +3.33%
+SR|Icy Birdie|Ally DMG Reduction +12%|Charge Cookie CRIT% +3.33%
+SR|Creamtese|Ally ATK +12%|Tank Cookie CRIT% +3.33%
+SR|Firestarter|Charge Ally CRIT DMG +14%|Tank Cookie Resistance +3.33%
+SR|Mini Orange Mouse|Light Ally ATK +24%|Ranged Cookie Focus +3.33%
+SR|Apple Rabbit|Fire Ally ATK +24%|Support Cookie Evasion +3.33%
+SR|Lemon Slice|Water Ally ATK +24%|Tank Cookie Focus +3.33%
+SSR|Dreamcatcher's Night Sky Suncatcher|아군 연쇄 시너지 +2, 연쇄 시너지를 받는 쿠키 스킬 증폭 +15%|Support Cookie ATK +128|새벽빛 선캐쳐 별빛 드림캐쳐
+SSR|Candy Shade Pouch|Ally Lift RES +30%, Ally Max HP +12.5%|Water Cookie Elemental DMG +5%|색동주머니
+SSR|Flowercopter|Summon ATK +40%|Tank Cookie Evasion +56|플라워콥터
+SSR|Continuum Cog|차원의 균열에서 아군 보스 피해 +150%|Charge Cookie Evasion +56|컨티뉴엄 코그
+SSR|Chargemellow|아군 연타 시너지 +2, 연타 시너지를 받는 쿠키 공격력 +10%|Ranged Cookie CRIT% +4%|전지멜로우
+SSR|Pterosatchel|Grass Ally CRIT DMG +28%|Light Cookie DEF +160
+SSR|Furball Pup|아군 탄속 시너지 +50%, 탄속 시너지를 받는 쿠키 공격력 +10%|Ranged Cookie CRIT RES +4%
+SSR|Breadog|Tank Ally Evasion Rate +20%|Grass Cookie HP +160
+SSR|Bonbon Birdy|Light Ally CRIT DMG +28%|Dark Cookie DEF +160
+SSR|Fluffy Cheese Cat|아군 연쇄 시너지 +2, 연쇄 시너지를 받는 쿠키 공격력 +10%|Tank Cookie CRIT RES +4%
+SSR|Berry Angrybeak|Ranged Ally Accuracy Rate +20%|Light Cookie HP +160
+SSR|Eggbeak|Charge Ally DMG Reduction +20%|Water Cookie HP +160
+SSR|Octo Wasabi|아군 지속 시너지 +40%, 지속 시너지를 받는 쿠키 공격력 +10%|Water Cookie ATK +160
+SSR|Banana Lion|아군 범위 시너지 +30%, 범위 시너지를 받는 쿠키 공격력 +10%|Grass Cookie Elemental DMG +5%
+SSR|Constable Whiskers|Support Ally Focus Rate +20%|Dark Cookie HP +160
+SSR|Yakgwa Pupper|Ally Focus Rate +10%|Fire Cookie HP +160
+SSR|Mango Toucan|Ally Evasion Rate +10%|Dark Cookie ATK +160
+SSR|Avocatapult|Ally Resistance Rate +10%|Light Cookie ATK +160
+SSR|Marshmallow Hamster|Dark Ally CRIT DMG +28%|Support Cookie CRIT RES +4%
+SSR|Kiwi Bird|Ally DEF +20%|Charge Cookie CRIT RES +4%
+SSR|Gold Drop|Ally CRIT% +14%|Support Cookie CRIT% +4%
+SSR|Floral Froglet|Fire Ally CRIT DMG +28%|Water Cookie DEF +160
+SSR|Hot Doggie|Ally Skill AMP +10%|Grass Cookie ATK +160
+SSR|Yule Log Cake|Water Ally CRIT DMG +28%|Grass Cookie DEF +160
+SSR|Rooty|Ally Accuracy Rate +10%|Fire Cookie DEF +160
+SSR|Holy Baby Drop|Ally ATK +20%|Charge Cookie CRIT% +4%
+SSR|Sweet n' Sour|Ally CRIT DMG +14%|Fire Cookie ATK +160
+SSR|Majestic King Choco Drop|Ally Max HP +20%|Fire Cookie Elemental DMG +5%
+SP|Bubble|Ally DMG Reduction +16%|Support Cookie HP +128|버블
+SSR|Wave Drop|전투 시작 시 아군에게 보호막 부여 (12초 지속, 최대 체력의 35%)|Ranged Cookie ATK +128|파도방울
+SSR|Ketch-Up|Ally Accuracy +150|Charge Cookie ATK +128|토마토 찹찹
+SSR|Go-Mayo|Ally Push RES +30%|Ranged Cookie Accuracy +56|멈추지 마요`;
 const PET_FIX={'Little Ghost':'원문의 "Push REF"를 위키 스탯 표기(Push RES)에 맞춰 밀치기 저항으로 옮겼습니다.',"Sweet n' Sour":'원문의 "ARK +10"을 ATK로 보정했습니다.'};
 
 const KO_RAW=`Cinnamon|시나몬맛 쿠키
@@ -1615,7 +1608,7 @@ const KO_PET_OFF={};
 const SYN_KO={pierce:'관통',chain:'연쇄',volley:'다발',projectile:'탄속',rapid:'연타',range:'범위',duration:'지속'};
 const CN='ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ';
 const cho=s=>Array.from(String(s||'')).map(ch=>{const c=ch.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?CN[Math.floor((c-0xAC00)/588)]:'';}).join('');
-const KE=[[/\bRapid Fire\b/g,'연타'],[/\bProjectile Speed\b/g,'탄속'],[/\b(Fire|Water|Grass|Light|Dark) (Ally|Cookie)\b/g,(m,e,t)=>({Fire:'불',Water:'물',Grass:'풀',Light:'빛',Dark:'어둠'}[e])+' 원소 '+(t==='Ally'?'아군':'쿠키')],[/\bMax HP\b/g,'최대 체력'],[/\bCRIT RES\b/g,'치명타 저항'],[/\bCRIT DMG\b/g,'치명타 피해'],[/\bCRIT%/g,'치명타 확률'],[/\bDMG Reduction\b/g,'피해 감소'],[/\bMov SPD\b/g,'이동 속도'],[/\bPush REF\b/g,'밀치기 저항'],[/\bLift RES\b/g,'띄우기 저항'],[/\bSkill AMP\b/g,'스킬 증폭'],[/\bElemental DMG\b/g,'원소 피해'],[/\bFocus Rate\b/g,'집중률'],[/\bEvasion Rate\b/g,'회피율'],[/\bAccuracy Rate\b/g,'명중률'],[/\bResistance Rate\b/g,'저항률'],[/\bFocus\b/g,'집중'],[/\bEvasion\b/g,'회피'],[/\bAccuracy\b/g,'명중'],[/\bResistance\b/g,'저항'],[/\bRES\b/g,'저항'],[/\bATK\b/g,'공격력'],[/\bDEF\b/g,'방어력'],[/\bHP\b/g,'체력'],[/\bCharge\b/g,'돌격형'],[/\bTank\b/g,'방어형'],[/\bRanged\b/g,'사격형'],[/\bSupport\b/g,'지원형'],[/\bAlly\b/g,'아군'],[/\bCookie\b/g,'쿠키'],[/\bSynergy\b/g,'시너지'],[/\bChain\b/g,'연쇄'],[/\bDuration\b/g,'지속'],[/\bRange\b/g,'범위']];
+const KE=[[/\bSummon ATK\b/g,'소환수 공격력'],[/\bRapid Fire\b/g,'연타'],[/\bProjectile Speed\b/g,'탄속'],[/\b(Fire|Water|Grass|Light|Dark) (Ally|Cookie)\b/g,(m,e,t)=>({Fire:'불',Water:'물',Grass:'풀',Light:'빛',Dark:'어둠'}[e])+' 원소 '+(t==='Ally'?'아군':'쿠키')],[/\bMax HP\b/g,'최대 체력'],[/\bCRIT RES\b/g,'치명타 저항'],[/\bCRIT DMG\b/g,'치명타 피해'],[/\bCRIT%/g,'치명타 확률'],[/\bDMG Reduction\b/g,'피해 감소'],[/\bMov SPD\b/g,'이동 속도'],[/\bPush RES\b/g,'밀치기 저항'],[/\bPush REF\b/g,'밀치기 저항'],[/\bLift RES\b/g,'띄우기 저항'],[/\bSkill AMP\b/g,'스킬 증폭'],[/\bElemental DMG\b/g,'원소 피해'],[/\bFocus Rate\b/g,'집중률'],[/\bEvasion Rate\b/g,'회피율'],[/\bAccuracy Rate\b/g,'명중률'],[/\bResistance Rate\b/g,'저항률'],[/\bFocus\b/g,'집중'],[/\bEvasion\b/g,'회피'],[/\bAccuracy\b/g,'명중'],[/\bResistance\b/g,'저항'],[/\bRES\b/g,'저항'],[/\bATK\b/g,'공격력'],[/\bDEF\b/g,'방어력'],[/\bHP\b/g,'체력'],[/\bCharge\b/g,'돌격형'],[/\bTank\b/g,'방어형'],[/\bRanged\b/g,'사격형'],[/\bSupport\b/g,'지원형'],[/\bAlly\b/g,'아군'],[/\bCookie\b/g,'쿠키'],[/\bSynergy\b/g,'시너지'],[/\bChain\b/g,'연쇄'],[/\bDuration\b/g,'지속'],[/\bRange\b/g,'범위']];
 const kEff=t=>{let o=String(t||'');KE.forEach(r=>{o=o.replace(r[0],r[1]);});return o;};
 
 /* 검증된 실제 스킬 데이터: 한국어 도감 v1.8.002 (2026-12-06) + 2026-12-08 공식 밸런스 조정 */
@@ -2218,16 +2211,11 @@ const roleBadge=id=>`<span class="rolb" title="${ROLE[id].ko}">${IC[id]}${ROLE[i
 const rarBadge=r=>`<span class="rar rar-${r}">${r}</span>`;
 const mchip=c=>`<a class="mchip el-${c.el}" href="#cookie-${c.slug}">${avatar(c,24,'sm')}<span>${esc(c.name)}</span></a>`;
 const pchip=p=>`<a class="mchip pet" href="#pet-${p.slug}">${petAvatar(p,24,'sm')}<span>${esc(p.name)}</span></a>`;
-const synTags=c=>D.syn.map(y=>{const p=c.prov.has(y.id),r=c.recv.has(y.id);return p||r?`<i class="st${p?' p':''}" title="${y.name} ${p&&r?'제공·수혜':p?'제공':'수혜'}">${y.abbr}</i>`:'';}).join('');
+const synTags=c=>D.syn.map(y=>{const p=c.prov.has(y.id),r=c.recv.has(y.id);return p||r?`<i class="st${p?' p':''}" title="${y.name} ${p&&r?'주는 쿠키·받는 쿠키':p?'주는 쿠키':'받는 쿠키'}">${y.abbr}</i>`:'';}).join('');
 const effHTML=s=>esc(s).replace(/(불|물|풀|빛|어둠) 원소/g,(m,e)=>`<b class="e-${({불:'fire',물:'water',풀:'grass',빛:'light',어둠:'dark'})[e]}">${m}</b>`).replace(/(돌격형|방어형|사격형|지원형)/g,'<b class="r">$1</b>');
 const CHO_RE=/^[ㄱ-ㅎ]+$/;
 function matcher(q){const T=String(q||'').split(/\s+/).filter(Boolean).map(t=>CHO_RE.test(t)?{c:1,v:t.replace(/ㄲ/g,'ㄱ').replace(/ㄸ/g,'ㄷ').replace(/ㅃ/g,'ㅂ').replace(/ㅆ/g,'ㅅ').replace(/ㅉ/g,'ㅈ')}:{c:0,v:norm(t)}).filter(t=>t.v);return it=>T.every(t=>t.c?String(it.cho||'').includes(t.v):String(it.hay||'').includes(t.v));}
 const opt=(v,l,cur)=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`;
-
-/* ---------- Ownership ---------- */
-const _o=store.get('own',null)||{};const OWN={c:new Set(Array.isArray(_o.c)?_o.c:[]),p:new Set(Array.isArray(_o.p)?_o.p:[])};
-const ownSave=()=>store.set('own',{c:[...OWN.c],p:[...OWN.p]});
-const ownBtn=(t,it,cls)=>{const on=OWN[t].has(it.slug);return `<button type="button" class="${cls}" data-act="own" data-t="${t}" data-k="${it.slug}" aria-pressed="${on}" title="${on?'보유 중 (눌러서 해제)':'보유 표시'}">${cls==='ownl'?(on?'보유 중 ✓':'보유 표시'):(on?IC.check:IC.plus)}</button>`;};
 
 /* ---------- Image Compression Helper ---------- */
 function compressImageFile(file,maxDim=900,quality=0.82){
@@ -2514,8 +2502,8 @@ DB.saveLocal();
 /* ---------- Leader (단장) Effects Database ---------- */
 const LEADER_EFFECTS=[
  {id:'all_atk_18',name:'전군 돌격 지휘',desc:'아군 전체 공격력 +18% · 치명타 확률 +6%'},
- {id:'chain_amp_25',name:'연쇄 공명 증폭',desc:'연쇄 시너지 수혜 아군 스킬 피해 +25%'},
- {id:'range_amp_25',name:'광역 섬멸 진형',desc:'범위 시너지 수혜 아군 광역 피해 +24% · 범위 +15%'},
+ {id:'chain_amp_25',name:'연쇄 공명 증폭',desc:'연쇄 시너지를 받는 쿠키 스킬 피해 +25%'},
+ {id:'range_amp_25',name:'광역 섬멸 진형',desc:'범위 시너지를 받는 쿠키 광역 피해 +24% · 범위 +15%'},
  {id:'dur_ctrl_30',name:'영원한 결속의 시간',desc:'지속 시너지 활성 시 버프·디버프 지속시간 +30%'},
  {id:'pierce_def_28',name:'약점 간파 사격',desc:'관통·탄속 시너지 아군 방어력 무시 +28%'},
  {id:'elem_fire_22',name:'작열하는 화염의 맹세',desc:'불 원소 아군 원소 피해 +22% · 공격속도 +12%'},
@@ -2685,10 +2673,10 @@ async function copyText(txt){try{await navigator.clipboard.writeText(txt);return
 
 const S={
  view:'',detail:null,lastList:'#home',
- cq:'',cr:new Set(),ce:new Set(),cro:new Set(),csyn:'',cmode:'any',csort:'rar',cown:'',
- pq:'',pr:new Set(),pf:new Set(),psort:'rar',pown:'',
+ cq:'',cr:new Set(),ce:new Set(),cro:new Set(),csyn:'',cmode:'any',csort:'rar',
+ pq:'',pr:new Set(),pf:new Set(),psort:'rar',
  synSel:'range',synEl:new Set(),
- team:{c:[],p:[]},bq:'',bTab:'c',br:new Set(),be:new Set(),bro:new Set(),bsort:'gain',bown:false,
+ team:{c:[],p:[]},bq:'',bTab:'c',br:new Set(),be:new Set(),bro:new Set(),bsort:'gain',
  gTab:'table',gLv:10,sim:null,calcN:60,modQ:'',adminQ:'',
  grTab:'daily',enemy:'fire',grTimer:0,
  // Gallery state
@@ -2840,7 +2828,6 @@ ACT['home-open-deck']=(t,e)=>{e.preventDefault();location.hash='#decks';setTimeo
 function filterCookies(){
  const mt=matcher(S.cq);
  return D.cookies.filter(c=>{
-  if(S.cown&&(S.cown==='own')!==OWN.c.has(c.slug))return false;
   if(S.cr.size&&!S.cr.has(c.rarity))return false;
   if(S.ce.size&&!S.ce.has(c.el))return false;
   if(S.cro.size&&!S.cro.has(c.role))return false;
@@ -2859,7 +2846,7 @@ function sortCookies(l){
  return a;
 }
 function cookieCard(c){
- return `<div class="ccw">${ownBtn('c',c,'own-btn')}<a class="ccard el-${c.el}" href="#cookie-${c.slug}"><span class="cc-top">${rarBadge(c.rarity)}<span class="cc-role" title="${ROLE[c.role].ko}">${IC[c.role]}</span></span>${avatar(c,76)}<b class="cc-name">${esc(c.name)}</b><span class="cc-sk">${c.skill?`${esc(c.skill.name)} · ${esc(c.skill.cool)}`:'실제 스킬 정보 확인 중'}</span>${elBadge(c.el)}<span class="cc-tags">${synTags(c)}</span></a></div>`;
+ return `<div class="ccw"><a class="ccard el-${c.el}" href="#cookie-${c.slug}"><span class="cc-top">${rarBadge(c.rarity)}<span class="cc-role" title="${ROLE[c.role].ko}">${IC[c.role]}</span></span>${avatar(c,76)}<b class="cc-name">${esc(c.name)}</b><span class="cc-sk">${c.skill?`${esc(c.skill.name)} · ${esc(c.skill.cool)}`:'실제 스킬 정보 확인 중'}</span>${elBadge(c.el)}<span class="cc-tags">${synTags(c)}</span></a></div>`;
 }
 V.cookies={
  html(){
@@ -2871,11 +2858,11 @@ V.cookies={
   return `<section class="page-head"><span class="eyebrow">도감</span><h1>쿠키 도감 · 스킬 계수</h1><p class="lede">쿠키 ${D.cookies.length}종의 원소·역할·시너지 및 스킬 계수·데미지 퍼센트를 확인합니다.</p></section>
   <div class="card filters">
    <div class="f-top"><div class="search">${IC.search}<input class="inp" type="search" id="c-q" value="${esc(S.cq)}" placeholder="쿠키명·스킬명·초성 검색 (예: 오븐방랑자, 새틀라이트, ㅂㄹㄱㅈ)" autocomplete="off" data-inp="sv" data-key="cq" data-re="cookies" aria-label="쿠키 검색"></div>
-   <select class="sel" aria-label="보유 여부" data-chg="sel" data-key="cown" data-re="cookies">${opt('','보유 전체',S.cown)}${opt('own','보유한 쿠키만',S.cown)}${opt('not','미보유만',S.cown)}</select><select class="sel" aria-label="정렬" data-chg="sel" data-key="csort" data-re="cookies">${opt('rar','등급 높은 순',S.csort)}${opt('dmg','스킬 계수(%) 높은 순',S.csort)}${opt('el','원소 순',S.csort)}${opt('syn','시너지 많은 순',S.csort)}${opt('name','이름 순',S.csort)}</select></div>
+   <select class="sel" aria-label="정렬" data-chg="sel" data-key="csort" data-re="cookies">${opt('rar','등급 높은 순',S.csort)}${opt('dmg','스킬 계수(%) 높은 순',S.csort)}${opt('el','원소 순',S.csort)}${opt('syn','시너지 많은 순',S.csort)}${opt('name','이름 순',S.csort)}</select></div>
    <div class="f-row"><span class="f-label">등급</span><div class="chips">${rar}</div></div>
    <div class="f-row"><span class="f-label">원소</span><div class="chips">${els}</div></div>
    <div class="f-row"><span class="f-label">역할</span><div class="chips">${roles}</div></div>
-   <div class="f-row"><span class="f-label">시너지</span><select class="sel" aria-label="시너지 종류" data-chg="sel" data-key="csyn" data-re="cookies">${opt('','전체 (필터 없음)',S.csyn)}${D.syn.map(s=>opt(s.id,s.name,S.csyn)).join('')}</select><select class="sel" aria-label="제공 또는 수혜" data-chg="sel" data-key="cmode" data-re="cookies">${opt('any','제공 또는 수혜',S.cmode)}${opt('prov','제공자만',S.cmode)}${opt('recv','수혜자만',S.cmode)}</select></div>
+   <div class="f-row"><span class="f-label">시너지</span><select class="sel" aria-label="시너지 종류" data-chg="sel" data-key="csyn" data-re="cookies">${opt('','전체 (필터 없음)',S.csyn)}${D.syn.map(s=>opt(s.id,s.name,S.csyn)).join('')}</select><select class="sel" aria-label="시너지 관계" data-chg="sel" data-key="cmode" data-re="cookies">${opt('any','전체',S.cmode)}${opt('prov','주는 쿠키만',S.cmode)}${opt('recv','받는 쿠키만',S.cmode)}</select></div>
   </div>
   <div class="result-bar"><span id="c-count"></span><button type="button" class="btn ghost sm" id="c-reset" data-act="c-reset">${IC.reset} 필터 초기화</button></div>
   <div class="cgrid" id="c-grid"></div>`;
@@ -2883,12 +2870,12 @@ V.cookies={
  mount(){this.draw();},
  draw(){
   const list=sortCookies(filterCookies());
-  $('#c-count').innerHTML=`<b>${list.length}</b>종 · 전체 ${D.cookies.length}종 · 보유 ${OWN.c.size}종`;
+  $('#c-count').innerHTML=`<b>${list.length}</b>종 · 전체 ${D.cookies.length}종`;
   $('#c-grid').innerHTML=list.length?list.map(cookieCard).join(''):'<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 쿠키가 없어요</b>필터를 줄이거나 다른 이름으로 검색해 보세요.</div>';
-  $('#c-reset').hidden=!(S.cq||S.cr.size||S.ce.size||S.cro.size||S.csyn||S.cown);
+  $('#c-reset').hidden=!(S.cq||S.cr.size||S.ce.size||S.cro.size||S.csyn);
  }
 };
-ACT['c-reset']=()=>{S.cq='';S.cr.clear();S.ce.clear();S.cro.clear();S.csyn='';S.cmode='any';S.cown='';view.innerHTML=V.cookies.html();V.cookies.mount();syncChips();};
+ACT['c-reset']=()=>{S.cq='';S.cr.clear();S.ce.clear();S.cro.clear();S.csyn='';S.cmode='any';view.innerHTML=V.cookies.html();V.cookies.mount();syncChips();};
 
 /* ---- Cookie Detail Drawer with Skill Damage Calculator & Custom Photo Upload ---- */
 
@@ -2898,8 +2885,8 @@ function cookieDetail(c){
  const weak=lo?strong:m.filter(x=>x[1]===c.el).map(x=>x[0]);
  let prov='',recv='';
  D.syn.forEach(s=>{
-  if(c.prov.has(s.id)){const l=s.recv.map(i=>D.cookies[i]);prov+=`<details class="syn-block" open><summary>${s.name} 제공 <span class="pill">수혜 쿠키 ${l.length}종</span></summary><div class="chiplist">${l.map(mchip).join('')}</div></details>`;}
-  if(c.recv.has(s.id)){const l=s.prov.map(i=>D.cookies[i]),pl=s.pets.map(i=>D.pets[i]);recv+=`<details class="syn-block" open><summary>${s.name} 수혜 <span class="pill">제공자 ${l.length+pl.length}</span></summary><div class="chiplist">${l.map(mchip).join('')}${pl.map(pchip).join('')}</div></details>`;}
+  if(c.prov.has(s.id)){const l=s.recv.map(i=>D.cookies[i]);prov+=`<details class="syn-block" open><summary>${s.name}를 주는 쿠키 <span class="pill">받는 쿠키 ${l.length}종</span></summary><div class="chiplist">${l.map(mchip).join('')}</div></details>`;}
+  if(c.recv.has(s.id)){const l=s.prov.map(i=>D.cookies[i]),pl=s.pets.map(i=>D.pets[i]);recv+=`<details class="syn-block" open><summary>${s.name}를 받는 쿠키 <span class="pill">주는 쿠키·펫 ${l.length+pl.length}</span></summary><div class="chiplist">${l.map(mchip).join('')}${pl.map(pchip).join('')}</div></details>`;}
  });
  // Alternative substitute cookies (same role + element or shared synergy)
  const subs=D.cookies.filter(x=>x.idx!==c.idx&&(x.role===c.role&&(x.el===c.el||[...c.recv].some(s=>x.recv.has(s))))).sort((a,b)=>RK[b.rarity]-RK[a.rarity]).slice(0,6);
@@ -2929,7 +2916,7 @@ function cookieDetail(c){
 
   ${subs.length?`<section class="dr-sec"><h3>대체 가능 쿠키 <span class="fine">(동일 역할 · 원소/시너지 호환)</span></h3><div class="chiplist">${subs.map(mchip).join('')}</div></section>`:''}
 
-  <section class="dr-sec"><div class="row"><button class="btn pri" type="button" data-act="team-toggle" data-t="c" data-i="${c.idx}">${inTeam?'라인업에서 빼기':'라인업에 추가'}</button><a class="btn" href="#builder">라인업 빌더 열기</a>${ownBtn('c',c,'btn ownl')}</div></section>
+  <section class="dr-sec"><div class="row"><button class="btn pri" type="button" data-act="team-toggle" data-t="c" data-i="${c.idx}">${inTeam?'라인업에서 빼기':'라인업에 추가'}</button><a class="btn" href="#builder">라인업 빌더 열기</a></div></section>
  </div>`;
 }
 
@@ -2939,41 +2926,40 @@ ACT['team-toggle']=t=>{const ty=t.dataset.t||'c',i=+t.dataset.i,r=teamToggle(ty,
 function filterPets(){
  const mt=matcher(S.pq);
  return D.pets.filter(p=>{
-  if(S.pown&&(S.pown==='own')!==OWN.p.has(p.slug))return false;
   if(S.pr.size&&!S.pr.has(p.rarity))return false;
   if(S.pf.has('syn')&&!p.syn)return false;
   if(!mt(p))return false;
   return true;
  });
 }
-const effBlock=p=>(p.eq||p.own)?`<div class="eff"><div class="eff-row"><span class="eff-l">동반</span><span class="eff-t">${p.eq?effHTML(p.eq):'—'}</span></div><div class="eff-row"><span class="eff-l own">일반</span><span class="eff-t">${p.own?effHTML(p.own):'—'}</span></div></div>`:'<div class="eff"><span class="eff-none">효과 정보를 확인하지 못했습니다.</span></div>';
+const effBlock=p=>{const rows=[];if(p.eq)rows.push(`<div class="eff-row"><span class="eff-l">장착 · 20성</span><span class="eff-t">${effHTML(p.eq)}</span></div>`);if(p.own)rows.push(`<div class="eff-row"><span class="eff-l own">보유 · 20성</span><span class="eff-t">${effHTML(p.own)}</span></div>`);return rows.length?`<div class="eff">${rows.join('')}</div>`:'<div class="eff"><span class="eff-none">20성 효과 정보를 찾을 수 없습니다.</span></div>';};
 function petCard(p){
- return `<div class="pcw">${ownBtn('p',p,'own-btn')}<a class="pcard" href="#pet-${p.slug}"><div class="pc-top">${petAvatar(p,54)}<div style="min-width:0"><b class="pc-name">${esc(p.name)}</b><div class="row">${rarBadge(p.rarity)}${p.syn?`<span class="pill acc">${D.synById[p.syn].name} 제공</span>`:''}</div></div></div>${effBlock(p)}</a></div>`;
+ return `<div class="pcw"><a class="pcard" href="#pet-${p.slug}"><div class="pc-top">${petAvatar(p,54)}<div style="min-width:0"><b class="pc-name">${esc(p.name)}</b><div class="row">${rarBadge(p.rarity)}${p.syn?`<span class="pill acc">${D.synById[p.syn].name} 시너지 주는 펫</span>`:''}</div></div></div>${effBlock(p)}</a></div>`;
 }
 V.pets={
  html(){
   const cnt=r=>D.pets.filter(p=>p.rarity===r).length;
   const rar=[...D.PET_RARITY].reverse().map(r=>`<button type="button" class="chip" data-act="chip" data-set="pr" data-v="${r}" data-re="pets" aria-pressed="false">${r}<span class="n">${cnt(r)}</span></button>`).join('');
-  return `<section class="page-head"><span class="eyebrow">도감</span><h1>펫 도감</h1><p class="lede">펫 ${D.pets.length}종의 동반 효과(장착 시)와 일반 효과(보유 시)를 확인합니다.</p></section>
+  return `<section class="page-head"><span class="eyebrow">도감</span><h1>펫 도감</h1><p class="lede">펫 ${D.pets.length}종의 20성 장착 효과와 20성 보유 효과를 확인합니다.</p></section>
   <div class="card filters"><div class="f-top"><div class="search">${IC.search}<input class="inp" type="search" value="${esc(S.pq)}" placeholder="펫 이름·초성·효과 검색 (예: 전지멜로우, 선캐처, 치명타)" autocomplete="off" data-inp="sv" data-key="pq" data-re="pets" aria-label="펫 검색"></div>
-  <select class="sel" aria-label="보유 여부" data-chg="sel" data-key="pown" data-re="pets">${opt('','보유 전체',S.pown)}${opt('own','보유한 펫만',S.pown)}${opt('not','미보유만',S.pown)}</select><select class="sel" aria-label="정렬" data-chg="sel" data-key="psort" data-re="pets">${opt('rar','등급 높은 순',S.psort)}${opt('name','이름 순',S.psort)}</select></div>
+  <select class="sel" aria-label="정렬" data-chg="sel" data-key="psort" data-re="pets">${opt('rar','등급 높은 순',S.psort)}${opt('name','이름 순',S.psort)}</select></div>
   <div class="f-row"><span class="f-label">등급</span><div class="chips">${rar}<button type="button" class="chip" data-act="chip" data-set="pf" data-v="syn" data-re="pets" aria-pressed="false">시너지 제공 펫<span class="n">${D.pets.filter(p=>p.syn).length}</span></button></div></div></div>
   <div class="result-bar"><span id="p-count"></span></div><div class="pgrid" id="p-grid"></div>`;
  },
  mount(){this.draw();},
  draw(){
   const l=filterPets().sort((a,b)=>S.psort==='name'?a.name.localeCompare(b.name,'ko'):(RK[b.rarity]-RK[a.rarity]||a.idx-b.idx));
-  $('#p-count').innerHTML=`<b>${l.length}</b>종 · 전체 ${D.pets.length}종 · 보유 ${OWN.p.size}종`;
+  $('#p-count').innerHTML=`<b>${l.length}</b>종 · 전체 ${D.pets.length}종`;
   $('#p-grid').innerHTML=l.length?l.map(petCard).join(''):'<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 펫이 없어요</b>필터를 줄이거나 다른 말로 검색해 보세요.</div>';
  }
 };
 function petDetail(p){
  const s=p.syn?D.synById[p.syn]:null,inTeam=S.team.p.includes(p.idx);
- return `<header class="dr-head"><button class="dr-x" type="button" data-act="close" aria-label="닫기">${IC.close}</button><div class="dr-id">${petAvatar(p,96)}<div style="min-width:0"><h2>${esc(p.name)}</h2><div class="badges">${rarBadge(p.rarity)}${s?`<span class="pill acc">${s.name} 시너지 제공</span>`:''}${p.since?`<span class="flag">${p.since} 추가</span>`:''}</div></div></div></header>
+ return `<header class="dr-head"><button class="dr-x" type="button" data-act="close" aria-label="닫기">${IC.close}</button><div class="dr-id">${petAvatar(p,96)}<div style="min-width:0"><h2>${esc(p.name)}</h2><div class="badges">${rarBadge(p.rarity)}${s?`<span class="pill acc">${s.name} 시너지 주는 펫</span>`:''}${p.since?`<span class="flag">${p.since} 추가</span>`:''}</div></div></div></header>
  <div class="dr-body">
-  <section class="dr-sec"><h3>효과</h3>${effBlock(p)}<p class="fine" style="margin-top:10px">동반 효과는 장착했을 때, 일반 효과는 보유만 해도 적용됩니다.${p.fix?`<br>※ ${esc(p.fix)}`:''}</p></section>
-  ${s?`<section class="dr-sec"><h3>${s.name} 수혜 쿠키 ${s.recv.length}종</h3><div class="chiplist">${s.recv.map(i=>mchip(D.cookies[i])).join('')}</div></section>`:''}
-  <section class="dr-sec"><div class="row"><button class="btn pri" type="button" data-act="team-toggle" data-t="p" data-i="${p.idx}">${inTeam?'라인업에서 빼기':'라인업에 추가'}</button><a class="btn" href="#builder">라인업 빌더 열기</a>${ownBtn('p',p,'btn ownl')}</div></section>
+  <section class="dr-sec"><h3>효과</h3>${effBlock(p)}<p class="fine" style="margin-top:10px">표시된 효과는 모두 20성 기준입니다. 장착 효과는 펫을 편성했을 때, 보유 효과는 펫을 보유했을 때 적용됩니다.${p.fix?`<br>※ ${esc(p.fix)}`:''}</p></section>
+  ${s?`<section class="dr-sec"><h3>${s.name} 받는 쿠키 ${s.recv.length}종</h3><div class="chiplist">${s.recv.map(i=>mchip(D.cookies[i])).join('')}</div></section>`:''}
+  <section class="dr-sec"><div class="row"><button class="btn pri" type="button" data-act="team-toggle" data-t="p" data-i="${p.idx}">${inTeam?'라인업에서 빼기':'라인업에 추가'}</button><a class="btn" href="#builder">라인업 빌더 열기</a></div></section>
  </div>`;
 }
 
@@ -3478,23 +3464,23 @@ ACT['deck-code']=async t=>{
 function synDetail(id){
  const s=D.synById[id]||D.syn[0],byR=(a,b)=>RK[b.rarity]-RK[a.rarity]||a.idx-b.idx;
  const prov=s.prov.map(i=>D.cookies[i]).sort(byR),pets=s.pets.map(i=>D.pets[i]),recv=s.recv.map(i=>D.cookies[i]).sort(byR);
- return `<div class="card-h"><h2>${s.name} <span class="muted" style="font-size:15px">(${s.en})</span></h2><span class="pill">제공 ${prov.length+pets.length} · 수혜 ${recv.length}</span></div>
- <div class="syn-cols"><div><h3>제공자 <span class="pill acc">쿠키 ${prov.length} · 펫 ${pets.length}</span></h3><div class="chiplist">${prov.map(mchip).join('')}${pets.map(pchip).join('')}</div></div>
- <div><h3>수혜 쿠키 <span class="pill">쿠키 ${recv.length}종</span></h3><div class="chiplist">${recv.map(mchip).join('')}</div></div></div>`;
+ return `<div class="card-h"><h2>${s.name} <span class="muted" style="font-size:15px">(${s.en})</span></h2><span class="pill">주는 쿠키·펫 ${prov.length+pets.length} · 받는 쿠키 ${recv.length}</span></div>
+ <div class="syn-cols"><div><h3>주는 쿠키 · 펫 <span class="pill acc">쿠키 ${prov.length} · 펫 ${pets.length}</span></h3><div class="chiplist">${prov.map(mchip).join('')}${pets.map(pchip).join('')}</div></div>
+ <div><h3>받는 쿠키 <span class="pill">쿠키 ${recv.length}종</span></h3><div class="chiplist">${recv.map(mchip).join('')}</div></div></div>`;
 }
 function synMatrix(){
  const rows=D.cookies.filter(c=>c.prov.size||c.recv.size).filter(c=>!S.synEl.size||S.synEl.has(c.el)).sort((a,b)=>RK[b.rarity]-RK[a.rarity]||EO[a.el]-EO[b.el]);
  const head=D.syn.map(s=>`<th title="${s.en}">${s.name}</th>`).join('');
- const body=rows.map(c=>`<tr><td><a href="#cookie-${c.slug}">${avatar(c,24,'sm')}<span>${esc(c.name)}</span>${rarBadge(c.rarity)}</a></td>${D.syn.map(s=>{const p=c.prov.has(s.id),r=c.recv.has(s.id);return `<td>${p||r?`<span class="dot${p?' p':''}${r?' r':''}" title="${s.name} ${p&&r?'제공·수혜':p?'제공':'수혜'}"></span>`:''}</td>`;}).join('')}</tr>`).join('');
- return `<div class="card-h"><h2>전체 교차표</h2><span class="legend"><span><i class="dot p"></i> 제공</span><span><i class="dot r"></i> 수혜</span><span><i class="dot p r"></i> 둘 다</span><span>표시 ${rows.length}종</span></span></div>
+ const body=rows.map(c=>`<tr><td><a href="#cookie-${c.slug}">${avatar(c,24,'sm')}<span>${esc(c.name)}</span>${rarBadge(c.rarity)}</a></td>${D.syn.map(s=>{const p=c.prov.has(s.id),r=c.recv.has(s.id);return `<td>${p||r?`<span class="dot${p?' p':''}${r?' r':''}" title="${s.name} ${p&&r?'주는 쿠키·받는 쿠키':p?'주는 쿠키':'받는 쿠키'}"></span>`:''}</td>`;}).join('')}</tr>`).join('');
+ return `<div class="card-h"><h2>전체 교차표</h2><span class="legend"><span><i class="dot p"></i> 주는 쿠키</span><span><i class="dot r"></i> 받는 쿠키</span><span><i class="dot p r"></i> 둘 다</span><span>표시 ${rows.length}종</span></span></div>
  <div class="chips" style="margin-bottom:12px">${Object.keys(EL).map(e=>`<button type="button" class="chip el-${e}" data-act="chip" data-set="synEl" data-v="${e}" data-re="syn-mx" aria-pressed="false">${IC[e]}${EL[e].ko}</button>`).join('')}</div>
  <div class="mx-wrap"><table class="mx"><thead><tr><th>쿠키</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 V.synergy={
  html(arg){
   if(arg&&D.synById[arg])S.synSel=arg;
-  const tabs=D.syn.map(s=>`<button type="button" class="syn-tab" data-act="syn-tab" data-id="${s.id}" aria-selected="${S.synSel===s.id}"><b>${s.name}</b><small>제공 ${s.prov.length+s.pets.length} · 수혜 ${s.recv.length}</small></button>`).join('');
-  return `<section class="page-head"><span class="eyebrow">시너지</span><h1>시너지 7종</h1><p class="lede">제공자(쿠키·펫)와 수혜 쿠키가 한 팀에 함께 들어갈 때 활성화됩니다.</p></section>
+  const tabs=D.syn.map(s=>`<button type="button" class="syn-tab" data-act="syn-tab" data-id="${s.id}" aria-selected="${S.synSel===s.id}"><b>${s.name}</b><small>주는 쿠키·펫 ${s.prov.length+s.pets.length} · 받는 쿠키 ${s.recv.length}</small></button>`).join('');
+  return `<section class="page-head"><span class="eyebrow">시너지</span><h1>시너지 7종</h1><p class="lede">시너지를 주는 쿠키·펫과 받는 쿠키가 한 팀에 함께 있을 때 활성화됩니다.</p></section>
   <div class="syn-tabs" role="tablist">${tabs}</div><div class="card" style="margin-top:12px" id="syn-detail"></div><div class="card" style="margin-top:16px" id="syn-mx"></div>`;
  },
  mount(){this.draw();},
@@ -3523,7 +3509,7 @@ function gainOf(c,a){let g=0;a.syns.forEach(x=>{if(c.prov.has(x.s.id)&&x.needP)g
 function petGain(p,a){if(!p.syn)return 0;const x=a.syns.find(y=>y.s.id===p.syn);return x&&x.needP?x.rv.length:0;}
 function suggestions(a){
  const inC=new Set(S.team.c),inP=new Set(S.team.p),out=[];
- if(S.team.c.length<12)D.cookies.forEach(c=>{if(inC.has(c.idx))return;const g=gainOf(c,a);if(!g)return;const why=[];a.syns.forEach(x=>{if(c.prov.has(x.s.id)&&x.needP)why.push(`${x.s.name} 켜짐 (${x.rv.length}명)`);else if(c.recv.has(x.s.id)&&x.active)why.push(`${x.s.name} 수혜 추가`);});out.push({t:'c',it:c,g,why:why.join(' · ')});});
+ if(S.team.c.length<12)D.cookies.forEach(c=>{if(inC.has(c.idx))return;const g=gainOf(c,a);if(!g)return;const why=[];a.syns.forEach(x=>{if(c.prov.has(x.s.id)&&x.needP)why.push(`${x.s.name} 켜짐 (${x.rv.length}명)`);else if(c.recv.has(x.s.id)&&x.active)why.push(`${x.s.name} 받는 쿠키 추가`);});out.push({t:'c',it:c,g,why:why.join(' · ')});});
  if(S.team.p.length<3)D.pets.forEach(p=>{if(inP.has(p.idx))return;const g=petGain(p,a);if(!g)return;out.push({t:'p',it:p,g,why:`${D.synById[p.syn].name} 켜짐 (${g}명)`});});
  return out.sort((x,y)=>y.g-x.g||RK[y.it.rarity]-RK[x.it.rarity]).slice(0,5);
 }
@@ -3535,12 +3521,12 @@ function renderSlots(){
 function renderPicker(a){
  const isC=S.bTab==='c',mt=matcher(S.bq);
  if(isC){
-  let list=D.cookies.filter(c=>(!S.bown||OWN.c.has(c.slug))&&(!S.br.size||S.br.has(c.rarity))&&(!S.be.size||S.be.has(c.el))&&(!S.bro.size||S.bro.has(c.role))&&mt(c));
+  let list=D.cookies.filter(c=>(!S.br.size||S.br.has(c.rarity))&&(!S.be.size||S.be.has(c.el))&&(!S.bro.size||S.bro.has(c.role))&&mt(c));
   const gMap=new Map(list.map(c=>[c.idx,gainOf(c,a)]));
   list.sort((x,y)=>S.bsort==='name'?x.name.localeCompare(y.name,'ko'):S.bsort==='rar'?(RK[y.rarity]-RK[x.rarity]):((gMap.get(y.idx)-gMap.get(x.idx))||RK[y.rarity]-RK[x.rarity]));
   $('#b-pick').innerHTML=list.length?list.map(c=>{const on=S.team.c.includes(c.idx),g=gMap.get(c.idx);return `<button type="button" class="pick" data-act="pick" data-t="c" data-i="${c.idx}" aria-pressed="${on}">${avatar(c,40,'sm')}<span class="pk"><b>${esc(c.name)}</b><span class="row">${rarBadge(c.rarity)}${elBadge(c.el)}</span><small>${synTags(c)||'시너지 없음'}</small></span>${on?`<span class="pk-on">${IC.check}</span>`:(g?`<span class="pk-g">+${g}</span>`:'')}</button>`;}).join(''):'<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 쿠키가 없어요</b></div>';
  }else{
-  let list=D.pets.filter(p=>(!S.bown||OWN.p.has(p.slug))&&(!S.br.size||S.br.has(p.rarity))&&mt(p));
+  let list=D.pets.filter(p=>(!S.br.size||S.br.has(p.rarity))&&mt(p));
   list.sort((x,y)=>RK[y.rarity]-RK[x.rarity]||x.idx-y.idx);
   $('#b-pick').innerHTML=list.length?list.map(p=>{const on=S.team.p.includes(p.idx),g=petGain(p,a);return `<button type="button" class="pick" data-act="pick" data-t="p" data-i="${p.idx}" aria-pressed="${on}">${petAvatar(p,40,'sm')}<span class="pk"><b>${esc(p.name)}</b><span class="row">${rarBadge(p.rarity)}${p.syn?`<span class="pill acc">${D.synById[p.syn].name}</span>`:''}</span><small>${esc(p.eq||'—')}</small></span>${on?`<span class="pk-on">${IC.check}</span>`:(g?`<span class="pk-g">+${g}</span>`:'')}</button>`;}).join(''):'<div class="empty" style="grid-column:1/-1"><b>조건에 맞는 펫이 없어요</b></div>';
  }
@@ -3548,10 +3534,10 @@ function renderPicker(a){
 function renderAnalysis(a){
  const srows=a.syns.map(x=>{
   const cls=x.active?'ok':(x.needP||x.needR?'need':'none');
-  const st=x.active?`<span class="pill ok">활성 · 수혜 ${x.rv.length}명</span>`:x.needP?`<span class="pill warn">제공자 필요 (수혜 ${x.rv.length}명 대기)</span>`:x.needR?'<span class="pill warn">수혜 쿠키 필요</span>':'<span class="pill">미편성</span>';
+  const st=x.active?`<span class="pill ok">활성 · 받는 쿠키 ${x.rv.length}명</span>`:x.needP?`<span class="pill warn">주는 쿠키·펫 필요 (받는 쿠키 ${x.rv.length}명 대기)</span>`:x.needR?'<span class="pill warn">받는 쿠키 필요</span>':'<span class="pill">미편성</span>';
   const pN=[...x.cp.map(c=>`<span class="nm" style="--c:var(--${c.el})">${esc(c.name)}</span>`),...x.pp.map(p=>`<span class="nm pet">${esc(p.name)}</span>`)].join('')||'<span class="nm dim">없음</span>';
   const rN=x.rv.map(c=>`<span class="nm${x.active?'':' dim'}" style="--c:var(--${c.el})">${esc(c.name)}</span>`).join('')||'<span class="nm dim">없음</span>';
-  return `<div class="srow ${cls}"><div class="sr-h"><b>${x.s.name}</b>${st}</div>${cls==='none'?'':`<div class="sr-b"><span class="lab">제공</span><div class="nms">${pN}</div><span class="lab">수혜</span><div class="nms">${rN}</div></div>`}</div>`;
+  return `<div class="srow ${cls}"><div class="sr-h"><b>${x.s.name}</b>${st}</div>${cls==='none'?'':`<div class="sr-b"><span class="lab">주는 쿠키·펫</span><div class="nms">${pN}</div><span class="lab">받는 쿠키</span><div class="nms">${rN}</div></div>`}</div>`;
  }).join('');
  const tot=Math.max(1,a.cs.length);
  const elBars=Object.keys(EL).map(e=>`<div class="bar"><span>${EL[e].ko}</span><i><u style="width:${Math.round(a.els[e]/tot*100)}%;--c:var(--${e})"></u></i><span>${a.els[e]}</span></div>`).join('');
@@ -3564,8 +3550,8 @@ function renderAnalysis(a){
  </div>`;
 }
 function recommend(o){
- const poolC=(o.ownOnly?D.cookies.filter(c=>OWN.c.has(c.slug)):D.cookies).filter(c=>!o.el||c.el===o.el);
- const poolP=o.ownOnly?D.pets.filter(p=>OWN.p.has(p.slug)):D.pets;
+ const poolC=D.cookies.filter(c=>!o.el||c.el===o.el);
+ const poolP=D.pets;
  const base=c=>RK[c.rarity]*4+(o.goal==='boss'&&c.role==='ranged'?3:0)+(o.goal==='stage'&&c.role==='charge'?3:0)+(c.role==='support'?2:0);
  const score=(cs,ps)=>{let sc=0;D.syn.forEach(s=>{const hp=cs.some(c=>c.prov.has(s.id))||ps.some(p=>p.syn===s.id);const rv=cs.filter(c=>c.recv.has(s.id)).length;if(hp&&rv)sc+=14+rv*7;});cs.forEach(c=>{sc+=base(c);});const roles=new Set(cs.map(c=>c.role));sc+=roles.size*5;return sc;};
  const cands=[...poolC].sort((a,b)=>base(b)-base(a)).slice(0,30);
@@ -3594,14 +3580,12 @@ V.builder={
      <div class="rec-opts">
       <label>목적<select class="sel" id="rec-goal"><option value="all">범용 (스테이지·일일던전)</option><option value="stage">광역 스테이지 등반</option><option value="boss">보스·길드 토벌전 극딜</option></select></label>
       <label>원소 집중<select class="sel" id="rec-el"><option value="">혼합 원소</option>${Object.keys(EL).map(e=>`<option value="${e}">${EL[e].ko} 원소 중심</option>`).join('')}</select></label>
-      <label class="chk"><input type="checkbox" id="rec-own"> 보유한 쿠키·펫만</label>
       <button type="button" class="btn pri" data-act="rec">추천 조합 생성</button>
      </div>
     </section>
     <section class="card">
      <div class="card-h"><h2>쿠키 · 펫 선택</h2><div class="seg" role="tablist"><button type="button" role="tab" data-act="b-tab" data-tab="c" aria-selected="true">쿠키 (${D.cookies.length})</button><button type="button" role="tab" data-act="b-tab" data-tab="p" aria-selected="false">펫 (${D.pets.length})</button></div></div>
      <div class="f-top"><div class="search">${IC.search}<input class="inp" id="b-q" type="search" value="${esc(S.bq)}" placeholder="이름·초성·시너지 검색" data-inp="sv" data-key="bq" data-re="builder"></div>
-     <label class="chk" style="flex:none"><input type="checkbox" id="b-own" data-chg="b-own"${S.bown?' checked':''}> 보유만</label>
      <select class="sel" data-chg="sel" data-key="bsort" data-re="builder">${opt('gain','시너지 도움 순',S.bsort)}${opt('rar','등급 순',S.bsort)}${opt('name','이름 순',S.bsort)}</select></div>
      <div class="f-row"><span class="f-label">등급</span><div class="chips">${rar}</div></div>
      <div class="f-row" id="b-el-row"><span class="f-label">원소</span><div class="chips">${els}</div></div>
@@ -3628,10 +3612,7 @@ ACT['b-tab']=t=>{S.bTab=t.dataset.tab;V.builder.draw();};
 ACT['b-clear']=()=>{S.team={c:[],p:[]};teamSave();V.builder.draw();};
 ACT['b-copy']=async()=>{const ok=await copyText(teamCode(S.team));toast(ok?'라인업 코드를 복사했어요':'복사 실패');};
 ACT['b-load']=()=>{const p=parseCode($('#b-code').value);if(!p){toast('인식할 수 없는 코드예요');return;}S.team=p;teamSave();V.builder.draw();toast(`쿠키 ${p.c.length}명 · 펫 ${p.p.length}마리 불러왔어요`);};
-ACT.rec=()=>{const res=recommend({goal:$('#rec-goal').value,el:$('#rec-el').value,ownOnly:$('#rec-own').checked});if(!res.c.length){toast('조건에 맞는 쿠키가 부족해요');return;}S.team=res;teamSave();V.builder.draw();toast('추천 조합을 라인업에 적용했어요!');};
-CHG['b-own']=t=>{S.bown=t.checked;V.builder.draw();};
-
-
+ACT.rec=()=>{const res=recommend({goal:$('#rec-goal').value,el:$('#rec-el').value});if(!res.c.length){toast('조건에 맞는 쿠키가 부족해요');return;}S.team=res;teamSave();V.builder.draw();toast('추천 조합을 라인업에 적용했어요!');};
 /* ================= GROWTH CENTER & VERIFIED CALCULATORS ================= */
 const DAILY_ITEMS=[
  ['autohunt','오토 헌트 보상 확인','누적된 오프라인 보상을 확인하고 수령하세요.'],
@@ -4241,13 +4222,9 @@ function runClashCalc(){
 }
 V.content={
  html(){
-  return `<section class="page-head"><span class="eyebrow">가이드</span><h1>원소 상성 · 부스러기 쟁탈전 · 콘텐츠 12종</h1><p class="lede">5원소 상성 구조, v1.7 부스러기 쟁탈전 정찰·포탈 계산기, 전체 게임 모드를 정리했습니다.</p></section>
-  <div class="grid2">
-   <article class="card"><div class="card-h"><h2>5원소 상성 체계</h2></div>
-    <p style="font-size:14px;margin-bottom:10px"><b>불 → 풀 → 물 → 불</b> 순환 상성이며, <b>빛 ↔ 어둠</b>은 서로 유리한 상호 상성입니다.</p>
-    <div class="stack"><div class="pathg">${elBadge('fire')} 불 원소 → ${elBadge('grass')} 풀 원소에 강함</div><div class="pathg">${elBadge('grass')} 풀 원소 → ${elBadge('water')} 물 원소에 강함</div><div class="pathg">${elBadge('water')} 물 원소 → ${elBadge('fire')} 불 원소에 강함</div><div class="pathg">${elBadge('light')} 빛 원소 ↔ ${elBadge('dark')} 어둠 원소 (상호 상성)</div></div>
-   </article>
-   <article class="card"><div class="card-h"><h2>부스러기 쟁탈전 정찰 · 포탈 계산기</h2><span class="pill acc">v1.7</span></div>
+  return `<section class="page-head"><span class="eyebrow">계산기</span><h1>부스러기 쟁탈전 계산기</h1><p class="lede">정찰 거리와 포탈 보상 누적 상태를 간편하게 계산합니다.</p></section>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr)">
+   <article class="card"><div class="card-h"><h2>정찰 · 포탈 계산기</h2><span class="pill acc">v1.7</span></div>
     <p class="fine" style="margin-bottom:10px">퀘스트 100(3-30) 해금 · 무료 공격 10회/일 · 포탈 최대 12시간 누적 · 승급 실패 시 지역 포인트 -50%</p>
     <div class="calc">
      <div class="field"><label for="cc-dist">정찰 거리 (m)</label><input class="inp-n" id="cc-dist" type="number" value="550" step="50" data-inp="cc-calc"></div>
@@ -4257,7 +4234,7 @@ V.content={
     <p class="fine" style="margin-top:10px"><b>미반영 스탯:</b> ${D.clashNot.join(', ')}</p>
    </article>
   </div>
-  <section class="sect"><div class="sect-h"><h2>콘텐츠 12종 요약</h2></div><div class="modes">${D.modes.map(m=>`<article class="mode"><div class="mh"><b>${esc(m.name)}</b><span class="pill">${m.since}</span></div><p>${esc(m.text)}</p></article>`).join('')}</div></section>`;
+  `;
  },
  mount(){runClashCalc();}
 };
@@ -4394,8 +4371,6 @@ SUB['moderation-ban']=async form=>{
 ACT.close=()=>closeDrawer();
 ACT.theme=()=>{const cur=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=cur;store.set('theme',cur);};
 ACT.chip=t=>{const s=S[t.dataset.set];if(!s)return;const v=t.dataset.v;if(s.has(v))s.delete(v);else s.add(v);syncChips();redraw(t.dataset.re);};
-ACT.own=t=>{const ty=t.dataset.t,k=t.dataset.k;if(OWN[ty].has(k))OWN[ty].delete(k);else OWN[ty].add(k);ownSave();redraw(S.view);if(S.detail)syncDrawer();};
-
 INP.sv=t=>{S[t.dataset.key]=t.value;redraw(t.dataset.re);};
 CHG.sel=t=>{S[t.dataset.key]=t.value;redraw(t.dataset.re);};
 
@@ -4434,7 +4409,7 @@ const NAV=[
  ['grow','성장·계산기'],
  ['gacha','가챠'],
  ['coupons','쿠폰'],
- ['content','콘텐츠'],
+ ['content','쟁탈전 계산기'],
  ['updates','업데이트'],
  ['about','안내']
 ];
