@@ -2674,7 +2674,7 @@ function openGalleryPost(id,incView=true){
   </div>
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <span class="fine">이 글 순 추천수: <b>${p.likes-p.dislikes}</b> · ${u?`<b>${esc(u.nick)}</b>님 계정으로 이 글당 1회 투표 가능 (재클릭 시 취소)`:`<a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 이 글에 추천 가능`}</span>
-   ${u&&(p.ownerUid===u.id||DB.canModerateOwner(p.ownerUid))?`<span class="row" style="gap:6px"><button type="button" class="btn xs" data-act="edit-post" data-t="g" data-id="${p.id}" ${p.ownerUid!==u.id?'disabled':''}>수정</button><button type="button" class="btn xs ghost" data-act="del-post" data-t="g" data-id="${p.id}">${p.ownerUid===u.id?'글 삭제':AUTH.isAdmin()?'관리자 삭제':'운영자 삭제'}</button></span>`:''}
+   ${u&&(p.ownerUid===u.id||DB.canModerateOwner(p.ownerUid))?`<span class="row" style="gap:6px">${p.ownerUid===u.id?`<button type="button" class="btn xs" data-act="edit-post" data-t="g" data-id="${p.id}">수정</button>`:''}<button type="button" class="btn xs ghost" data-act="del-post" data-t="g" data-id="${p.id}">${p.ownerUid===u.id?'글 삭제':AUTH.isAdmin()?'관리자 삭제':'운영자 삭제'}</button></span>`:''}
   </div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h3 style="margin-bottom:8px">댓글 ${cmts.length}개</h3>
@@ -2735,6 +2735,34 @@ function renderDraftImgs(){
  box.innerHTML=S.draftImgs.map((src,i)=>`<div class="img-prev"><img src="${esc(safeImageSrc(src))}" alt=""><button type="button" data-act="gal-rm-img" data-i="${i}">✕</button></div>`).join('');
 }
 
+function openPostEditor(type,id){
+ const user=AUTH.user(),list=type==='g'?DB.gallery:DB.decks,post=list.find(x=>x.id===id);
+ if(!user||!post||post.ownerUid!==user.id){toast('본인이 작성한 글만 수정할 수 있어요.');return;}
+ if(AUTH.isBanned()){toast('계정이 정지되어 글을 수정할 수 없어요.');return;}
+ S.draftImgs=Array.isArray(post.images)?[...post.images]:[];
+ const categoryOptions=GAL_CATS.filter(x=>x!=='전체').map(x=>'<option value="'+esc(x)+'"'+(x===post.cat?' selected':'')+'>'+esc(x)+'</option>').join('');
+ openModal('<div class="card-h"><h2>게시글 수정</h2><button type="button" class="dr-x" style="position:static" data-act="modal-close">'+IC.close+'</button></div>'+
+  '<form class="stack" data-sub="edit-post" data-t="'+type+'" data-id="'+esc(id)+'">'+
+  (type==='g'?'<div class="field"><label for="edit-cat">카테고리</label><select class="sel" name="cat" id="edit-cat">'+categoryOptions+'</select></div>':'')+
+  '<input class="inp-n" name="title" value="'+esc(post.title)+'" placeholder="제목" required maxlength="80">'+
+  '<textarea class="ta" name="body" placeholder="내용" required maxlength="5000">'+esc(post.body)+'</textarea>'+
+  '<div><label class="btn sm">'+IC.img+' 사진 추가<input type="file" accept="image/*" multiple hidden data-chg="gal-files"></label><div class="img-previews" id="gal-prev"></div></div>'+
+  '<div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="modal-close">취소</button><button type="submit" class="btn pri">수정 저장</button></div></form>');
+ renderDraftImgs();
+}
+ACT['edit-post']=t=>openPostEditor(t.dataset.t,t.dataset.id);
+SUB['edit-post']=async form=>{
+ const type=form.dataset.t,id=form.dataset.id,user=AUTH.user();
+ if(!user){toast('로그인이 필요해요.');return;}
+ const post=(type==='g'?DB.gallery:DB.decks).find(x=>x.id===id);
+ if(!post||post.ownerUid!==user.id){toast('본인이 작성한 글만 수정할 수 있어요.');return;}
+ try{
+  await DB.updatePost(type,id,{title:form.elements.title.value,body:form.elements.body.value,cat:type==='g'?form.elements.cat.value:post.cat,images:[...S.draftImgs]});
+  if(type==='g')openGalleryPost(id,false);else openDeckPost(id,false);
+  toast('게시글을 수정했어요.');
+ }catch(error){toast(error.message||'게시글을 수정하지 못했어요.');}
+};
+
 SUB['new-gal']=async f=>{
  const user=AUTH.user();if(!user){toast('로그인이 필요해요.');openAuthModal('login');return;}
  if(AUTH.isBanned()){toast('계정이 일시 정지되어 글을 작성할 수 없어요.');return;}
@@ -2788,7 +2816,7 @@ V.gallery={
       <span class="vote-pill up">${IC.thumbUp} ${fmt(p.likes)}</span>
       <span class="vote-pill dn">${IC.thumbDown} ${fmt(p.dislikes)}</span>
       <span class="vote-pill">${IC.chat} ${(p.comments||[]).length}</span>
-      ${AUTH.user()&&(p.ownerUid===AUTH.user().id||DB.canModerateOwner(p.ownerUid))?`<button type="button" class="btn xs bad" data-act="del-post" data-t="g" data-id="${p.id}" aria-label="게시글 삭제">${p.ownerUid===AUTH.user().id?'삭제':'관리자 삭제'}</button>`:''}
+      ${AUTH.user()&&(p.ownerUid===AUTH.user().id||DB.canModerateOwner(p.ownerUid))?`<span class="row" style="gap:5px">${p.ownerUid===AUTH.user().id?`<button type="button" class="btn xs" data-act="edit-post" data-t="g" data-id="${p.id}">수정</button>`:''}<button type="button" class="btn xs bad" data-act="del-post" data-t="g" data-id="${p.id}" aria-label="게시글 삭제">삭제</button></span>`:''}
      </div>
     </div>
    </article>
@@ -2832,7 +2860,7 @@ function openDeckPost(id,incView=true){
   </div>
   <div class="row" style="justify-content:space-between;margin-bottom:14px">
    <span class="fine">이 덱 순 추천수: <b>${d.likes-d.dislikes}</b> · ${u?`<b>${esc(u.nick)}</b>님 계정으로 덱당 1회 투표 가능`:`<a href="#" data-act="auth-open" data-tab="login">로그인</a> 후 추천 가능`}</span>
-   ${u&&(d.ownerUid===u.id||DB.canModerateOwner(d.ownerUid))?`<span class="row" style="gap:6px"><button type="button" class="btn xs" data-act="edit-post" data-t="d" data-id="${d.id}" ${d.ownerUid!==u.id?'disabled':''}>수정</button><button type="button" class="btn xs ghost" data-act="del-post" data-t="d" data-id="${d.id}">${d.ownerUid===u.id?'덱 글 삭제':AUTH.isAdmin()?'관리자 삭제':'운영자 삭제'}</button></span>`:''}
+   ${u&&(d.ownerUid===u.id||DB.canModerateOwner(d.ownerUid))?`<span class="row" style="gap:6px">${d.ownerUid===u.id?`<button type="button" class="btn xs" data-act="edit-post" data-t="d" data-id="${d.id}">수정</button>`:''}<button type="button" class="btn xs ghost" data-act="del-post" data-t="d" data-id="${d.id}">${d.ownerUid===u.id?'덱 글 삭제':AUTH.isAdmin()?'관리자 삭제':'운영자 삭제'}</button></span>`:''}
   </div>
   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
   <h3 style="margin-bottom:8px">댓글 ${cmts.length}개</h3>
@@ -3038,7 +3066,7 @@ V.decks={
       <span class="vote-pill up">${IC.thumbUp} ${fmt(d.likes)}</span>
       <span class="vote-pill dn">${IC.thumbDown} ${fmt(d.dislikes)}</span>
       <span class="vote-pill">${IC.chat} ${(d.comments||[]).length}</span>
-      ${AUTH.user()&&(d.ownerUid===AUTH.user().id||DB.canModerateOwner(d.ownerUid))?`<button type="button" class="btn xs bad" data-act="del-post" data-t="d" data-id="${d.id}" aria-label="덱 게시글 삭제">${d.ownerUid===AUTH.user().id?'삭제':'운영자 삭제'}</button>`:''}
+      ${AUTH.user()&&(d.ownerUid===AUTH.user().id||DB.canModerateOwner(d.ownerUid))?`<span class="row" style="gap:5px">${d.ownerUid===AUTH.user().id?`<button type="button" class="btn xs" data-act="edit-post" data-t="d" data-id="${d.id}">수정</button>`:''}<button type="button" class="btn xs bad" data-act="del-post" data-t="d" data-id="${d.id}" aria-label="덱 게시글 삭제">삭제</button></span>`:''}
      </div>
     </div>
    </article>`;
