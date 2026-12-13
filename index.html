@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="canonical" href="https://crumble-note.vercel.app/">
-<meta property="og:type" content="website"><meta property="og:title" content="크럼블 노트 - 쿠키런 크럼블 도감·갤러리·덱 공유·계산기"><meta property="og:description" content="쿠키런: 크럼블 비공식 팬 사이트 — 쿠키·펫 완전 도감, 스킬 계수 계산기, 커뮤니티 갤러리, 콘텐츠별 덱 공유, 시너지 빌더, 쿠폰 모음"><meta property="og:url" content="https://crumble-note.vercel.app/">
+<meta property="og:type" content="website"><meta property="og:title" content="크럼블 노트 - 쿠키런 크럼블 도감·갤러리·덱 공유·계산기"><meta property="og:description" content="쿠키런: 크럼블 비공식 팬 사이트 — 쿠키·펫 도감, 슈가룬 세공·플레이트 강화·스테이지 필요 전투력 계산기, 갤러리, 덱 공유, 시너지 빌더"><meta property="og:url" content="https://crumble-note.vercel.app/">
 <style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 /* Auth & Community Enhancements */
 .auth-box{display:flex;align-items:center;gap:6px;margin-left:auto}
@@ -22,7 +22,7 @@
 .dps-row:last-child{border-bottom:0}
 </style>
 <title>크럼블 노트 - 쿠키런 크럼블 도감·갤러리·덱 공유·계산기</title>
-<meta name="description" content="쿠키런: 크럼블 비공식 팬 도감 — 쿠키·펫 도감, 스킬 계수, 갤러리, 덱 공유, 시너지 빌더, 가챠·전투력 계산기, 쿠폰 모음">
+<meta name="description" content="쿠키런: 크럼블 비공식 팬 도감 — 쿠키·펫 도감, 슈가룬 세공, 플레이트 강화, 스테이지 필요 전투력 계산기, 갤러리, 덱 공유">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -3030,80 +3030,6 @@ const DAILY_ITEMS=[
  ['shop','무료 상점 보상 확인','상점의 일일 무료 항목을 확인하세요.']
 ];
 function todayKey(){const d=new Date(Date.now()+KST);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;}
-function growthVal(id){
- const el=$('#'+id);
- if(!el)return 0;
- const n=Number(el.value);
- return Number.isFinite(n)?n:0;
-}
-function runGrowthStats(){
- const finalAtk=Math.max(0,growthVal('gs-final-atk'));
- const coefficient=Math.max(0,growthVal('gs-coeff'));
- const hits=Math.max(1,Math.floor(growthVal('gs-hits')||1));
- const totalCoefficient=coefficient*hits;
- const rawDamage=Math.floor(finalAtk*totalCoefficient/100);
- const out=$('#gs-results');if(!out)return;
- out.innerHTML=`
-  <div class="kpis">
-   <div class="kpi"><b>${fmt(totalCoefficient)}%</b><span>입력한 총 계수 (타격 합산)</span></div>
-   <div class="kpi"><b>${fmt(rawDamage)}</b><span>방어 적용 전 예상 수치</span></div>
-  </div>
-  <p class="fine" style="margin-top:10px">계산식: 표시 공격력 × (타격당 계수 × 타격 수) ÷ 100. 게임 내 최종 피해량이 아니라 입력한 계수만 반영한 기준값입니다. 방어력, 피해감소, 치명타, 속성, 스킬증폭, 버프·시너지, 타격별 보정은 포함하지 않습니다.</p>`;
-}
-
-function optionalGrowthInt(id){
- const raw=$('#'+id)?.value;if(raw==null||String(raw).trim()==='')return null;
- const n=Number(raw);return Number.isFinite(n)?Math.max(0,Math.floor(n)):null;
-}
-function runResolveCalc(){
- const stage=Math.min(4000,Math.max(1,Math.floor(growthVal('rc-stage')||102)));
- const requested={atk:Math.max(0,Math.floor(growthVal('rc-atk-lv'))),def:Math.max(0,Math.floor(growthVal('rc-def-lv'))),hp:Math.max(0,Math.floor(growthVal('rc-hp-lv')))};
- const limits={atk:optionalGrowthInt('rc-atk-remaining'),def:optionalGrowthInt('rc-def-remaining'),hp:optionalGrowthInt('rc-hp-remaining')};
- const spent={atk:limits.atk===null?requested.atk:Math.min(requested.atk,limits.atk),def:limits.def===null?requested.def:Math.min(requested.def,limits.def),hp:limits.hp===null?requested.hp:Math.min(requested.hp,limits.hp)};
- const unitCost=Math.max(0,growthVal('rc-unit-cost')),unitAtkDef=stage>101?2:1,unitHp=stage>101?20:10;
- const totalLv=spent.atk+spent.def+spent.hp,totalCost=unitCost>0?totalLv*unitCost:null;
- const clamped=spent.atk!==requested.atk||spent.def!==requested.def||spent.hp!==requested.hp;
- const out=$('#rc-results');if(!out)return;
- out.innerHTML=`
-  <div class="kpis">
-   <div class="kpi"><b>+${fmt(spent.atk*unitAtkDef)}</b><span>공격력 증가</span></div>
-   <div class="kpi"><b>+${fmt(spent.def*unitAtkDef)}</b><span>방어력 증가</span></div>
-   <div class="kpi"><b>+${fmt(spent.hp*unitHp)}</b><span>체력 증가</span></div>
-   <div class="kpi"><b>${totalCost===null?'단가 입력 필요':fmt(totalCost)}</b><span>예상 코인 소모</span></div>
-  </div>
-  <p class="fine" style="margin-top:10px">Resolve ${stage}단계 기준 · 레벨당 공격력/방어력 +${unitAtkDef}, 체력 +${unitHp}. 입력 ${fmt(requested.atk+requested.def+requested.hp)}레벨 중 ${fmt(totalLv)}레벨 반영${clamped?' (슬롯 MAX 잔여량 초과분 제외)':''}.</p>
-  <p class="fine">한 단계 안에서는 세 슬롯의 레벨당 비용이 같습니다. 단계가 바뀌면 단가도 바뀌므로 다단계 총비용은 계산하지 않습니다. MAX 잔여량을 입력하지 않은 슬롯은 요청한 투자량을 그대로 사용합니다.</p>`;
-}
-
-
-function runCombatStatCalc(){
- const baseCd=Math.max(0,growthVal('cs-cooldown')),haste=Math.max(0,growthVal('cs-haste'));
- const cd=baseCd>0?baseCd*100/(100+haste):null;
- const effectiveCrit=Math.max(0,growthVal('cs-crit')-growthVal('cs-crit-res'));
- const guaranteed=Math.floor(effectiveCrit/100),extra=+(effectiveCrit-guaranteed*100).toFixed(1);
- const dr1=Math.min(100,Math.max(0,growthVal('cs-dr1')))/100,dr2=Math.min(100,Math.max(0,growthVal('cs-dr2')))/100;
- const combinedDr=dr1+dr2-dr1*dr2;
- const def=Math.max(0,growthVal('cs-target-def')),defMultiplier=1/(1+Math.log(1+def/500));
- const acc=Math.max(0,growthVal('cs-accuracy')),eva=Math.max(0,growthVal('cs-evasion'));
- const hit=eva>0?Math.min(1,Math.max(0,acc/eva+growthVal('cs-hit-bonus')/100-growthVal('cs-evasion-bonus')/100)):null;
- const focus=Math.max(0,growthVal('cs-focus')),resistance=Math.max(0,growthVal('cs-resistance'));
- const base=Math.min(100,Math.max(0,growthVal('cs-base-chance')))/100;
- const effect=resistance>0?Math.min(1,base*focus/resistance):null;
- const mine=$('#cs-my-el')?.value||'fire',enemy=$('#cs-enemy-el')?.value||'grass';
- const advantage=(mine==='fire'&&enemy==='grass')||(mine==='grass'&&enemy==='water')||(mine==='water'&&enemy==='fire')||(mine==='light'&&enemy==='dark')||(mine==='dark'&&enemy==='light');
- const out=$('#cs-results');if(!out)return;
- out.innerHTML=`
-  <div class="kpis">
-   <div class="kpi"><b>${cd===null?'—':cd.toFixed(2)+'초'}</b><span>가속 반영 쿨타임</span></div>
-   <div class="kpi"><b>${guaranteed}단계 + ${extra}%</b><span>치명 저항 차감 후</span></div>
-   <div class="kpi"><b>${(combinedDr*100).toFixed(2)}%</b><span>피해감소 합산</span></div>
-   <div class="kpi"><b>${(defMultiplier*100).toFixed(2)}%</b><span>적 방어 적용 배율</span></div>
-   <div class="kpi"><b>${hit===null?'회피값 입력 필요':(hit*100).toFixed(2)+'%'}</b><span>명중률 참고값</span></div>
-   <div class="kpi"><b>${effect===null?'저항값 입력 필요':(effect*100).toFixed(2)+'%'}</b><span>약화 효과 적용률 참고값</span></div>
-   <div class="kpi"><b>${advantage?'기본 +15% 우위':'기본 우위 없음'}</b><span>${EL[mine].ko} → ${EL[enemy].ko}</span></div>
-  </div>
-  <p class="fine" style="margin-top:10px">명중·집중은 가이드의 근사식입니다. 개별 스킬·펫·콘텐츠별 보정은 제외합니다. 속성 우위 +15% 외의 속성 피해 증가 옵션도 별도입니다.</p>`;
-}
 /* ================= NATIVE GROWTH CALCULATORS ================= */
 const RUNE_EFFECTS=[
  ["atk","공격력 증폭"],["def","방어력 증폭"],["hp","체력 증폭"],
@@ -3437,8 +3363,11 @@ ACT["gr-tab"]=function(t){S.grTab=t.dataset.v;V.grow.draw();};
 ACT["rune-calc"]=function(){runRuneCalculator();};
 ACT["plate-calc"]=function(){runPlateCalculator();};
 ACT["st-save"]=function(){
- try{const r=saveStageRecord();toast(r.stage+" 기준값을 저장했습니다.");V.grow.draw();}
- catch(e){toast(e.message||"저장하지 못했습니다.");}
+ try{
+  const r=saveStageRecord(),saved=$("#st-saved");
+  if(saved){saved.innerHTML=getStagePowerRecords().map(function(x){return '<option value="'+x.stage+'">'+x.stage+' · '+stagePowerText(x.powerG)+(x.base?' · 예시':' · 저장')+'</option>';}).join("");saved.value=r.stage;}
+  toast(r.stage+" 기준값을 저장했습니다.");renderStageLive();
+ }catch(e){toast(e.message||"저장하지 못했습니다.");}
 };
 ACT["st-reset"]=function(){
  $("#st-chapter").value=1;$("#st-number").value=1;$("#st-required").value=0.0000016;
@@ -3456,7 +3385,9 @@ ACT["st-load"]=function(){
 ACT["st-delete"]=function(){
  const key=$("#st-saved")&&$("#st-saved").value;if(!key||key==="1-1"){toast("기본 예시값은 삭제할 수 없습니다.");return;}
  const list=store.get("stage_power_data_v1",[]).filter(function(x){return x&&x.stage!==key;});
- store.set("stage_power_data_v1",list);toast(key+" 기록을 삭제했습니다.");V.grow.draw();
+ store.set("stage_power_data_v1",list);const saved=$("#st-saved");
+ if(saved){saved.innerHTML=getStagePowerRecords().map(function(x){return '<option value="'+x.stage+'">'+x.stage+' · '+stagePowerText(x.powerG)+(x.base?' · 예시':' · 저장')+'</option>';}).join("");}
+ toast(key+" 기록을 삭제했습니다.");
 };
 ACT["st-export"]=async function(){
  const ok=await copyText(stageImportExport());toast(ok?"스테이지 JSON 데이터를 복사했습니다.":"복사에 실패했습니다.");
