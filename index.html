@@ -3105,163 +3105,30 @@ function runCombatStatCalc(){
   <p class="fine" style="margin-top:10px">명중·집중은 가이드의 근사식입니다. 개별 스킬·펫·콘텐츠별 보정은 제외합니다. 속성 우위 +15% 외의 속성 피해 증가 옵션도 별도입니다.</p>`;
 }
 V.grow={
- html(arg){
-  if(arg&&['daily','own','counter','calc','dps','stats','plate'].includes(arg))S.grTab=arg;
-  return `<section class="page-head"><span class="eyebrow">성장</span><h1>성장 센터 · 계산 도구</h1><p class="lede">게임 내 표시 수치를 입력해 전투 스탯과 돌파력 증가량을 계산합니다. 검증되지 않은 DPS·강화 성공률은 임의로 산출하지 않습니다.</p></section>
-  <div class="seg" role="tablist" style="margin-bottom:16px">
-   <button type="button" role="tab" data-act="gr-tab" data-v="daily" aria-selected="${S.grTab==='daily'}">오늘 할 일</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="dps" aria-selected="${S.grTab==='dps'}">스킬 계수</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="stats" aria-selected="${S.grTab==='stats'}">전투 스탯 계산</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="calc" aria-selected="${S.grTab==='calc'}">돌파력 계산기</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="plate" aria-selected="${S.grTab==='plate'}">성장 도구 모음</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="counter" aria-selected="${S.grTab==='counter'}">원소 상성</button>
-   <button type="button" role="tab" data-act="gr-tab" data-v="own" aria-selected="${S.grTab==='own'}">내 보유 (${OWN.c.size+OWN.p.size})</button>
-  </div>
-  <div id="gr-body"></div>`;
+ html(){
+  return [
+   '<section class="page-head"><span class="eyebrow">계산기</span><h1>성장 계산기</h1><p class="lede">필요한 성장 계산기만 모았습니다. 각 도구는 원본 계산기에서 최신 입력값과 세부 설정을 사용할 수 있도록 새 창으로 연결됩니다.</p></section>',
+   '<div class="grid3">',
+    '<article class="card"><div class="card-h"><h2>슈가룬 세공 계산기</h2><span class="pill warn">자료 버전 1.6.102</span></div>',
+     '<p>목표 옵션과 최소 등급, 필요한 칸 수를 설정하고 룬결정 예산에 따른 목표 달성 확률과 평균 소모량을 확인합니다.</p>',
+     '<ul class="ul-plain" style="margin:12px 0"><li>목표 옵션·등급·칸 수 설정</li><li>이미 맞춘 칸과 유지 잠금 반영</li><li>연구·멤버십 할인 반영</li></ul>',
+     '<p class="fine" style="margin-bottom:12px">게임 1.8.002보다 낮은 도구 버전입니다. 최근 옵션 변경이 반영되지 않았을 수 있습니다.</p>',
+     '<a class="btn pri" href="https://alkapa.gg/crumble/rune-crafting" target="_blank" rel="noopener noreferrer">슈가룬 세공 계산기 열기 ↗</a></article>',
+    '<article class="card"><div class="card-h"><h2>플레이트 강화 계산기</h2><span class="pill warn">자료 버전 1.7.002</span></div>',
+     '<p>현재·목표 강화 단계와 천장 횟수, 보호 설정을 지정해 평균 초코강·시럽쇳물 소모량을 비교합니다.</p>',
+     '<ul class="ul-plain" style="margin:12px 0"><li>플레이트 종류와 강화 단계 설정</li><li>하락·박살 방지 및 복구 전략 비교</li><li>평균 시도·50%·90% 도달 비용 확인</li></ul>',
+     '<p class="fine" style="margin-bottom:12px">게임 1.8.002보다 낮은 도구 버전입니다. 계산 결과를 게임 내 수치와 대조하세요.</p>',
+     '<a class="btn pri" href="https://alkapa.gg/crumble/plating" target="_blank" rel="noopener noreferrer">플레이트 강화 계산기 열기 ↗</a></article>',
+    '<article class="card"><div class="card-h"><h2>스테이지 필요 전투력 계산기</h2><span class="pill ok">게임 1.8.002</span></div>',
+     '<p>목표 스테이지와 현재 팀 전투력을 입력해 필요한 전투력, 도전 가능 구간과 다음 목표를 확인합니다.</p>',
+     '<ul class="ul-plain" style="margin:12px 0"><li>챕터·스테이지별 필요 전투력</li><li>현재 전투력으로 도전 가능한 구간</li><li>필요 명중·집중 및 부족분 확인</li></ul>',
+     '<p class="fine" style="margin-bottom:12px">차원의 이면 시즌 6 반영 · 스테이지 자료 기준일 2026-12-03</p>',
+     '<a class="btn pri" href="https://alkapa.gg/crumble/stages" target="_blank" rel="noopener noreferrer">스테이지 필요 전투력 계산기 열기 ↗</a></article>',
+   '</div>',
+   '<div class="card" style="margin-top:14px"><p class="fine">자료 버전 안내: 슈가룬 세공·플레이트 강화 계산기는 표시된 도구 데이터 버전이 게임 1.8.002보다 낮습니다. 스테이지 계산기는 게임 1.8.002 기준이지만 스테이지 데이터는 2026-12-03 업데이트 기준입니다. 계산 결과는 비공식 자료이므로 중요한 강화·편성 판단 전 게임 내 수치와 확인하세요.</p></div>'
+  ].join('');
  },
- mount(){this.draw();},
- update(arg){if(arg)S.grTab=arg;this.draw();},
- draw(){
-  $$('[data-act="gr-tab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.grTab?'true':'false'));
-  const box=$('#gr-body');
-  if(S.grTab==='dps'){
-   box.innerHTML=`
-    <div class="card">
-     <div class="card-h"><h2>스킬 계수 계산기</h2><span class="pill">입력값 기반</span></div>
-     <p class="fine" style="margin-bottom:12px">쿠키 상세 화면의 표시 공격력과 스킬 설명에 적힌 계수를 입력하세요. 별도의 스킬 레벨은 없습니다.</p>
-     <div class="calc3">
-      <div class="field"><label for="gs-final-atk">게임 내 표시 공격력</label><input class="inp-n" id="gs-final-atk" type="number" min="0" step="1" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-coeff">타격 1회 계수 (%)</label><input class="inp-n" id="gs-coeff" type="number" min="0" step="0.1" value="0" data-inp="growth-stats"></div>
-      <div class="field"><label for="gs-hits">타격 횟수</label><input class="inp-n" id="gs-hits" type="number" min="1" step="1" value="1" data-inp="growth-stats"></div>
-     </div>
-     <div id="gs-results" style="margin-top:14px"></div>
-     <p class="fine" style="margin-top:10px">여러 타격의 계수가 서로 다르면 각 타격 계수를 더한 뒤 타격 수를 1로 입력하거나, 같은 계수의 타격에 한해 횟수를 사용하세요. 이 계산기는 단순 계수 비교용이며 실제 전투 DPS 계산기가 아닙니다.</p>
-    </div>
-    <div class="card" style="margin-top:14px">
-     <div class="card-h"><h2>스탯 용어</h2></div>
-     <p><b>공격력</b>은 피해와 일부 회복량의 기준입니다. <b>방어력</b>은 받는 피해를 줄이고, <b>치명 확률</b>은 치명타 발생 확률입니다. <b>치명 저항</b>은 적의 치명타 확률을 낮춥니다. <b>명중·회피</b>는 공격 적중에, <b>집중·저항</b>은 약화 효과 적용에 영향을 줍니다.</p>
-     <p class="fine" style="margin-top:8px">공식 스탯 계산식이 확인되지 않은 방어·치명·가속 수치는 임의의 공식으로 환산하지 않습니다. <a href="https://cookierun.wiki/w/Stats_(Crumble)" target="_blank" rel="noopener noreferrer">스탯 용어 참고</a></p>
-    </div>`;
-   runGrowthStats();return;
-  }
-  if(S.grTab==='stats'){
-   box.innerHTML=`
-    <div class="card">
-     <div class="card-h"><h2>전투 스탯 계산기</h2><span class="pill">커뮤니티 참고식</span></div>
-     <p class="fine" style="margin-bottom:12px">게임 내 표시값을 입력해 쿨타임·치명·피해감소·명중·집중을 계산합니다. 2026년 9월 16일 갱신된 전투 가이드 기준이며 스킬·펫·콘텐츠별 예외는 별도입니다.</p>
-     <h3>스킬 가속 · 치명</h3><div class="calc3">
-      <div class="field"><label for="cs-cooldown">스킬 기본 쿨타임 (초)</label><input class="inp-n" id="cs-cooldown" type="number" min="0" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-haste">스킬 가속</label><input class="inp-n" id="cs-haste" type="number" min="0" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-crit">내 치명 확률 (%)</label><input class="inp-n" id="cs-crit" type="number" min="0" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-crit-res">적 치명 저항 (%)</label><input class="inp-n" id="cs-crit-res" type="number" min="0" step="0.1" value="0" data-inp="combat-stats"></div>
-     </div>
-     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>방어 · 피해감소</h3><div class="calc3">
-      <div class="field"><label for="cs-target-def">적 방어력</label><input class="inp-n" id="cs-target-def" type="number" min="0" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-dr1">피해감소 1 (%)</label><input class="inp-n" id="cs-dr1" type="number" min="0" max="100" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-dr2">피해감소 2 (%)</label><input class="inp-n" id="cs-dr2" type="number" min="0" max="100" step="0.1" value="0" data-inp="combat-stats"></div>
-     </div>
-     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>명중 · 집중</h3><div class="calc3">
-      <div class="field"><label for="cs-accuracy">내 명중</label><input class="inp-n" id="cs-accuracy" type="number" min="0" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-evasion">적 회피</label><input class="inp-n" id="cs-evasion" type="number" min="0" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-hit-bonus">명중률 보정 (%)</label><input class="inp-n" id="cs-hit-bonus" type="number" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-evasion-bonus">적 회피율 보정 (%)</label><input class="inp-n" id="cs-evasion-bonus" type="number" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-focus">내 집중</label><input class="inp-n" id="cs-focus" type="number" min="0" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-resistance">적 저항</label><input class="inp-n" id="cs-resistance" type="number" min="0" step="0.1" value="0" data-inp="combat-stats"></div>
-      <div class="field"><label for="cs-base-chance">스킬 기본 효과 적용률 (%)</label><input class="inp-n" id="cs-base-chance" type="number" min="0" max="100" step="0.1" value="50" data-inp="combat-stats"></div>
-     </div>
-     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>원소 상성</h3><div class="calc3">
-      <div class="field"><label for="cs-my-el">내 쿠키 원소</label><select class="sel" id="cs-my-el" data-chg="combat-element">${Object.keys(EL).map(e=>`<option value="${e}"${e==='fire'?' selected':''}>${EL[e].ko}</option>`).join('')}</select></div>
-      <div class="field"><label for="cs-enemy-el">상대 원소</label><select class="sel" id="cs-enemy-el" data-chg="combat-element">${Object.keys(EL).map(e=>`<option value="${e}"${e==='grass'?' selected':''}>${EL[e].ko}</option>`).join('')}</select></div>
-     </div>
-     <div id="cs-results" style="margin-top:14px"></div>
-     <p class="fine" style="margin-top:10px"><a href="https://sanriocrumble.com/guides/stats" target="_blank" rel="noopener noreferrer">전투 스탯 가이드 확인</a> · 근사식 기반이며 실제 전투 피해량이나 클리어 확률을 보장하지 않습니다.</p>
-    </div>`;
-   runCombatStatCalc();return;
-  }
-  if(S.grTab==='calc'){
-   box.innerHTML=`
-    <div class="card">
-     <div class="card-h"><h2>돌파력 투자 계산기</h2><span class="pill acc">최대 4,000단계</span></div>
-     <p class="fine" style="margin-bottom:12px">현재 돌파력 단계와 각 슬롯의 남은 MAX 레벨을 입력하면, 투자 후 능력치 증가량과 예상 코인 소모를 계산합니다.</p>
-     <div class="calc3">
-      <div class="field"><label for="rc-stage">현재 돌파력 단계 (1~4,000)</label><input class="inp-n" id="rc-stage" type="number" min="1" max="4000" step="1" value="102" data-inp="resolve-calc"></div>
-      <div class="field"><label for="rc-unit-cost">현재 단계 레벨당 코인 비용</label><input class="inp-n" id="rc-unit-cost" type="number" min="0" step="1" placeholder="게임 화면의 비용 입력" data-inp="resolve-calc"></div>
-      <div class="field"><label for="rc-atk-lv">공격력 슬롯 투자 레벨</label><input class="inp-n" id="rc-atk-lv" type="number" min="0" step="1" value="0" data-inp="resolve-calc"></div>
-      <div class="field"><label for="rc-atk-remaining">공격력 슬롯 MAX까지 남은 레벨 (선택)</label><input class="inp-n" id="rc-atk-remaining" type="number" min="0" step="1" placeholder="게임 표시값" data-inp="resolve-calc"></div>
-      <div class="field"><label for="rc-def-lv">방어력 슬롯 투자 레벨</label><input class="inp-n" id="rc-def-lv" type="number" min="0" step="1" value="0" data-inp="resolve-calc"></div>
-      <div class="field"><label for="rc-def-remaining">방어력 슬롯 MAX까지 남은 레벨 (선택)</label><input class="inp-n" id="rc-def-remaining" type="number" min="0" step="1" placeholder="게임 표시값" data-inp="resolve-calc"></div>
-      <div class="field"><label for="rc-hp-lv">체력 슬롯 투자 레벨</label><input class="inp-n" id="rc-hp-lv" type="number" min="0" step="1" value="0" data-inp="resolve-calc"></div>
-      <div class="field"><label for="rc-hp-remaining">체력 슬롯 MAX까지 남은 레벨 (선택)</label><input class="inp-n" id="rc-hp-remaining" type="number" min="0" step="1" placeholder="게임 표시값" data-inp="resolve-calc"></div>
-     </div>
-     <div id="rc-results" style="margin-top:14px"></div>
-     <p class="fine" style="margin-top:10px">현재 단계가 101을 초과하면 레벨당 공격력 +2, 방어력 +2, 체력 +20이 적용됩니다. 101단계 이하 구간은 +1, +1, +10을 사용합니다. 남은 MAX 레벨을 입력하면 초과 투자분은 자동 제외합니다.</p>
-    </div>
-    <div class="card" style="margin-top:14px"><div class="card-h"><h2>돌파력 규칙 · 업데이트 이력</h2></div>
-     <p>공격력·방어력·체력 슬롯을 모두 MAX로 만들면 다음 단계가 열립니다. 각 슬롯의 MAX 레벨은 단계가 높아질수록 증가합니다. 세 슬롯은 같은 단계 안에서 레벨당 코인 비용이 같습니다.</p>
-     <p class="fine" style="margin-top:8px">2026년 8월 13일 Resolve Lv.101 초과 구간의 능력치 증가량 상향 · 12월 3일 상한 2,500단계 · 12월 8일 17:00 상한 4,000단계 확장. <a href="https://crumbles.fun/en/guides/breakthrough-basics" target="_blank" rel="noopener noreferrer">돌파력 가이드</a> · <a href="https://cookierun.wiki/w/Patch_Notes_(Crumble)/1.1" target="_blank" rel="noopener noreferrer">Lv.101 초과 구간 공지</a> · <a href="https://gall.dcinside.com/mgallery/board/view/?id=projectcc&amp;no=104648" target="_blank" rel="noopener noreferrer">4,000단계 확장 안내</a></p>
-    </div>`;
-   runResolveCalc();return;
-  }
-  if(S.grTab==='plate'){
-   box.innerHTML=`
-    <div class="card"><div class="card-h"><h2>외부 성장 계산기</h2><span class="pill">도구별 데이터 버전 표시</span></div>
-     <p class="fine" style="margin-bottom:12px">도구마다 표시된 게임 데이터 버전이 다릅니다. 1.8.002보다 낮은 버전의 도구는 최근 밸런스·옵션 변경이 반영되지 않았을 수 있으니, 결과를 인게임 표시와 대조하세요.</p>
-     <div class="stack">
-      <div><a class="btn" href="https://alkapa.gg/crumble/rune-crafting" target="_blank" rel="noopener noreferrer">슈가룬 세공 계산기 ↗</a><p class="fine" style="margin-top:4px">도구 표시 버전: 1.6.102 · 최신 게임 버전보다 낮음</p></div>
-      <div><a class="btn" href="https://alkapa.gg/crumble/plating" target="_blank" rel="noopener noreferrer">플레이트 강화 계산기 ↗</a><p class="fine" style="margin-top:4px">도구 표시 버전: 1.7.002 · 최신 게임 버전보다 낮음</p></div>
-      <div><a class="btn" href="https://alkapa.gg/crumble/coating" target="_blank" rel="noopener noreferrer">플레이트 코팅 비용 계산기 ↗</a><p class="fine" style="margin-top:4px">도구 표시 버전: 1.6.102 · 최신 게임 버전보다 낮음</p></div>
-      <div><a class="btn" href="https://alkapa.gg/crumble/stages" target="_blank" rel="noopener noreferrer">스테이지 필요 전투력 계산기 ↗</a><p class="fine" style="margin-top:4px">게임 데이터 버전: 1.8.002 · 스테이지 데이터 기준일 2026-12-03</p></div>
-     </div>
-    </div>
-    <div class="card" style="margin-top:14px"><div class="card-h"><h2>플레이트 강화 규칙</h2></div>
-     <p>대성공은 +2, 성공은 +1, 유지는 변화 없음입니다. 하락은 +10 이상에서 −1, 박살은 +15 이상에서 −2가 될 수 있습니다. 플레이트마다 천장 횟수가 따로 누적되고, 단계별 확정 횟수도 다릅니다. 강화에 성공하면 천장 횟수는 초기화됩니다.</p>
-     <p class="fine" style="margin-top:8px">외부 플레이트 도구에는 현재 단계·목표 단계·누적 천장·하락/박살 방지 설정이 있으므로, 고정 성공률로 계산하지 않고 해당 입력 항목을 사용하세요. 도구는 비공식 자료이므로 화면에 표시된 버전을 확인해야 합니다.</p>
-    </div>`;
-   return;
-  }
-  if(S.grTab==='daily'){
-   const tk=todayKey(),done=new Set(store.get('daily:'+tk,[]));
-   box.innerHTML=`<div class="card"><div class="card-h"><h2>${tk} 개인 일일 체크리스트</h2><span class="pill ok">${done.size}/${DAILY_ITEMS.length} 완료</span></div>
-    <p class="fine" style="margin-bottom:10px">수량·보상 시간이 바뀔 수 있어 고정 횟수는 적지 않았습니다. 완료 여부만 직접 체크하세요.</p>
-    <ul class="dls">${DAILY_ITEMS.map(x=>{const on=done.has(x[0]);return `<li class="dl${on?' on':''}"><label class="chk"><input type="checkbox" data-chg="daily" data-k="${x[0]}"${on?' checked':''}><span class="dl-t"><b>${x[1]}</b><small>${x[2]}</small></span></label></li>`;}).join('')}</ul></div>`;
-   return;
-  }
-  if(S.grTab==='counter'){
-   const beat={fire:'water',water:'grass',grass:'fire',light:'dark',dark:'light'}[S.enemy];
-   const good=D.cookies.filter(c=>c.el===beat).sort((a,b)=>(OWN.c.has(b.slug)?10:0)-(OWN.c.has(a.slug)?10:0)||RK[b.rarity]-RK[a.rarity]).slice(0,18);
-   box.innerHTML=`<div class="card"><div class="card-h"><h2>적 원소별 유리한 쿠키 찾기</h2></div>
-    <div class="chips" style="margin-bottom:14px">${Object.keys(EL).map(e=>`<button type="button" class="chip el-${e}" data-act="gr-el" data-v="${e}" aria-pressed="${S.enemy===e}">${IC[e]}적: ${EL[e].ko}</button>`).join('')}</div>
-    <div class="pathg"><b>${EL[S.enemy].ko} 원소 적</b> 상대로는 ${elBadge(beat)} 쿠키가 유리합니다. 빛과 어둠도 서로 유리합니다.</div>
-    <p class="fine" style="margin:8px 0 10px">표시는 원소 상성 방향만 안내합니다. 실제 피해 증가율은 장착 효과와 콘텐츠별 보정에 따라 달라질 수 있어 수치로 환산하지 않습니다.</p>
-    <div class="chiplist">${good.map(mchip).join('')}</div></div>`;
-   return;
-  }
-  const myC=D.cookies.filter(c=>OWN.c.has(c.slug)),myP=D.pets.filter(p=>OWN.p.has(p.slug));
-  box.innerHTML=`<div class="card"><div class="card-h"><h2>보유 현황 (${myC.length}/${D.cookies.length} 쿠키 · ${myP.length}/${D.pets.length} 펫)</h2><div class="row"><button type="button" class="btn sm" data-act="own-export">보유 백업 복사</button><button type="button" class="btn sm" data-act="own-import">복원</button></div></div>
-   <p class="fine" style="margin-bottom:12px">쿠키 도감이나 펫 도감에서 카드 왼쪽 위의 <b>+ 버튼</b>을 누르면 이 브라우저에 보유 여부가 저장됩니다.</p>
-   <h3>보유 쿠키 (${myC.length})</h3><div class="chiplist" style="margin:8px 0 16px">${myC.length?myC.map(mchip).join(''):'<span class="muted">아직 표시한 쿠키가 없어요.</span>'}</div>
-   <h3>보유 펫 (${myP.length})</h3><div class="chiplist" style="margin-top:8px">${myP.length?myP.map(pchip).join(''):'<span class="muted">아직 표시한 펫이 없어요.</span>'}</div></div>`;
- }
-};
-ACT['gr-tab']=t=>{S.grTab=t.dataset.v;V.grow.draw();};
-ACT['gr-el']=t=>{S.enemy=t.dataset.v;V.grow.draw();};
-INP['growth-stats']=()=>runGrowthStats();
-INP['combat-stats']=()=>runCombatStatCalc();
-INP['resolve-calc']=()=>runResolveCalc();
-CHG['growth-element']=()=>runGrowthStats();
-CHG['combat-element']=()=>runCombatStatCalc();
-CHG.daily=t=>{const tk=todayKey(),s=new Set(store.get('daily:'+tk,[]));if(t.checked)s.add(t.dataset.k);else s.delete(t.dataset.k);store.set('daily:'+tk,[...s]);V.grow.draw();};
-ACT['own-export']=async()=>{const ok=await copyText(JSON.stringify({c:[...OWN.c],p:[...OWN.p]}));toast(ok?'보유 데이터를 클립보드에 복사했어요':'복사 실패');};
-ACT['own-import']=()=>{
- const raw=prompt('복사해 둔 보유 JSON 데이터를 붙여넣으세요:');
- if(!raw)return;
- try{
-  const o=JSON.parse(raw);
-  if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('invalid');
-  if(Array.isArray(o.c))OWN.c=new Set(o.c.filter(x=>typeof x==='string'&&D.cookies.some(c=>c.slug===x)));
-  if(Array.isArray(o.p))OWN.p=new Set(o.p.filter(x=>typeof x==='string'&&D.pets.some(p=>p.slug===x)));
-  ownSave();V.grow.draw();toast('보유 현황을 복원했어요!');
- }catch(e){toast('올바른 보유 데이터 형식이 아니에요.');}
+ mount(){}
 };
 
 /* ================= GACHA ================= */
