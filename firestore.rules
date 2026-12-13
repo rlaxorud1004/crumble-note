@@ -29,9 +29,14 @@ service cloud.firestore {
     }
 
     function isBanned(uid) {
-      return exists(/databases/$(database)/documents/bans/$(uid))
-        && get(/databases/$(database)/documents/bans/$(uid)).data.expiresAt is timestamp
-        && get(/databases/$(database)/documents/bans/$(uid)).data.expiresAt > request.time;
+      let banPath = /databases/$(database)/documents/bans/$(uid);
+      return exists(banPath)
+        && (
+          ('permanent' in get(banPath).data
+            && get(banPath).data.permanent == true)
+          || (get(banPath).data.expiresAt is timestamp
+            && get(banPath).data.expiresAt > request.time)
+        );
     }
 
     function canModerateTarget(uid) {
@@ -47,7 +52,7 @@ service cloud.firestore {
 
     function validBan(uid) {
       return request.resource.data.keys().hasOnly([
-          'uid','username','nick','durationDays','reason','createdAt',
+          'uid','username','nick','durationDays','permanent','reason','createdAt',
           'expiresAt','issuedBy','issuedByName'
         ])
         && request.resource.data.uid == uid
@@ -55,23 +60,35 @@ service cloud.firestore {
         && request.resource.data.username.size() <= 16
         && request.resource.data.nick is string
         && request.resource.data.nick.size() <= 16
-        && request.resource.data.durationDays in [1, 2]
+        && request.resource.data.durationDays is int
+        && request.resource.data.permanent is bool
         && request.resource.data.reason is string
         && request.resource.data.reason.size() <= 300
         && request.resource.data.createdAt is int
-        && request.resource.data.expiresAt is timestamp
-        && request.resource.data.expiresAt > request.time
-        && (
-          (request.resource.data.durationDays == 1
-            && request.resource.data.expiresAt >= request.time + duration.value(1, 'd') - duration.value(5, 'm')
-            && request.resource.data.expiresAt <= request.time + duration.value(1, 'd') + duration.value(5, 'm'))
-          || (request.resource.data.durationDays == 2
-            && request.resource.data.expiresAt >= request.time + duration.value(2, 'd') - duration.value(5, 'm')
-            && request.resource.data.expiresAt <= request.time + duration.value(2, 'd') + duration.value(5, 'm'))
-        )
         && request.resource.data.issuedBy == request.auth.uid
         && request.resource.data.issuedByName is string
-        && request.resource.data.issuedByName.size() <= 16;
+        && request.resource.data.issuedByName.size() <= 16
+        && (
+          (request.resource.data.permanent == true
+            && request.resource.data.durationDays == 0
+            && request.resource.data.expiresAt == null)
+          || (request.resource.data.permanent == false
+            && request.resource.data.durationDays in [1, 2, 7]
+            && request.resource.data.expiresAt is timestamp
+            && request.resource.data.expiresAt > request.time
+            && (
+              (request.resource.data.durationDays == 1
+                && request.resource.data.expiresAt >= request.time + duration.value(1, 'd') - duration.value(5, 'm')
+                && request.resource.data.expiresAt <= request.time + duration.value(1, 'd') + duration.value(5, 'm'))
+              || (request.resource.data.durationDays == 2
+                && request.resource.data.expiresAt >= request.time + duration.value(2, 'd') - duration.value(5, 'm')
+                && request.resource.data.expiresAt <= request.time + duration.value(2, 'd') + duration.value(5, 'm'))
+              || (request.resource.data.durationDays == 7
+                && request.resource.data.expiresAt >= request.time + duration.value(7, 'd') - duration.value(5, 'm')
+                && request.resource.data.expiresAt <= request.time + duration.value(7, 'd') + duration.value(5, 'm'))
+            )
+          )
+        );
     }
 
     function validImages() {
