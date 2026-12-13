@@ -154,7 +154,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images','cat'])
           && validBasePost())
         || validViewIncrement();
-      allow delete: if owns(resource.data) || canModerateTarget(resource.data.ownerUid);
+      allow delete: if owns(resource.data) || isAdmin() || canModerateTarget(resource.data.ownerUid);
     }
 
     match /decks/{postId} {
@@ -190,7 +190,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','body','images'])
           && validBasePost())
         || validViewIncrement();
-      allow delete: if owns(resource.data) || canModerateTarget(resource.data.ownerUid);
+      allow delete: if owns(resource.data) || isAdmin() || canModerateTarget(resource.data.ownerUid);
     }
 
     match /comments/{commentId} {
@@ -215,7 +215,7 @@ service cloud.firestore {
         && request.resource.data.postType in ['g', 'd']
         && parentExists(request.resource.data.postType, request.resource.data.postId);
       allow update: if false;
-      allow delete: if owns(resource.data) || canModerateTarget(resource.data.ownerUid);
+      allow delete: if owns(resource.data) || isAdmin() || canModerateTarget(resource.data.ownerUid);
     }
 
     function validVote(postType, postId, targetType, targetId) {
