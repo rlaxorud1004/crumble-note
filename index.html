@@ -3165,7 +3165,7 @@ function runRuneCalculator(){
  }catch(e){out.innerHTML='<div class="pathg">'+esc(e.message||"입력값을 확인해 주세요.")+'</div>';}
 }
 function renderRuneTab(){
- return '<div class="card"><div class="card-h"><h2>슈가룬 세공 계산기</h2><span class="pill ok">공식 확률표 반영 · 2026-10-14</span></div><p class="fine" style="margin-bottom:12px">칸 수, 목표 옵션, 최소 등급, 이미 확보한 옵션을 입력하면 세공 횟수와 룬결정 소모량을 반복 시뮬레이션합니다. 목표 옵션은 확률이 낮은 순서로 자동 진행합니다.</p><div class="calc3"><div class="field"><label for="r-slots">전체 세공 칸 수</label><select class="sel" id="r-slots">'+grOptionList([[1,"1칸 · 1성"],[2,"2칸 · 2성"],[3,"3칸 · 4성"],[4,"4칸 · 6성"],[6,"6칸 · 8성"],[8,"8칸 · 10성"]],8)+'</select></div>'+grInput("r-other-lock","목표 외 잠금 칸 수",0,'min="0" max="8" step="1"')+grInput("r-budget","보유 룬결정 예산",0,'min="0" step="1"')+'</div><div class="stack" style="margin-top:14px">'+[0,1,2].map(runeGoalRow).join("")+'</div><div class="card" style="padding:12px;margin-top:14px;background:var(--surface-2)"><b>세공 할인</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input id="r-research7" type="checkbox"> 연구 7 할인 5%</label><label class="fine"><input id="r-research14" type="checkbox"> 연구 14 할인 5%</label><label class="fine"><input id="r-membership" type="checkbox"> 슈가코팅 멤버십 10%</label></div><p class="fine" style="margin-top:6px">잠금 칸 수별 기본 비용: 0~7칸 잠금 기준 20 / 40 / 80 / 120 / 180 / 240 / 300 / 400. 할인은 합산 최대 20%로 적용합니다.</p></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="rune-calc">세공 비용 계산하기</button></div><div id="rune-results" style="margin-top:14px"></div><p class="fine" style="margin-top:14px">확률 출처: <a href="https://cs-cookieruncrumble.devsisters.com/hc/ko/articles/60508500007449-%EC%8A%88%EA%B0%80%EB%A3%AC-%ED%94%8C%EB%A0%88%EC%9D%B4%ED%8A%B8-%EA%B0%95%ED%99%94-%ED%99%95%EB%A5%A0-%EC%A0%95%EB%B3%B4-%EC%95%88%EB%82%B4" target="_blank" rel="noopener noreferrer">데브시스터즈 공식 확률 안내 ↗</a>. 공식 표의 소수점 합계는 반올림으로 100%와 미세하게 다를 수 있어 시뮬레이션에서는 정규화합니다.</p></div>';
+ return '<div class="card"><div class="card-h"><h2>슈가룬 세공 계산기</h2><span class="pill ok">공식 확률표 반영 · 2026-10-14</span></div><p class="fine" style="margin-bottom:12px">칸 수, 목표 옵션, 최소 등급, 이미 확보한 옵션을 입력하면 세공 횟수와 룬결정 소모량을 반복 시뮬레이션합니다. 목표 옵션은 확률이 낮은 순서로 자동 진행합니다.</p><div class="calc3"><div class="field"><label for="r-slots">전체 세공 칸 수</label><select class="sel" id="r-slots">'+grOptionList([[1,"1칸 · 0성"],[2,"2칸 · 2성"],[3,"3칸 · 4성"],[4,"4칸 · 6성"],[6,"6칸 · 8성"],[8,"8칸 · 10성"]],8)+'</select></div>'+grInput("r-other-lock","목표 외 잠금 칸 수",0,'min="0" max="8" step="1"')+grInput("r-budget","보유 룬결정 예산",0,'min="0" step="1"')+'</div><div class="stack" style="margin-top:14px">'+[0,1,2].map(runeGoalRow).join("")+'</div><div class="card" style="padding:12px;margin-top:14px;background:var(--surface-2)"><b>세공 할인</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input id="r-research7" type="checkbox"> 연구 7 할인 5%</label><label class="fine"><input id="r-research14" type="checkbox"> 연구 14 할인 5%</label><label class="fine"><input id="r-membership" type="checkbox"> 슈가코팅 멤버십 10%</label></div><p class="fine" style="margin-top:6px">잠금 칸 수별 기본 비용: 0~7칸 잠금 기준 20 / 40 / 80 / 120 / 180 / 240 / 300 / 400. 할인은 합산 최대 20%로 적용합니다.</p></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="rune-calc">세공 비용 계산하기</button></div><div id="rune-results" style="margin-top:14px"></div><p class="fine" style="margin-top:14px">확률 출처: <a href="https://cs-cookieruncrumble.devsisters.com/hc/ko/articles/60508500007449-%EC%8A%88%EA%B0%80%EB%A3%AC-%ED%94%8C%EB%A0%88%EC%9D%B4%ED%8A%B8-%EA%B0%95%ED%99%94-%ED%99%95%EB%A5%A0-%EC%A0%95%EB%B3%B4-%EC%95%88%EB%82%B4" target="_blank" rel="noopener noreferrer">데브시스터즈 공식 확률 안내 ↗</a>. 공식 표의 소수점 합계는 반올림으로 100%와 미세하게 다를 수 있어 시뮬레이션에서는 정규화합니다.</p></div>';
 }
 const PLATE_RATES=[
  [0,0,0,90,10],[0,0,5,85,10],[0,0,10,80,10],[0,0,15,75,10],[0,0,45,50,5],
@@ -3210,7 +3210,7 @@ function plateTrial(cfg){
   }
   let rates=PLATE_RATES[level].slice();
   if(cfg.preventDown&&level>=10){rates[2]+=rates[1];rates[1]=0;syrup+=plateDownSyrup(level);}
-  if(cfg.preventBreak&&level>=15){rates[2]+=rates[0];rates[0]=0;syrup+=plateBreakSyrup(level);}
+  if(cfg.preventBreak&&level>=15){const prevented=rates[0]*0.5;rates[2]+=prevented;rates[0]-=prevented;syrup+=plateBreakSyrup(level);}
   let roll=Math.random()*100,idx=0;
   while(idx<4&&roll>=rates[idx]){roll-=rates[idx];idx++;}
   if(idx===3){level+=1;pity=Math.max(0,pity-cap);}
@@ -3233,9 +3233,9 @@ function runPlateCalculator(){
  const out=document.getElementById("plate-results");if(!out)return;
  try{
   const start=grVal("p-start",15),target=grVal("p-target",20),pity=grVal("p-pity",0);
-  if(!Number.isInteger(start)||!Number.isInteger(target)||!Number.isInteger(pity)||start<0||start>24||target<1||target>25||target<=start||pity<0)throw new Error("현재 단계, 목표 단계, 천장 누적 횟수를 확인해 주세요.");
+  if(!Number.isInteger(start)||!Number.isInteger(target)||!Number.isInteger(pity)||start<0||start>24||target<1||target>25||target<=start||pity<0||pity>80)throw new Error("현재 단계, 목표 단계, 천장 누적 횟수를 확인해 주세요. 천장 누적은 0~80회입니다.");
   const cfg={start:start,target:target,pity:pity,preventDown:grChecked("p-down"),preventBreak:grChecked("p-break"),repair:grChecked("p-repair"),costs:{},repairCosts:{}};
-  for(let lv=start;lv<target;lv++){
+  for(let lv=0;lv<target;lv++){
    cfg.costs[lv]=plateInputCost(lv);
    if(!(cfg.costs[lv]>0))throw new Error("+"+lv+"→+"+(lv+1)+" 초코강 소모량을 고급 입력란에 입력해 주세요.");
    cfg.repairCosts[lv]=plateRepairCost(lv);
