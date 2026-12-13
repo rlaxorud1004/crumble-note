@@ -2267,17 +2267,6 @@ V.cookies={
 ACT['c-reset']=()=>{S.cq='';S.cr.clear();S.ce.clear();S.cro.clear();S.csyn='';S.cmode='any';S.cown='';view.innerHTML=V.cookies.html();V.cookies.mount();syncChips();};
 
 /* ---- Cookie Detail Drawer with Skill Damage Calculator & Custom Photo Upload ---- */
-function calcSkillOutput(c,cLv){
- const sk=c.skill;
- const totalPct=+sk.basePct.toFixed(1);
- const synPct=+(totalPct*1.24).toFixed(1);
- const lvMult=1+(cLv-1)*0.085;
- const atk=Math.round(sk.stats.atk*lvMult);
- const def=Math.round(sk.stats.def*lvMult);
- const hp=Math.round(sk.stats.hp*lvMult);
- const estDmg=Math.round(atk*(totalPct/100));
- return{totalPct,synPct,atk,def,hp,estDmg};
-}
 
 function cookieDetail(c){
  const m=D.matchups,lo=c.el==='light'||c.el==='dark';
@@ -2292,29 +2281,16 @@ function cookieDetail(c){
  const subs=D.cookies.filter(x=>x.idx!==c.idx&&(x.role===c.role&&(x.el===c.el||[...c.recv].some(s=>x.recv.has(s))))).sort((a,b)=>RK[b.rarity]-RK[a.rarity]).slice(0,6);
  const inTeam=S.team.c.includes(c.idx);
  const sk=c.skill;
- const initCalc=calcSkillOutput(c,140);
  const hasCustom=!!CUSTOM_IMGS['cookies:'+c.slug];
 
  return `<header class="dr-head el-${c.el}"><button class="dr-x" type="button" data-act="close" aria-label="닫기">${IC.close}</button><div class="dr-id">${avatar(c,96)}<div style="min-width:0"><h2>${esc(c.name)}</h2><div class="badges">${rarBadge(c.rarity)}${elBadge(c.el)}${roleBadge(c.role)}${c.starter?'<span class="flag">시작 쿠키</span>':''}${c.isNew?'<span class="flag">v1.7 신규</span>':''}</div></div></div></header>
  <div class="dr-body">
   <section class="dr-sec">
-   <h3>고유 스킬 · 계수 계산기 <span class="pill">스킬 레벨 없음</span></h3>
-   <div class="skill-box" id="sk-box" data-slug="${c.slug}">
+   <h3>고유 스킬 <span class="pill warn">인게임 수치 확인 필요</span></h3>
+   <div class="skill-box">
     <div class="skill-head"><b>${esc(sk.name)}</b><span class="pill acc">${esc(sk.type)} · 쿨타임 ${sk.cool}초</span></div>
     <p style="font-size:14px">${esc(sk.desc)}</p>
-    <div class="fine"><b>타격 구조:</b> ${esc(sk.hits)} · <b>기준 계수:</b> 공격력의 ${sk.basePct}%<br><b>시너지 연동:</b> ${esc(sk.synBonus)}</div>
-    <div class="range-row"><label for="sl-clv">쿠키 레벨</label><input id="sl-clv" type="range" min="1" max="140" value="140" data-inp="sk-calc"><b id="sl-clv-v">Lv.140</b></div>
-    <div class="skill-metrics" id="sk-metrics">
-     <div class="sm-tile"><b>${initCalc.totalPct}%</b><span>총 스킬 계수</span></div>
-     <div class="sm-tile"><b>${initCalc.synPct}%</b><span>시너지 활성 계수</span></div>
-     <div class="sm-tile"><b>${fmt(initCalc.estDmg)}</b><span>1사이클 예상 수치</span></div>
-    </div>
-    <div class="stat-grid" id="sk-stats">
-     <div class="st-box"><b>${fmt(initCalc.atk)}</b><span>공격력</span></div>
-     <div class="st-box"><b>${fmt(initCalc.def)}</b><span>방어력</span></div>
-     <div class="st-box"><b>${fmt(initCalc.hp)}</b><span>체력</span></div>
-     <div class="st-box"><b>${sk.stats.crit}%</b><span>치명타</span></div>
-    </div>
+    <p class="fine">별도의 스킬 레벨은 없습니다. 쿠키 레벨 상한은 Lv.140이며, 레벨에 따른 실제 능력치는 게임 내 표시값을 기준으로 확인하세요. 검증되지 않은 레벨별 능력치 증가식은 계산하지 않습니다.</p>
    </div>
   </section>
 
@@ -2335,16 +2311,6 @@ function cookieDetail(c){
   <section class="dr-sec"><div class="row"><button class="btn pri" type="button" data-act="team-toggle" data-t="c" data-i="${c.idx}">${inTeam?'라인업에서 빼기':'라인업에 추가'}</button><a class="btn" href="#builder">라인업 빌더 열기</a>${ownBtn('c',c,'btn ownl')}</div></section>
  </div>`;
 }
-
-INP['sk-calc']=()=>{
- const box=$('#sk-box');if(!box)return;
- const c=D.cookieBySlug[box.dataset.slug];if(!c)return;
- const cLv=+$('#sl-clv').value;
- $('#sl-clv-v').textContent='Lv.'+cLv;
- const out=calcSkillOutput(c,cLv);
- $('#sk-metrics').innerHTML=`<div class="sm-tile"><b>${out.totalPct}%</b><span>총 스킬 계수</span></div><div class="sm-tile"><b>${out.synPct}%</b><span>시너지 활성 계수</span></div><div class="sm-tile"><b>${fmt(out.estDmg)}</b><span>1사이클 예상 수치</span></div>`;
- $('#sk-stats').innerHTML=`<div class="st-box"><b>${fmt(out.atk)}</b><span>공격력</span></div><div class="st-box"><b>${fmt(out.def)}</b><span>방어력</span></div><div class="st-box"><b>${fmt(out.hp)}</b><span>체력</span></div><div class="st-box"><b>${c.skill.stats.crit}%</b><span>치명타</span></div>`;
-};
 
 CHG['custom-img']=async t=>{
  const file=t.files&&t.files[0];if(!file)return;
