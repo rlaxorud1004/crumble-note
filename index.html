@@ -1383,7 +1383,7 @@ const SYN_RAW=[
 ];
 const ALIAS={"Sea Fairy's":"Sea Fairy's Rippling Moonlight"};
 
-/* 등급|이름|동반 효과|일반 효과|한글명 */
+/* 등급|이름|20성 동반 효과|20성 보유 효과|한글명 */
 const PET_RAW=`C|Unpeeled Garlic|Ally RES +100|Support Cookie ATK +44
 C|Dust Unicorn|Ally Focus +100|Ranged Cookie ATK +44
 C|Cheese Drop|Ally Evasion +100|Charge Cookie ATK +44
@@ -1403,15 +1403,15 @@ R|Little Ghost|Ally Push RES +20%|Ranged Cookie HP +86
 R|Carrot Cake Rabbit|Grass Ally Max HP +18%|Support Cookie CRIT% +2.78%
 R|Cloud Pelican|Fire Ally Max HP +18%|Charge Cookie CRIT% +2.78%
 R|Panda Dumpling|Ally Lift RES +20%|Support Cookie HP +86
-SR|Milk Angel|Tank Ally CRIT RES +14%|Charge Cookie Resistance +3.33%
+SR|Milk Angel|Tank Cookie CRIT RES +14%|Charge Cookie Resistance +3.33%
 SR|Owlcorn|Grass Ally ATK +24%|Charge Cookie Focus +3.33%
 SR|Soda Dollop|Ally Max HP +12%|Ranged Cookie CRIT% +3.33%
-SR|Lord Crumbles III|Support Ally Skill AMP +12%|Support Cookie Resistance +3.33%
-SR|Junior Sleuth Ted|Ranged Ally CRIT DMG +14%|Ranged Cookie Resistance +3.33%
+SR|Lord Crumbles III|Support Cookie Skill AMP +12%|Support Cookie Resistance +3.33%
+SR|Junior Sleuth Ted|Ranged Cookie CRIT DMG +14%|Ranged Cookie Resistance +3.33%
 SR|Sweet Rice Seal|Dark Ally ATK +24%|Support Cookie Focus +3.33%
 SR|Icy Birdie|Ally DMG Reduction +12%|Charge Cookie CRIT% +3.33%
 SR|Creamtese|Ally ATK +12%|Tank Cookie CRIT% +3.33%
-SR|Firestarter|Charge Ally CRIT DMG +14%|Tank Cookie Resistance +3.33%
+SR|Firestarter|Charge Cookie CRIT DMG +14%|Tank Cookie Resistance +3.33%
 SR|Mini Orange Mouse|Light Ally ATK +24%|Ranged Cookie Focus +3.33%
 SR|Apple Rabbit|Fire Ally ATK +24%|Support Cookie Evasion +3.33%
 SR|Lemon Slice|Water Ally ATK +24%|Tank Cookie Focus +3.33%
@@ -1422,14 +1422,14 @@ SSR|Continuum Cog|차원의 균열에서 아군 보스 피해 +150%|Charge Cooki
 SSR|Chargemellow|아군 연타 시너지 +2, 연타 시너지를 받는 쿠키 공격력 +10%|Ranged Cookie CRIT% +4%|전지멜로우
 SSR|Pterosatchel|Grass Ally CRIT DMG +28%|Light Cookie DEF +160
 SSR|Furball Pup|아군 탄속 시너지 +50%, 탄속 시너지를 받는 쿠키 공격력 +10%|Ranged Cookie CRIT RES +4%
-SSR|Breadog|Tank Ally Evasion Rate +20%|Grass Cookie HP +160
+SSR|Breadog|Tank Cookie Evasion Rate +20%|Grass Cookie HP +160
 SSR|Bonbon Birdy|Light Ally CRIT DMG +28%|Dark Cookie DEF +160
 SSR|Fluffy Cheese Cat|아군 연쇄 시너지 +2, 연쇄 시너지를 받는 쿠키 공격력 +10%|Tank Cookie CRIT RES +4%
-SSR|Berry Angrybeak|Ranged Ally Accuracy Rate +20%|Light Cookie HP +160
-SSR|Eggbeak|Charge Ally DMG Reduction +20%|Water Cookie HP +160
+SSR|Berry Angrybeak|Ranged Cookie Accuracy Rate +20%|Light Cookie HP +160
+SSR|Eggbeak|Charge Cookie DMG Reduction +20%|Water Cookie HP +160
 SSR|Octo Wasabi|아군 지속 시너지 +40%, 지속 시너지를 받는 쿠키 공격력 +10%|Water Cookie ATK +160
 SSR|Banana Lion|아군 범위 시너지 +30%, 범위 시너지를 받는 쿠키 공격력 +10%|Grass Cookie Elemental DMG +5%
-SSR|Constable Whiskers|Support Ally Focus Rate +20%|Dark Cookie HP +160
+SSR|Constable Whiskers|Support Cookie Focus Rate +20%|Dark Cookie HP +160
 SSR|Yakgwa Pupper|Ally Focus Rate +10%|Fire Cookie HP +160
 SSR|Mango Toucan|Ally Evasion Rate +10%|Dark Cookie ATK +160
 SSR|Avocatapult|Ally Resistance Rate +10%|Light Cookie ATK +160
@@ -2943,7 +2943,7 @@ V.pets={
   return `<section class="page-head"><span class="eyebrow">도감</span><h1>펫 도감</h1><p class="lede">펫 ${D.pets.length}종의 20성 장착 효과와 20성 보유 효과를 확인합니다.</p></section>
   <div class="card filters"><div class="f-top"><div class="search">${IC.search}<input class="inp" type="search" value="${esc(S.pq)}" placeholder="펫 이름·초성·효과 검색 (예: 전지멜로우, 선캐처, 치명타)" autocomplete="off" data-inp="sv" data-key="pq" data-re="pets" aria-label="펫 검색"></div>
   <select class="sel" aria-label="정렬" data-chg="sel" data-key="psort" data-re="pets">${opt('rar','등급 높은 순',S.psort)}${opt('name','이름 순',S.psort)}</select></div>
-  <div class="f-row"><span class="f-label">등급</span><div class="chips">${rar}<button type="button" class="chip" data-act="chip" data-set="pf" data-v="syn" data-re="pets" aria-pressed="false">시너지 제공 펫<span class="n">${D.pets.filter(p=>p.syn).length}</span></button></div></div></div>
+  <div class="f-row"><span class="f-label">등급</span><div class="chips">${rar}<button type="button" class="chip" data-act="chip" data-set="pf" data-v="syn" data-re="pets" aria-pressed="false">시너지 주는 펫<span class="n">${D.pets.filter(p=>p.syn).length}</span></button></div></div></div>
   <div class="result-bar"><span id="p-count"></span></div><div class="pgrid" id="p-grid"></div>`;
  },
  mount(){this.draw();},
