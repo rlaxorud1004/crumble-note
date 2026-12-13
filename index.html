@@ -3076,12 +3076,12 @@ function runGrowthStats(){
  const totalCoefficient=coefficient*hits;
  const rawDamage=Math.floor(finalAtk*totalCoefficient/100);
  const out=$('#gs-results');if(!out)return;
- out.innerHTML=\`
+ out.innerHTML=`
   <div class="kpis">
-   <div class="kpi"><b>\${fmt(totalCoefficient)}%</b><span>입력한 총 계수 (타격 합산)</span></div>
-   <div class="kpi"><b>\${fmt(rawDamage)}</b><span>방어 적용 전 예상 수치</span></div>
+   <div class="kpi"><b>${fmt(totalCoefficient)}%</b><span>입력한 총 계수 (타격 합산)</span></div>
+   <div class="kpi"><b>${fmt(rawDamage)}</b><span>방어 적용 전 예상 수치</span></div>
   </div>
-  <p class="fine" style="margin-top:10px">계산식: 표시 공격력 × (타격당 계수 × 타격 수) ÷ 100. 게임 내 최종 피해량이 아니라 입력한 계수만 반영한 기준값입니다. 방어력, 피해감소, 치명타, 속성, 스킬증폭, 버프·시너지, 타격별 보정은 포함하지 않습니다.</p>\`;
+  <p class="fine" style="margin-top:10px">계산식: 표시 공격력 × (타격당 계수 × 타격 수) ÷ 100. 게임 내 최종 피해량이 아니라 입력한 계수만 반영한 기준값입니다. 방어력, 피해감소, 치명타, 속성, 스킬증폭, 버프·시너지, 타격별 보정은 포함하지 않습니다.</p>`;
 }
 function runResolveCalc(){
  const atkLv=Math.max(0,Math.floor(growthVal('rc-atk-lv')));
@@ -3120,7 +3120,7 @@ V.grow={
   $$('[data-act="gr-tab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.grTab?'true':'false'));
   const box=$('#gr-body');
   if(S.grTab==='dps'){
-   box.innerHTML=\`
+   box.innerHTML=`
     <div class="card">
      <div class="card-h"><h2>스킬 계수 계산기</h2><span class="pill">입력값 기반</span></div>
      <p class="fine" style="margin-bottom:12px">쿠키 상세 화면의 표시 공격력과 스킬 설명에 적힌 계수를 입력하세요. 별도의 스킬 레벨은 없습니다.</p>
@@ -3136,7 +3136,7 @@ V.grow={
      <div class="card-h"><h2>스탯 용어</h2></div>
      <p><b>공격력</b>은 피해와 일부 회복량의 기준입니다. <b>방어력</b>은 받는 피해를 줄이고, <b>치명 확률</b>은 치명타 발생 확률입니다. <b>치명 저항</b>은 적의 치명타 확률을 낮춥니다. <b>명중·회피</b>는 공격 적중에, <b>집중·저항</b>은 약화 효과 적용에 영향을 줍니다.</p>
      <p class="fine" style="margin-top:8px">공식 스탯 계산식이 확인되지 않은 방어·치명·가속 수치는 임의의 공식으로 환산하지 않습니다. <a href="https://cookierun.wiki/w/Stats_(Crumble)" target="_blank" rel="noopener noreferrer">스탯 용어 참고</a></p>
-    </div>\`;
+    </div>`;
    runGrowthStats();return;
   }
   if(S.grTab==='calc'){
@@ -3164,9 +3164,9 @@ V.grow={
     <div class="card"><div class="card-h"><h2>성장 계산 도구</h2><span class="pill">외부 참고 도구</span></div>
      <p class="fine" style="margin-bottom:12px">룬·플레이트·코팅의 확률표와 재화 비용은 단계 및 옵션에 따라 달라집니다. 확인되지 않은 확률을 넣은 간이 시뮬레이터 대신, 세부 조건을 입력할 수 있는 커뮤니티 도구를 연결했습니다. 각 도구의 자료 기준 버전도 확인하세요.</p>
      <div class="stack">
-      <a class="btn" href="https://alkapa.gg/crumble/rune-crafting" target="_blank" rel="noopener noreferrer">슈가룬 세공 계산기 ↗</a>
+      <a class="btn" href="https://alkapa.gg/crumble" target="_blank" rel="noopener noreferrer">슈가룬 세공 계산기 ↗</a>
       <a class="btn" href="https://alkapa.gg/crumble/plating" target="_blank" rel="noopener noreferrer">플레이트 강화 계산기 ↗</a>
-      <a class="btn" href="https://alkapa.gg/crumble/coating" target="_blank" rel="noopener noreferrer">플레이트 코팅 비용 계산기 ↗</a>
+      <a class="btn" href="https://alkapa.gg/crumble" target="_blank" rel="noopener noreferrer">플레이트 코팅 비용 계산기 ↗</a>
       <a class="btn" href="https://alkapa.gg/crumble/stages" target="_blank" rel="noopener noreferrer">스테이지 필요 전투력 계산기 ↗</a>
      </div>
     </div>
