@@ -3643,13 +3643,54 @@ function getStagePowerRecords(){
  }
  return list.sort(function(a,b){return a.chapter-b.chapter||a.number-b.number;});
 }
-function stagePowerText(g){
- const actual=Number(g)*1e9;
- if(!Number.isFinite(actual)||actual<0)return "—";
- if(actual<10000)return Math.round(actual).toLocaleString("ko-KR");
+const STAGE_POWER_DATA_VERSION="1.8.002";
+const STAGE_POWER_DATA_DATE="2026-12-03";
+const STAGE_POWER_DATA_COUNT=13920;
+const STAGE_POWER_DATA_URL="https://alkapa.gg/data/crumble/stages-1.8.002-a0b6b3833b52/stages.json";
+let stagePowerRows=null,stagePowerLoadState="idle",stagePowerLoadPromise=null;
+function loadStagePowerData(){
+ if(stagePowerRows)return Promise.resolve(stagePowerRows);
+ const cacheKey="stage_power_cache_"+STAGE_POWER_DATA_VERSION.replace(/[^0-9a-z]/gi,"_");
+ const cached=store.get(cacheKey,null);
+ if(cached&&cached.version===STAGE_POWER_DATA_VERSION&&Array.isArray(cached.rows)&&cached.rows.length===STAGE_POWER_DATA_COUNT){
+  stagePowerRows=cached.rows;stagePowerLoadState="ready";
+  return Promise.resolve(stagePowerRows);
+ }
+ if(stagePowerLoadPromise)return stagePowerLoadPromise;
+ stagePowerLoadState="loading";
+ stagePowerLoadPromise=fetch(STAGE_POWER_DATA_URL,{cache:"force-cache"}).then(function(response){
+  if(!response.ok)throw new Error("스테이지 데이터 응답 오류 ("+response.status+")");
+  return response.json();
+ }).then(function(payload){
+  const meta=payload&&payload._meta,rows=payload&&payload.rows;
+  if(!meta||meta.gameVersion!==STAGE_POWER_DATA_VERSION||meta.updatedOn!==STAGE_POWER_DATA_DATE||meta.maxChapter!==464||!Array.isArray(rows)||rows.length!==STAGE_POWER_DATA_COUNT){
+   throw new Error("스테이지 데이터 버전 또는 범위가 예상과 다릅니다.");
+  }
+  const clean=rows.map(function(row){
+   if(!Array.isArray(row)||row.length<3)return null;
+   const ch=Number(row[0]),st=Number(row[1]),power=Number(row[2]);
+   if(!Number.isInteger(ch)||ch<1||ch>464||!Number.isInteger(st)||st<1||st>30||!Number.isSafeInteger(power)||power<=0)return null;
+   return [ch,st,power];
+  });
+  if(clean.some(function(row){return !row;}))throw new Error("잘못된 스테이지 전투력 값이 포함되어 있습니다.");
+  stagePowerRows=clean;stagePowerLoadState="ready";
+  try{store.set(cacheKey,{version:STAGE_POWER_DATA_VERSION,rows:clean});}catch(e){}
+  renderStageLive();
+  return stagePowerRows;
+ }).catch(function(error){
+  stagePowerLoadState="error";
+  console.error("스테이지 데이터 로드 실패",error);
+  renderStageLive();
+  throw error;
+ });
+ return stagePowerLoadPromise;
+}
+function stagePowerText(power){
+ const n=Number(power);if(!Number.isFinite(n)||n<0)return "—";
+ if(n<10000)return Math.round(n).toLocaleString("ko-KR");
  const units=[{value:1e20,name:"해"},{value:1e16,name:"경"},{value:1e12,name:"조"},{value:1e8,name:"억"},{value:1e4,name:"만"}];
- const unit=units.find(function(x){return actual>=x.value;});
- return unit?(actual/unit.value).toLocaleString("ko-KR",{maximumFractionDigits:2})+unit.name:actual.toLocaleString("ko-KR");
+ const unit=units.find(function(x){return n>=x.value;});
+ return unit?(n/unit.value).toLocaleString("ko-KR",{maximumFractionDigits:2})+unit.name:n.toLocaleString("ko-KR");
 }
 function parseStageKey(value){
  const raw=String(value||"").trim().replace(/[－–—]/g,"-").replace(/^(스테이지|stage)\s*/i,"").replace(/\s+/g,"");
@@ -3662,25 +3703,30 @@ function parseStageKey(value){
 function renderStageLive(){
  const out=document.getElementById("stage-results"),input=document.getElementById("st-stage");
  if(!out)return;
- const raw=input?input.value:"",value=String(raw||"").trim();
+ const value=String(input&&input.value||"").trim();
  if(!value){
-  out.innerHTML='<div class="stage-empty">스테이지를 입력하면 해당 스테이지의 기준 전투력을 보여줍니다.</div>';
+  out.innerHTML='<div class="stage-empty">스테이지를 입력하면 기준 전투력이 표시됩니다.</div>';
   return;
  }
  const key=parseStageKey(value);
  if(!key){
-  out.innerHTML='<div class="stage-empty"><b>스테이지 형식을 확인해 주세요.</b><span>예시처럼 챕터-스테이지 형식으로 입력해 주세요. (예: 1-1)</span></div>';
+  out.innerHTML='<div class="stage-empty"><b>스테이지 형식을 확인해 주세요.</b><span>예: 1-1, 12-5, 464-30 (챕터-스테이지)</span></div>';
   return;
  }
- const record=getStagePowerRecords().find(function(x){return x.stage===key;});
+ if(!stagePowerRows){
+  const message=stagePowerLoadState==="error"?'최신 스테이지 데이터를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 접속해 주세요.':'1.8.002 스테이지 전투력 데이터를 불러오는 중입니다.';
+  out.innerHTML='<div class="stage-empty">'+message+'</div>';
+  return;
+ }
+ const parts=key.split("-").map(Number),record=stagePowerRows.find(function(row){return row[0]===parts[0]&&row[1]===parts[1];});
  if(!record){
-  out.innerHTML='<div class="stage-empty"><b>'+esc(key)+' 데이터가 아직 없습니다.</b><span>확인된 기준 전투력 데이터가 등록된 스테이지만 표시합니다. 확인되지 않은 수치를 임의로 계산하지 않습니다.</span></div>';
+  out.innerHTML='<div class="stage-empty"><b>'+esc(key)+' 데이터가 없습니다.</b><span>현재 데이터 범위는 1-1부터 464-30까지입니다.</span></div>';
   return;
  }
- out.innerHTML='<div class="stage-result"><div class="stage-result-top"><span>조회된 스테이지</span><b>'+esc(key)+'</b></div><div class="stage-result-value">'+stagePowerText(record.powerG)+'</div><div class="stage-result-label">기준 전투력</div><p class="stage-result-note">'+(record.base?'기본 예시 데이터입니다. 실제 게임 내 표기를 우선해 주세요.':'저장된 스테이지 기준값입니다.')+'</p></div>';
+ out.innerHTML='<div class="stage-result"><div class="stage-result-top"><span>조회된 스테이지</span><b>'+esc(key)+'</b></div><div class="stage-result-value">'+stagePowerText(record[2])+'</div><div class="stage-result-label">권장 전투력</div><p class="stage-result-note">게임 버전 '+STAGE_POWER_DATA_VERSION+' · 데이터 기준 '+STAGE_POWER_DATA_DATE+' · 실제 게임 내 표기를 우선해 주세요.</p></div>';
 }
 function renderStageTab(){
- return '<div class="card stage-workbench"><div class="card-h"><h2>스테이지 전투력 조회</h2><span class="pill acc">단위 자동 변환</span></div><p class="fine stage-intro">스테이지만 입력하면 등록된 기준 전투력을 바로 확인할 수 있습니다. 전투력 단위는 수치 크기에 맞춰 자동으로 바뀝니다.</p><div class="stage-search"><div class="field"><label for="st-stage">스테이지</label><input class="inp-n" id="st-stage" type="text" inputmode="numeric" maxlength="8" placeholder="예: 1-1" autocomplete="off" data-inp="stage-live"></div><p class="fine">입력 형식: 챕터-스테이지 (예: 1-1, 12-5)</p></div><div id="stage-results" class="stage-results" aria-live="polite"><div class="stage-empty">스테이지를 입력하면 기준 전투력이 표시됩니다.</div></div><p class="fine stage-footnote">저장된 값이 없는 스테이지는 임의의 추정치를 표시하지 않습니다.</p></div>';
+ return '<div class="card stage-workbench"><div class="card-h"><h2>스테이지 전투력 조회</h2><span class="pill acc">단위 자동 변환</span></div><p class="fine stage-intro">스테이지만 입력하면 권장 전투력을 바로 확인할 수 있습니다. 전투력은 수치 크기에 따라 만·억·조·경·해 단위로 자동 표시됩니다.</p><div class="stage-search"><div class="field"><label for="st-stage">스테이지</label><input class="inp-n" id="st-stage" type="text" inputmode="numeric" maxlength="8" placeholder="예: 1-1" autocomplete="off" data-inp="stage-live"></div><p class="fine">입력 형식: 챕터-스테이지 (예: 1-1, 12-5)</p></div><div id="stage-results" class="stage-results" aria-live="polite"><div class="stage-empty">스테이지를 입력하면 기준 전투력이 표시됩니다.</div></div><p class="fine stage-footnote">일반 스테이지 464챕터 · 총 13,920개 · 게임 버전 1.8.002 · 데이터 기준 2026.12.03. 확인되지 않은 수치는 임의로 추정하지 않습니다.</p></div>';
 }
 V.grow={
  html(arg){
@@ -3701,8 +3747,7 @@ V.grow={
    });
   }
   if(S.grTab==="stage"){
-   const req=$("#st-required");
-   if(req&&!req.dataset.stageKey)req.dataset.stageKey=stageCurrentKey();
+   loadStagePowerData().catch(function(){});
    renderStageLive();
   }
  }
