@@ -2961,13 +2961,13 @@ function openPostEditor(type,id){
  S.draftImgs=Array.isArray(post.images)?[...post.images]:[];
  const category=type==='g'
   ?'<div class="field"><label for="edit-post-cat">카테고리</label><select class="sel" id="edit-post-cat" name="cat">'+GAL_CATS.filter(x=>x!=='전체').map(x=>'<option value="'+esc(x)+'"'+(x===post.cat?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>'
-  :'';
+  :'<div class="field"><label for="edit-post-mode">콘텐츠</label><select class="sel" id="edit-post-mode" name="mode">'+DECK_MODES.filter(x=>x!=='전체').map(x=>'<option value="'+esc(x)+'"'+(x===post.mode?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>';
  openModal('<div class="card-h"><h2>내 게시글 수정</h2><button type="button" class="dr-x" style="position:static" data-act="modal-close">'+IC.close+'</button></div>'+
   '<form class="stack" data-sub="edit-post" data-t="'+type+'" data-id="'+esc(id)+'">'+
   '<div class="field"><label for="edit-post-title">제목</label><input class="inp-n" id="edit-post-title" name="title" maxlength="80" required value="'+esc(post.title||'')+'"></div>'+
   category+
   '<div class="field"><label for="edit-post-body">내용</label><textarea class="ta" id="edit-post-body" name="body" maxlength="5000" required>'+esc(post.body||'')+'</textarea></div>'+
-  (type==='d'?'<p class="fine">현재 덱 편성 정보는 그대로 유지됩니다.</p>':'')+
+  (type==='d'?'<p class="fine">쿠키·펫 편성 정보는 그대로 유지됩니다.</p>':'')+
   '<div class="field"><label>첨부 사진</label><label class="btn sm">'+IC.img+' 사진 추가<input type="file" accept="image/*" multiple hidden data-chg="gal-files"></label><div class="img-previews" id="gal-prev"></div><p class="fine">기존 사진을 유지하거나 ✕로 삭제하고 새 사진을 추가할 수 있어요. 최대 3장.</p></div>'+
   '<div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="modal-close">취소</button><button type="submit" class="btn pri">수정 저장</button></div></form>');
  renderDraftImgs();
@@ -2977,7 +2977,7 @@ SUB['edit-post']=async form=>{
  const type=form.dataset.t,id=form.dataset.id,post=(type==='g'?DB.gallery:DB.decks).find(x=>x.id===id);
  if(!post){toast('게시글을 찾을 수 없어요.');return;}
  const patch={title:form.elements.title.value.trim(),body:form.elements.body.value.trim(),images:[...S.draftImgs]};
- if(type==='g')patch.cat=form.elements.cat.value;
+ if(type==='g')patch.cat=form.elements.cat.value;else patch.mode=form.elements.mode.value;
  try{
   await DB.updatePost(type,id,patch);
   closeModal();
