@@ -14,6 +14,60 @@ service cloud.firestore {
         && request.auth.token.email == 'rlaxorud101004@crumble-note.firebaseapp.com';
     }
 
+
+    function isOperator(uid) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/operators/$(uid));
+    }
+
+    function isModerator() {
+      return isAdmin() || isOperator(request.auth.uid);
+    }
+
+    function isProtectedUser(uid) {
+      return exists(/databases/$(database)/documents/admins/$(uid))
+        || exists(/databases/$(database)/documents/operators/$(uid));
+    }
+
+    function isBanned(uid) {
+      return exists(/databases/$(database)/documents/bans/$(uid))
+        && get(/databases/$(database)/documents/bans/$(uid)).data.expiresAt is timestamp
+        && get(/databases/$(database)/documents/bans/$(uid)).data.expiresAt > request.time;
+    }
+
+    function canManageBan(uid) {
+      return signedIn()
+        && uid != request.auth.uid
+        && !exists(/databases/$(database)/documents/admins/$(uid))
+        && (
+          isAdmin()
+          || (isOperator(request.auth.uid)
+            && !exists(/databases/$(database)/documents/operators/$(uid)))
+        );
+    }
+
+    function validBan(uid) {
+      return request.resource.data.keys().hasOnly([
+          'uid','username','nick','durationDays','reason','createdAt',
+          'expiresAt','issuedBy','issuedByName'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.username is string
+        && request.resource.data.username.size() <= 16
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() <= 16
+        && request.resource.data.durationDays in [1, 2]
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 300
+        && request.resource.data.createdAt is int
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(2, 'd') + duration.value(5, 'm')
+        && request.resource.data.issuedBy == request.auth.uid
+        && request.resource.data.issuedByName is string
+        && request.resource.data.issuedByName.size() <= 16;
+    }
+
     function validImages() {
       return request.resource.data.images is list
         && request.resource.data.images.size() <= 3
@@ -75,6 +129,7 @@ service cloud.firestore {
     match /gallery/{postId} {
       allow read: if true;
       allow create: if validBasePost()
+        && !isBanned(request.auth.uid)
         && request.resource.data.keys().hasOnly([
           'id','cat','title','author','ownerUid','body','images',
           'createdAt','views','likes','dislikes','comments'
@@ -84,6 +139,7 @@ service cloud.firestore {
         && request.resource.data.cat is string
         && request.resource.data.cat.size() <= 24;
       allow update: if (owns(resource.data)
+          && !isBanned(request.auth.uid)
           && request.resource.data.ownerUid == resource.data.ownerUid
           && request.resource.data.id == resource.data.id
           && request.resource.data.createdAt == resource.data.createdAt
@@ -100,6 +156,7 @@ service cloud.firestore {
     match /decks/{postId} {
       allow read: if true;
       allow create: if validBasePost()
+        && !isBanned(request.auth.uid)
         && request.resource.data.keys().hasOnly([
           'id','mode','title','author','ownerUid','c','p','leader','leaderEff',
           'body','images','createdAt','views','likes','dislikes','comments'
@@ -118,6 +175,7 @@ service cloud.firestore {
         && request.resource.data.leaderEff is string
         && request.resource.data.leaderEff.size() <= 40;
       allow update: if (owns(resource.data)
+          && !isBanned(request.auth.uid)
           && request.resource.data.ownerUid == resource.data.ownerUid
           && request.resource.data.id == resource.data.id
           && request.resource.data.createdAt == resource.data.createdAt
@@ -134,6 +192,7 @@ service cloud.firestore {
     match /comments/{commentId} {
       allow read: if true;
       allow create: if signedIn()
+        && !isBanned(request.auth.uid)
         && request.resource.data.keys().hasOnly([
           'id','author','ownerUid','text','postId','postType','createdAt','likes','dislikes'
         ])
@@ -190,6 +249,79 @@ service cloud.firestore {
           || (request.resource.data.targetType == 'comment'
              && voteId == 'c_' + request.resource.data.postType + '_' + request.resource.data.postId + '_' + request.resource.data.targetId + '_' + request.auth.uid));
       allow delete: if (signedIn() && resource.data.voterUid == request.auth.uid) || isAdmin();
+    }
+
+
+    match /profiles/{profileId} {
+      allow read: if signedIn() && (request.auth.uid == profileId || isModerator());
+      allow create: if signedIn()
+        && request.auth.uid == profileId
+        && request.resource.data.keys().hasOnly(['uid','username','nick','createdAt','updatedAt'])
+        && request.resource.data.uid == profileId
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[a-z0-9_]{3,16}
+  }
+})
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() >= 2
+        && request.resource.data.nick.size() <= 16
+        && request.resource.data.createdAt is int
+        && request.resource.data.updatedAt is int;
+      allow update: if signedIn()
+        && request.auth.uid == profileId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username','nick','updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid','username','nick','createdAt','updatedAt'])
+        && request.resource.data.uid == profileId
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[a-z0-9_]{3,16}
+  }
+})
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() >= 2
+        && request.resource.data.nick.size() <= 16
+        && request.resource.data.createdAt is int
+        && request.resource.data.updatedAt is int;
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{accountId} {
+      allow read: if isModerator() || (signedIn() && request.auth.uid == accountId);
+      allow create: if isAdmin()
+        && request.auth.uid == accountId
+        && request.resource.data.keys().hasOnly(['uid','username','nick','createdAt'])
+        && request.resource.data.uid == accountId
+        && request.resource.data.username == 'rlaxorud101004'
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() <= 16
+        && request.resource.data.createdAt is int;
+      allow update, delete: if false;
+    }
+
+    match /operators/{operatorId} {
+      allow read: if isModerator() || (signedIn() && request.auth.uid == operatorId);
+      allow create: if isAdmin()
+        && operatorId != request.auth.uid
+        && !exists(/databases/$(database)/documents/admins/$(operatorId))
+        && request.resource.data.keys().hasOnly(['uid','username','nick','grantedAt','grantedBy','grantedByName'])
+        && request.resource.data.uid == operatorId
+        && request.resource.data.username is string
+        && request.resource.data.username.size() <= 16
+        && request.resource.data.nick is string
+        && request.resource.data.nick.size() <= 16
+        && request.resource.data.grantedAt is int
+        && request.resource.data.grantedBy == request.auth.uid
+        && request.resource.data.grantedByName is string
+        && request.resource.data.grantedByName.size() <= 16;
+      allow update: if false;
+      allow delete: if isAdmin()
+        && operatorId != request.auth.uid
+        && !exists(/databases/$(database)/documents/admins/$(operatorId));
+    }
+
+    match /bans/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isModerator());
+      allow create, update: if canManageBan(userId) && validBan(userId);
+      allow delete: if canManageBan(userId);
     }
 
     match /{document=**} {
