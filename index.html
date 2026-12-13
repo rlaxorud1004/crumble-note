@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ko" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="canonical" href="https://crumble-note.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:title" content="크럼블 노트 - 쿠키런 크럼블 도감·갤러리·덱 공유·계산기"><meta property="og:description" content="쿠키런: 크럼블 비공식 팬 사이트 — 쿠키·펫 도감, 슈가룬 세공·플레이트 강화·스테이지 필요 전투력 계산기, 갤러리, 덱 공유, 시너지 빌더"><meta property="og:url" content="https://crumble-note.vercel.app/">
 <style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}
@@ -90,7 +90,7 @@
 <meta name="description" content="쿠키런: 크럼블 비공식 팬 도감 — 쿠키·펫 도감, 슈가룬 세공, 플레이트 강화, 스테이지 필요 전투력 계산기, 갤러리, 덱 공유">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
 <style>
 :root{
 --bg:#F5F2F4;--surface:#FFFFFF;--surface-2:#F0EBEE;--surface-3:#E6DFE3;
@@ -847,6 +847,49 @@ h3{font-size:17px;line-height:1.4}
  .sm-tile{padding:9px 7px}
  .sm-tile b{font-size:18px}
  .nav a{font-size:12px;padding-inline:7px}
+}
+</style>
+
+<style id="readability-and-stage-refresh">
+:root{--f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-display:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+body{font-size:16px;line-height:1.72;letter-spacing:-.012em}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:800;letter-spacing:-.04em;line-height:1.3}
+h1{font-size:clamp(29px,5.2vw,43px)}
+h2{font-size:clamp(22px,3vw,28px)}
+h3{font-size:18px}
+p{line-height:1.72}
+.fine{font-size:14px!important;line-height:1.72;color:var(--muted)}
+small{font-size:13px}
+.field label{display:block;margin-bottom:7px;font-size:14px;font-weight:700;color:var(--ink-2)}
+.btn{font-size:14.5px;font-weight:700;min-height:40px}
+.btn.sm{min-height:34px}
+.inp,.inp-n,.sel,.ta{font-size:16px;min-height:44px}
+.nav a{font-size:14px;font-weight:600}
+.chip,.pill,.rolb,.elb{font-size:13px}
+.tbl th,.tbl td{font-size:14px}
+.rune-cell-no,.rune-lock-state{font-size:12px}
+.rune-cell small,.rune-result-card small,.rune-stats small,.plate-cost-row small{font-size:12px}
+.stage-workbench{overflow:hidden}
+.stage-intro{max-width:68ch}
+.stage-search{margin-top:18px;max-width:440px}
+.stage-search .field{margin:0}
+.stage-search .inp-n{height:52px;font-weight:700;letter-spacing:.01em}
+.stage-results{margin-top:16px}
+.stage-empty{display:flex;flex-direction:column;gap:5px;padding:17px 18px;border:1px dashed var(--line-2);border-radius:14px;background:var(--surface-2);color:var(--muted);font-size:14px;line-height:1.7}
+.stage-empty b{color:var(--ink);font-size:15px}
+.stage-result{padding:22px;border:1px solid var(--accent-line);border-radius:16px;background:linear-gradient(135deg,var(--accent-soft),var(--surface))}
+.stage-result-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}
+.stage-result-top b{color:var(--accent);font-size:17px}
+.stage-result-value{margin-top:14px;font-size:clamp(34px,7vw,48px);line-height:1.15;font-weight:900;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stage-result-label{margin-top:5px;font-size:14px;font-weight:800;color:var(--accent)}
+.stage-result-note{margin-top:12px;font-size:13px;color:var(--muted)}
+.stage-footnote{margin-top:14px}
+@media(max-width:620px){
+ body{font-size:15.5px}
+ .card{padding:16px}
+ .fine{font-size:13.5px!important}
+ .stage-result{padding:18px}
+ .rune-cell b{font-size:14px}
 }
 </style>
 </head>
@@ -3342,14 +3385,21 @@ function runeAutoStart(){
  if(runeAutoRun)return;
  const count=Math.max(1,Math.min(1000,Math.floor(grVal("rune-auto-count",100))));
  const ctx=getRuneRecord(),active=runeActiveCount(ctx.record.stars);
+ const targetEffect=String(document.getElementById("rune-auto-effect")&&document.getElementById("rune-auto-effect").value||"");
  if(active-ctx.record.locked.slice(0,active).filter(Boolean).length<=0){toast("자동 세공 전에 잠금 슬롯을 해제해 주세요.");return;}
- runeAutoRun={done:0,total:count,timer:null};runeAutoMessage="자동 세공 준비 중";V.grow.draw();
+ runeAutoRun={done:0,total:count,targetEffect:targetEffect,timer:null};runeAutoMessage="자동 세공 준비 중";V.grow.draw();
  function tick(){
   if(!runeAutoRun)return;
   let batch=0;
   while(batch<5&&runeAutoRun&&runeAutoRun.done<runeAutoRun.total){
    if(!runeCraft(false)){runeAutoStop("자동 세공 중지 · 다시 굴릴 슬롯이 없습니다.");return;}
    runeAutoRun.done++;batch++;
+   if(runeAutoRun.targetEffect){
+    const latest=getRuneRecord().record.lastRoll||[];
+    if(latest.some(function(x){return x.effect===runeAutoRun.targetEffect;})){
+     runeAutoStop("목표 옵션 발견 · "+runeAutoRun.done+"회 실행");return;
+    }
+   }
   }
   if(!runeAutoRun)return;
   runeAutoMessage="자동 세공 진행 중 · "+runeAutoRun.done+" / "+runeAutoRun.total+"회";
@@ -3419,13 +3469,14 @@ function renderRuneTab(){
  const last=rec.history.slice(0,6).map(function(h){return '<div class="rune-history-row"><span>'+esc(h.text)+'</span><small>'+esc(h.cost)+' 룬결정</small></div>';}).join("");
  const lastRoll=Array.isArray(rec.lastRoll)?rec.lastRoll:[];
  const resultCards=lastRoll.map(function(x){return '<div class="rune-result-card"><small>슬롯 '+x.slot+'</small><b>'+esc(runeEffectName(x.effect))+'</b><span class="rar rar-'+x.rarity+'">'+x.rarity+'</span><small>티어 '+x.tier+' · '+esc(runeValueText(x))+'</small></div>';}).join("");
+ const autoTargets='<option value="">옵션 목표 없음 · 횟수까지 진행</option>'+RUNE_EFFECTS.map(function(x){return '<option value="'+esc(x[0])+'"'+(runeAutoRun&&runeAutoRun.targetEffect===x[0]?" selected":"")+'">'+esc(x[1])+' 발견 시 정지</option>';}).join("");
  return '<div class="card rune-workbench"><div class="card-h"><h2>슈가룬 세공</h2><span class="pill acc">직접 · 자동 세공</span></div>'+
  '<p class="fine">쿠키마다 슈가룬을 따로 보관합니다. 세공하면 잠기지 않은 활성 슬롯만 다시 추첨됩니다. 원하는 옵션이 나오면 슬롯을 눌러 잠그고 다음 세공을 진행하세요.</p>'+
  '<div class="calc3 rune-settings"><div class="field"><label for="rune-cookie">쿠키 선택</label><select class="sel" id="rune-cookie" data-chg="rune-cookie">'+cookieOptions+'</select></div><div class="field"><label for="rune-stars">쿠키 승급 단계</label><select class="sel" id="rune-stars" data-chg="rune-stars">'+starOptions+'</select></div><div class="field"><label>활성 슬롯</label><div class="rune-readout">'+active+' / 8칸</div></div></div>'+
  '<div class="rune-cookie-head">'+(cookie?avatar(cookie,54):'')+'<div><b>'+(cookie?esc(cookie.name):'쿠키')+'</b><small>'+rec.stars+'성 · 활성 '+active+'칸 · 잠금 '+locked+'칸</small></div></div>'+
  '<div class="rune-board">'+slots+'</div>'+
  '<div class="rune-actionbar"><div class="rune-cost"><b>'+cost.toLocaleString("ko-KR")+'</b><span>이번 세공 룬결정 · 잠금 '+locked+'칸 기준</span></div><button type="button" class="btn pri" data-act="rune-craft" '+(open<=0||runeAutoRun?'disabled':'')+'>세공하기 · '+cost.toLocaleString("ko-KR")+'</button></div>'+
- '<div class="card" style="margin-top:12px;padding:13px;background:var(--surface-2)"><div class="card-h"><b>자동 세공</b><span class="pill '+(runeAutoRun?'acc':'')+'">'+(runeAutoRun?'실행 중':'대기')+'</span></div><div class="calc3"><div class="field"><label for="rune-auto-count">자동 세공 횟수 (최대 1,000회)</label><input class="inp-n" id="rune-auto-count" type="number" min="1" max="1000" step="1" value="100" '+(runeAutoRun?'disabled':'')+'></div><div class="field"><label>진행 상태</label><div class="rune-readout" id="rune-auto-status">'+esc(runeAutoRun?(runeAutoMessage+" · "+runeAutoRun.done+" / "+runeAutoRun.total+"회"):runeAutoMessage)+'</div></div></div><div class="row" style="margin-top:10px"><button type="button" class="btn pri" data-act="rune-auto-start" '+(runeAutoRun||open<=0?'disabled':'')+'>자동 세공 시작</button><button type="button" class="btn" data-act="rune-auto-stop" '+(!runeAutoRun?'disabled':'')+'>중지</button></div><p class="fine" style="margin-top:7px">잠기지 않은 활성 슬롯만 반복 추첨합니다. 설정한 횟수에 도달하거나 다시 굴릴 슬롯이 없어지면 자동으로 멈춥니다.</p></div>'+
+ '<div class="card" style="margin-top:12px;padding:13px;background:var(--surface-2)"><div class="card-h"><b>자동 세공</b><span class="pill '+(runeAutoRun?'acc':'')+'">'+(runeAutoRun?'실행 중':'대기')+'</span></div><div class="calc3"><div class="field"><label for="rune-auto-count">자동 세공 횟수 (최대 1,000회)</label><input class="inp-n" id="rune-auto-count" type="number" min="1" max="1000" step="1" value="100" '+(runeAutoRun?'disabled':'')+'></div><div class="field"><label for="rune-auto-effect">목표 옵션</label><select class="sel" id="rune-auto-effect" '+(runeAutoRun?'disabled':'')+'>'+autoTargets+'</select></div><div class="field"><label>진행 상태</label><div class="rune-readout" id="rune-auto-status">'+esc(runeAutoRun?(runeAutoMessage+" · "+runeAutoRun.done+" / "+runeAutoRun.total+"회"):runeAutoMessage)+'</div></div></div><div class="row" style="margin-top:10px"><button type="button" class="btn pri" data-act="rune-auto-start" '+(runeAutoRun||open<=0?'disabled':'')+'>자동 세공 시작</button><button type="button" class="btn" data-act="rune-auto-stop" '+(!runeAutoRun?'disabled':'')+'>중지</button></div><p class="fine" style="margin-top:7px">잠기지 않은 활성 슬롯만 반복 추첨합니다. 설정한 횟수에 도달하거나 다시 굴릴 슬롯이 없어지면 자동으로 멈춥니다.</p></div>'+
  '<div class="rune-discounts"><b>세공 비용 할인</b><div class="row" style="gap:14px;margin-top:8px"><label class="fine"><input type="checkbox" data-chg="rune-discount" data-key="research7" '+(discounts.research7?'checked':'')+'> 연구 7 할인 5%</label><label class="fine"><input type="checkbox" data-chg="rune-discount" data-key="research14" '+(discounts.research14?'checked':'')+'> 연구 14 할인 5%</label><label class="fine"><input type="checkbox" data-chg="rune-discount" data-key="membership" '+(discounts.membership?'checked':'')+'> 슈가코팅 멤버십 10%</label></div><p class="fine" style="margin-top:5px">현재 적용 할인 '+discountPct+'% · 할인 적용 뒤 소모량은 정수 단위로 반올림합니다.</p></div>'+
  '<div class="rune-stats"><div><b>'+rec.tries.toLocaleString("ko-KR")+'</b><small>누적 세공 횟수</small></div><div><b>'+rec.spent.toLocaleString("ko-KR")+'</b><small>누적 룬결정 소모</small></div><div><b>'+open+'</b><small>다시 굴릴 수 있는 칸</small></div></div>'+
  (resultCards?'<div class="rune-recent"><b>최근 세공 결과</b><div class="rune-result-grid">'+resultCards+'</div></div>':'')+
@@ -3593,78 +3644,43 @@ function getStagePowerRecords(){
  return list.sort(function(a,b){return a.chapter-b.chapter||a.number-b.number;});
 }
 function stagePowerText(g){
- const n=Number(g);if(!Number.isFinite(n))return "—";
- if(n<0.0001)return Math.round(n*1e9).toLocaleString("ko-KR")+" (전투력)";
- return n.toLocaleString("ko-KR",{maximumFractionDigits:6})+" G";
+ const actual=Number(g)*1e9;
+ if(!Number.isFinite(actual)||actual<0)return "—";
+ if(actual<10000)return Math.round(actual).toLocaleString("ko-KR");
+ const units=[{value:1e20,name:"해"},{value:1e16,name:"경"},{value:1e12,name:"조"},{value:1e8,name:"억"},{value:1e4,name:"만"}];
+ const unit=units.find(function(x){return actual>=x.value;});
+ return unit?(actual/unit.value).toLocaleString("ko-KR",{maximumFractionDigits:2})+unit.name:actual.toLocaleString("ko-KR");
 }
-function stageCurrentKey(){
- const c=Math.max(1,Math.min(464,Math.floor(grVal("st-chapter",1))));
- const n=Math.max(1,Math.min(30,Math.floor(grVal("st-number",1))));
- return c+"-"+n;
+function parseStageKey(value){
+ const raw=String(value||"").trim().replace(/[－–—]/g,"-").replace(/^(스테이지|stage)\s*/i,"").replace(/\s+/g,"");
+ const match=raw.match(/^(\d{1,3})[-./](\d{1,2})$/);
+ if(!match)return null;
+ const chapter=Number(match[1]),number=Number(match[2]);
+ if(chapter<1||chapter>464||number<1||number>30)return null;
+ return chapter+"-"+number;
 }
 function renderStageLive(){
- const out=document.getElementById("stage-results");if(!out)return;
- const reqEl=$("#st-required");
- const current=grVal("st-current",0),required=(reqEl&&reqEl.dataset.stageKey===stageCurrentKey())?grVal("st-required",0):0;
- const reqAcc=grVal("st-req-acc",NaN),myAcc=grVal("st-my-acc",NaN);
- const reqFocus=grVal("st-req-focus",NaN),myFocus=grVal("st-my-focus",NaN);
- let html="";
- if(required>0){
-  const ratio=current>0?current/required*100:0;
-  const diff=required-current;
-  html+='<div class="kpis"><div class="kpi"><b>'+(current>0?ratio.toFixed(1)+'%':'—')+'</b><span>입력 전투력 ÷ 기준 전투력</span></div><div class="kpi"><b>'+(diff>0?stagePowerText(diff):current>0?stagePowerText(-diff):"—")+'</b><span>'+(diff>0?"기준까지 부족한 전투력":"기준 대비 여유 전투력")+'</span></div></div>';
-  html+='<p class="fine" style="margin-top:8px">입력 전투력 '+stagePowerText(current)+' / 기준 전투력 '+stagePowerText(required)+'. 이 비율은 기준 전투력과의 단순 비교이며 클리어 확률이나 실제 피해량을 뜻하지 않습니다.</p>';
+ const out=document.getElementById("stage-results"),input=document.getElementById("st-stage");
+ if(!out)return;
+ const raw=input?input.value:"",value=String(raw||"").trim();
+ if(!value){
+  out.innerHTML='<div class="stage-empty">스테이지를 입력하면 해당 스테이지의 기준 전투력을 보여줍니다.</div>';
+  return;
  }
- if(Number.isFinite(reqAcc)&&Number.isFinite(myAcc)&&reqAcc>0){
-  const d=reqAcc-myAcc;html+='<p class="fine" style="margin-top:8px">명중: '+(d>0?d.toFixed(2)+' 부족':Math.abs(d).toFixed(2)+' 여유')+'</p>';
- }else if(Number.isFinite(reqAcc)&&reqAcc>0){html+='<p class="fine" style="margin-top:8px">이 스테이지 기준 명중: '+reqAcc+'</p>';}
- if(Number.isFinite(reqFocus)&&Number.isFinite(myFocus)&&reqFocus>0){
-  const d=reqFocus-myFocus;html+='<p class="fine" style="margin-top:4px">집중: '+(d>0?d.toFixed(2)+' 부족':Math.abs(d).toFixed(2)+' 여유')+'</p>';
- }else if(Number.isFinite(reqFocus)&&reqFocus>0){html+='<p class="fine" style="margin-top:4px">이 스테이지 기준 집중: '+reqFocus+'</p>';}
- const rows=getStagePowerRecords(),reached=rows.filter(function(x){return current>0&&x.powerG<=current;});
- if(reached.length){
-  const best=reached[reached.length-1];
-  html+='<div class="pathg" style="margin-top:12px">저장된 기준값 중 현재 전투력으로 수치상 도달한 가장 높은 기록: <b>'+best.stage+'</b> ('+stagePowerText(best.powerG)+'). 전체 게임의 진행 가능 스테이지를 뜻하지는 않습니다.</div>';
+ const key=parseStageKey(value);
+ if(!key){
+  out.innerHTML='<div class="stage-empty"><b>스테이지 형식을 확인해 주세요.</b><span>예시처럼 챕터-스테이지 형식으로 입력해 주세요. (예: 1-1)</span></div>';
+  return;
  }
- out.innerHTML=html||'<p class="fine">현재 팀 전투력과 기준 전투력을 입력하면 비교 결과가 표시됩니다.</p>';
+ const record=getStagePowerRecords().find(function(x){return x.stage===key;});
+ if(!record){
+  out.innerHTML='<div class="stage-empty"><b>'+esc(key)+' 데이터가 아직 없습니다.</b><span>확인된 기준 전투력 데이터가 등록된 스테이지만 표시합니다. 확인되지 않은 수치를 임의로 계산하지 않습니다.</span></div>';
+  return;
+ }
+ out.innerHTML='<div class="stage-result"><div class="stage-result-top"><span>조회된 스테이지</span><b>'+esc(key)+'</b></div><div class="stage-result-value">'+stagePowerText(record.powerG)+'</div><div class="stage-result-label">기준 전투력</div><p class="stage-result-note">'+(record.base?'기본 예시 데이터입니다. 실제 게임 내 표기를 우선해 주세요.':'저장된 스테이지 기준값입니다.')+'</p></div>';
 }
 function renderStageTab(){
- const records=getStagePowerRecords();
- const saved=records.map(function(x){return '<option value="'+x.stage+'">'+x.stage+' · '+stagePowerText(x.powerG)+(x.base?' · 예시':' · 저장')+'</option>';}).join("");
- return '<div class="card"><div class="card-h"><h2>스테이지 필요 전투력 계산기</h2><span class="pill ok">v1.8.002 · 2026-12-03</span></div><p class="fine" style="margin-bottom:12px">목표 스테이지의 기준 전투력과 현재 팀 전투력을 비교하고, 명중·집중 부족분도 계산합니다. 스테이지 수치는 직접 저장해 나만의 기준표를 만들 수 있습니다.</p><div class="calc3">'+grInput("st-chapter","챕터 (1~464)",1,'min="1" max="464" step="1"')+grInput("st-number","스테이지 (1~30)",1,'min="1" max="30" step="1"')+grInput("st-current","현재 팀 전투력 (G)",0,'min="0" step="0.000001" placeholder="예: 0.25"')+grInput("st-required","목표 스테이지 기준 전투력 (G)",0.0000016,'min="0" step="0.000001"')+grInput("st-req-acc","필요 명중 (선택)",0,'min="0" step="0.01"')+grInput("st-my-acc","내 명중 (선택)",0,'min="0" step="0.01"')+grInput("st-req-focus","필요 집중 (선택)",0,'min="0" step="0.01"')+grInput("st-my-focus","내 집중 (선택)",0,'min="0" step="0.01"')+'</div><div id="stage-results" style="margin-top:14px"></div><div class="row" style="margin-top:14px"><button class="btn pri" type="button" data-act="st-save">현재 스테이지 기준 저장</button><button class="btn" type="button" data-act="st-reset">예시값으로 초기화</button></div><div class="card" style="padding:12px;background:var(--surface-2);margin-top:14px"><b>내가 저장한 스테이지 데이터</b><div class="row" style="margin-top:8px"><select class="sel" id="st-saved" style="flex:1;min-width:180px">'+saved+'</select><button class="btn sm" type="button" data-act="st-load">불러오기</button><button class="btn sm" type="button" data-act="st-delete">삭제</button></div><div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-act="st-export">데이터 내보내기</button><button class="btn sm" type="button" data-act="st-import">JSON 가져오기</button></div><p class="fine" style="margin-top:8px">저장 데이터는 이 브라우저에만 보관됩니다. 다른 기기로 옮기려면 JSON 내보내기·가져오기를 사용하세요.</p></div><div class="pathg" style="margin-top:14px"><b>데이터 범위 안내</b><p class="fine" style="margin-top:4px">현재 공개 검색에서 확인된 기본값은 1-1 기준 전투력 1,600(=0.0000016 G)뿐입니다. 최신 전체 스테이지의 숫자표는 동적으로 제공되어 숫자 데이터를 검증할 수 없었으므로 임의로 채우지 않았습니다. 게임 화면이나 검증된 자료에서 확인한 값을 직접 저장하면 목록이 누적됩니다.</p><p class="fine" style="margin-top:6px">스테이지 값은 예시이며 실제 스테이지 전투력은 게임 내 표기를 확인해 주세요.</p></div></div>';
-}
-function saveStageRecord(){
- const stage=stageCurrentKey(),power=grVal("st-required",0);
- if(!(power>0))throw new Error("기준 전투력을 0보다 크게 입력해 주세요.");
- const old=store.get("stage_power_data_v1",[]),list=Array.isArray(old)?old.slice():[];
- const rec={stage:stage,powerG:power,accuracy:grVal("st-req-acc",0)||null,focus:grVal("st-req-focus",0)||null,source:"사용자 입력"};
- const idx=list.findIndex(function(x){return x&&x.stage===stage;});
- if(idx>=0)list[idx]=rec;else list.push(rec);
- if(!store.set("stage_power_data_v1",list))throw new Error("브라우저 저장 공간에 기록하지 못했습니다.");
- return rec;
-}
-function stageImportExport(){
- const data={version:1,records:getStagePowerRecords().filter(function(x){return !x.base;})};
- return JSON.stringify(data,null,2);
-}
-function stageImport(){
- const raw=prompt("내보낸 스테이지 JSON 데이터를 붙여넣으세요:");
- if(!raw)return;
- const data=JSON.parse(raw),arr=Array.isArray(data)?data:data.records;
- if(!Array.isArray(arr))throw new Error("records 배열을 찾을 수 없습니다.");
- const old=store.get("stage_power_data_v1",[]),list=Array.isArray(old)?old.slice():[];
- let added=0;
- arr.forEach(function(x){
-  if(!x||typeof x.stage!=="string"||!/^([1-9]\d{0,2})-(\d|[12]\d|30)$/.test(x.stage)||!Number.isFinite(Number(x.powerG))||Number(x.powerG)<=0)return;
-  const stageParts=x.stage.split("-").map(Number);if(stageParts[0]>464||stageParts[1]>30)return;
-  const rec={stage:x.stage,powerG:Number(x.powerG),accuracy:x.accuracy==null?null:Number(x.accuracy),focus:x.focus==null?null:Number(x.focus),source:"가져온 JSON"};
-  const idx=list.findIndex(function(y){return y&&y.stage===rec.stage;});
-  if(idx>=0)list[idx]=rec;else list.push(rec);
-  added++;
- });
- if(!added)throw new Error("가져올 수 있는 스테이지 기록이 없습니다.");
- if(!store.set("stage_power_data_v1",list))throw new Error("브라우저 저장에 실패했습니다.");
- return added;
+ return '<div class="card stage-workbench"><div class="card-h"><h2>스테이지 전투력 조회</h2><span class="pill acc">단위 자동 변환</span></div><p class="fine stage-intro">스테이지만 입력하면 등록된 기준 전투력을 바로 확인할 수 있습니다. 전투력 단위는 수치 크기에 맞춰 자동으로 바뀝니다.</p><div class="stage-search"><div class="field"><label for="st-stage">스테이지</label><input class="inp-n" id="st-stage" type="text" inputmode="numeric" maxlength="8" placeholder="예: 1-1" autocomplete="off" data-inp="stage-live"></div><p class="fine">입력 형식: 챕터-스테이지 (예: 1-1, 12-5)</p></div><div id="stage-results" class="stage-results" aria-live="polite"><div class="stage-empty">스테이지를 입력하면 기준 전투력이 표시됩니다.</div></div><p class="fine stage-footnote">저장된 값이 없는 스테이지는 임의의 추정치를 표시하지 않습니다.</p></div>';
 }
 V.grow={
  html(arg){
@@ -3729,56 +3745,8 @@ ACT["plate-break-accept"]=function(){
 ACT["plate-clear-history"]=function(){const st=getPlateState();st.history=[];savePlateState(st);V.grow.draw();};
 CHG["plate-down"]=function(t){if(plateAutoRun)return;const st=getPlateState();st.down=!!t.checked;savePlateState(st);V.grow.draw();};
 CHG["plate-break-protect"]=function(t){if(plateAutoRun)return;const st=getPlateState();st.breakProtect=!!t.checked;savePlateState(st);V.grow.draw();};
-ACT["st-save"]=function(){
- try{
-  const r=saveStageRecord(),saved=$("#st-saved");
-  if(saved){saved.innerHTML=getStagePowerRecords().map(function(x){return '<option value="'+x.stage+'">'+x.stage+' · '+stagePowerText(x.powerG)+(x.base?' · 예시':' · 저장')+'</option>';}).join("");saved.value=r.stage;}
-  toast(r.stage+" 기준값을 저장했습니다.");renderStageLive();
- }catch(e){toast(e.message||"저장하지 못했습니다.");}
-};
-ACT["st-reset"]=function(){
- $("#st-chapter").value=1;$("#st-number").value=1;$("#st-required").value=0.0000016;
- $("#st-required").dataset.stageKey="1-1";
- $("#st-req-acc").value=0;$("#st-req-focus").value=0;renderStageLive();
-};
-ACT["st-load"]=function(){
- const key=$("#st-saved")&&$("#st-saved").value;
- const rec=getStagePowerRecords().find(function(x){return x.stage===key;});
- if(!rec)return;
- const p=rec.stage.split("-");
- $("#st-chapter").value=p[0];$("#st-number").value=p[1];$("#st-required").value=rec.powerG;
- $("#st-req-acc").value=rec.accuracy||0;$("#st-req-focus").value=rec.focus||0;
- $("#st-required").dataset.stageKey=key;
- renderStageLive();
-};
-ACT["st-delete"]=function(){
- const key=$("#st-saved")&&$("#st-saved").value;if(!key||key==="1-1"){toast("기본 예시값은 삭제할 수 없습니다.");return;}
- const list=store.get("stage_power_data_v1",[]).filter(function(x){return x&&x.stage!==key;});
- store.set("stage_power_data_v1",list);const saved=$("#st-saved");
- if(saved){saved.innerHTML=getStagePowerRecords().map(function(x){return '<option value="'+x.stage+'">'+x.stage+' · '+stagePowerText(x.powerG)+(x.base?' · 예시':' · 저장')+'</option>';}).join("");}
- toast(key+" 기록을 삭제했습니다.");
-};
-ACT["st-export"]=async function(){
- const ok=await copyText(stageImportExport());toast(ok?"스테이지 JSON 데이터를 복사했습니다.":"복사에 실패했습니다.");
-};
-ACT["st-import"]=function(){
- try{const n=stageImport();if(n){toast(n+"개 스테이지 기록을 가져왔습니다.");V.grow.draw();}}
- catch(e){toast(e.message||"JSON을 읽지 못했습니다.");}
-};
-function onStageLiveInput(input){
- if(input&&(input.id==="st-chapter"||input.id==="st-number")){
-  const next=stageCurrentKey(),req=$("#st-required");
-  if(req&&req.dataset.stageKey!==next){
-   req.dataset.stageKey=next;
-   const saved=getStagePowerRecords().find(function(x){return x.stage===next;});
-   req.value=saved?String(saved.powerG):"";
-   if($("#st-req-acc"))$("#st-req-acc").value=saved&&saved.accuracy!=null?saved.accuracy:"";
-   if($("#st-req-focus"))$("#st-req-focus").value=saved&&saved.focus!=null?saved.focus:"";
-  }
- }
- renderStageLive();
-}
-INP["stage-live"]=function(input){onStageLiveInput(input);};
+INP["stage-live"]=function(){renderStageLive();};
+
 /* ================= GACHA ================= */
 function pull30(lv){
  const row=D.gacha.levels[lv-1],res=[];
