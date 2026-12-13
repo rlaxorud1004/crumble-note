@@ -2121,6 +2121,7 @@ const DB={
   if(this.admins.some(x=>x.uid===uid))throw new Error('관리자 계정의 차단 정보는 변경할 수 없어요.');
   if(AUTH.isOperator()&&!AUTH.isAdmin()&&this.operators.some(x=>x.uid===uid))throw new Error('운영자는 다른 운영자의 차단을 해제할 수 없어요.');
   await deleteDoc(doc(fbDb,'bans',uid));
+  this.bans=this.bans.filter(item=>item.uid!==uid);
  },
  async pushToCloud(){this.saveLocal();}
 };
@@ -4005,8 +4006,10 @@ ACT['mod-op-revoke']=async t=>{
 };
 ACT['mod-ban-open']=t=>openBanDialog(t.dataset.uid);
 ACT['mod-unban']=async t=>{
- if(!window.confirm('이 계정의 글쓰기 정지를 해제할까요?'))return;
- try{await DB.removeBan(t.dataset.uid);toast('글쓰기 정지를 해제했어요.');V.moderation.draw();}
+ const ban=DB.bans.find(item=>item.uid===t.dataset.uid);
+ const label=DB.isPermanentBan(ban)?'영구 정지':'글쓰기 정지';
+ if(!window.confirm(label+'를 해제할까요?'))return;
+ try{await DB.removeBan(t.dataset.uid);V.moderation.draw();toast(label+'를 해제했어요.');}
  catch(error){toast(error.message||'글쓰기 정지를 해제하지 못했어요.');}
 };
 INP['mod-search']=t=>{S.modQ=t.value;if(S.view==='admin-roles')V['admin-roles'].draw();else V.moderation.draw();};
