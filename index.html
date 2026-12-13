@@ -2187,7 +2187,7 @@ const AUTH={
   const box=$('#auth-box');if(!box)return;
   const u=this.user();
   if(u){
-   box.innerHTML=`${this.isAdmin()?'<span class="pill acc" aria-label="관리자 권한">관리자</span>':this.isOperator()?'<span class="pill acc" aria-label="운영자 권한">운영자</span>':''}${this.isBanned()?'<span class="pill bad">글쓰기 정지</span>':''}${this.isModerator()?'<button type="button" class="btn xs" data-act="moderation-open">관리</button>':''}<button type="button" class="user-chip" data-act="auth-profile" title="내 계정 관리">🍪 ${esc(u.nick)}</button><button type="button" class="btn xs ghost" data-act="auth-logout">로그아웃</button>`;
+   box.innerHTML=`${this.isAdmin()?'<span class="pill acc" aria-label="관리자 권한">관리자</span>':this.isOperator()?'<span class="pill acc" aria-label="운영자 권한">운영자</span>':''}${this.isBanned()?'<span class="pill bad">글쓰기 정지</span>':''}${this.isModerator()?'<button type="button" class="btn xs" data-act="moderation-open">운영 관리</button>':''}${this.isAdmin()?'<button type="button" class="btn xs" data-act="admin-roles-open">권한 관리</button>':''}<button type="button" class="user-chip" data-act="auth-profile" title="내 계정 관리">🍪 ${esc(u.nick)}</button><button type="button" class="btn xs ghost" data-act="auth-logout">로그아웃</button>`;
   }else{
    const status=firebaseLoadFailed?'계정 서버 연결 실패':(!fbAuth?'계정 서버 연결 중':'');
    box.innerHTML=`<button type="button" class="btn xs" data-act="auth-open" data-tab="login" title="${esc(status)}">로그인</button><button type="button" class="btn xs pri" data-act="auth-open" data-tab="signup" title="${esc(status)}">회원가입</button>`;
@@ -3891,7 +3891,7 @@ function openBanDialog(uid){
   '</form>');
 }
 V.moderation={
- html(){return '<section class="page-head"><span class="eyebrow">관리 도구</span><h1>사용자 관리</h1><p class="lede">계정 권한과 글쓰기 제한을 관리합니다.</p></section><div id="moderation-content"><div class="card"><p class="fine">권한과 사용자 목록을 확인하고 있어요.</p></div></div>';},
+ html(){return '<section class="page-head"><span class="eyebrow">운영 도구</span><h1>게시글·사용자 정지 관리</h1><p class="lede">운영자와 관리자는 일반 사용자의 게시글·댓글을 관리하고 1일 또는 2일 글쓰기 정지를 적용할 수 있습니다.</p></section><div id="moderation-content"><div class="card"><p class="fine">사용자 목록을 확인하고 있어요.</p></div></div>';},
  mount(){DB.startModerationRealtime();this.draw();},
  draw(){
   const root=$('#moderation-content');if(!root)return;
@@ -3907,12 +3907,8 @@ V.moderation={
    const isAdmin=DB.admins.some(x=>x.uid===user.uid)||(AUTH.isAdmin()&&user.uid===current.id);
    const isOperator=DB.operators.some(x=>x.uid===user.uid);
    const ban=DB.bans.find(x=>x.uid===user.uid),active=DB.isActiveBan(ban),protectedUser=isAdmin||isOperator;
-   const canManageOperators=AUTH.isAdmin()&&!isAdmin&&user.uid!==current.id;
    const canBan=user.uid!==current.id&&!isAdmin&&(AUTH.isAdmin()||(AUTH.isOperator()&&!protectedUser));
    let buttons='';
-   if(canManageOperators)buttons+=isOperator?
-    '<button type="button" class="btn xs ghost" data-act="mod-op-revoke" data-uid="'+esc(user.uid)+'">운영자 해제</button>':
-    '<button type="button" class="btn xs" data-act="mod-op-grant" data-uid="'+esc(user.uid)+'">운영자 지정</button>';
    if(canBan)buttons+=active?
     '<button type="button" class="btn xs ghost" data-act="mod-unban" data-uid="'+esc(user.uid)+'">차단 해제</button>':
     '<button type="button" class="btn xs warn" data-act="mod-ban-open" data-uid="'+esc(user.uid)+'">1일·2일 차단</button>';
@@ -3924,12 +3920,36 @@ V.moderation={
     (active&&ban.reason?'<p class="fine">차단 사유: '+esc(ban.reason)+'</p>':'')+
     (buttons?'<div class="row" style="gap:7px;flex-wrap:wrap">'+buttons+'</div>':'')+'</article>';
   }).join('');
-  root.innerHTML='<div class="card" style="margin-bottom:12px"><div class="card-h"><div><h2>'+(AUTH.isAdmin()?'관리자 관리':'운영자 관리')+'</h2><p class="fine">내 권한: '+esc(AUTH.roleName())+' · 사용자 '+allUsers.length+'명</p></div></div><input class="inp-n" type="search" value="'+esc(S.modQ)+'" placeholder="닉네임·아이디 검색" data-inp="mod-search"></div>'+
+  root.innerHTML='<div class="card" style="margin-bottom:12px"><div class="card-h"><div><h2>사용자 글쓰기 제한</h2><p class="fine">내 권한: '+esc(AUTH.roleName())+' · 확인된 사용자 '+allUsers.length+'명</p></div></div><input class="inp-n" type="search" value="'+esc(S.modQ)+'" placeholder="닉네임·아이디 검색" data-inp="mod-search"></div>'+
    '<div class="stack">'+(rows||'<div class="card"><b>표시할 사용자가 없습니다.</b><p class="fine" style="margin-top:6px">가입 후 로그인한 사용자와 게시글 작성 기록이 있는 계정이 여기에 나타납니다.</p></div>')+'</div>'+
-   '<p class="fine" style="margin-top:12px">운영자는 일반 계정만 차단할 수 있고, 관리자만 운영자를 지정·해제할 수 있습니다. 차단 기간은 1일 또는 2일입니다.</p>';
+   '<p class="fine" style="margin-top:12px">운영자는 일반 사용자만 정지할 수 있습니다. 관리자는 운영자도 정지할 수 있습니다. 관리자 계정은 보호됩니다. 차단 기간은 1일 또는 2일입니다.</p>';
+ }
+};
+V.adminRoles={
+ html(){return '<section class="page-head"><span class="eyebrow">관리자 전용</span><h1>운영자 권한 관리</h1><p class="lede">관리자만 운영자를 지정하거나 해제할 수 있습니다.</p></section><div id="admin-roles-content"><div class="card"><p class="fine">계정 목록을 확인하고 있어요.</p></div></div>';},
+ mount(){DB.startModerationRealtime();this.draw();},
+ draw(){
+  const root=$('#admin-roles-content');if(!root)return;
+  if(!AUTH.user()||!AUTH.isAdmin()){
+   root.innerHTML='<div class="card"><b>관리자 전용 화면입니다.</b><p class="fine" style="margin-top:8px">운영자 지정·해제는 관리자만 사용할 수 있습니다.</p></div>';
+   return;
+  }
+  const q=S.modQ.trim().toLowerCase(),users=DB.managedUsers().filter(x=>!q||(x.nick+' '+x.username+' '+x.uid).toLowerCase().includes(q));
+  const current=AUTH.user();
+  const rows=users.map(user=>{
+   const admin=DB.admins.some(x=>x.uid===user.uid)||(user.uid===current.id);
+   const operator=DB.operators.some(x=>x.uid===user.uid);
+   let action='';
+   if(!admin)action=operator?
+    '<button type="button" class="btn xs ghost" data-act="mod-op-revoke" data-uid="'+esc(user.uid)+'">운영자 해제</button>':
+    '<button type="button" class="btn xs" data-act="mod-op-grant" data-uid="'+esc(user.uid)+'">운영자 지정</button>';
+   return '<article class="card" style="padding:13px 15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b>'+esc(user.nick)+'</b><div class="fine">@'+esc(user.username||'아이디 확인 전')+' · '+esc(user.uid.slice(0,12))+'…</div></div><div class="row" style="gap:7px">'+(admin?'<span class="pill acc">관리자</span>':operator?'<span class="pill acc">운영자</span>':'<span class="pill">일반</span>')+action+'</div></article>';
+  }).join('');
+  root.innerHTML='<div class="card" style="margin-bottom:12px"><div class="card-h"><div><h2>운영자 지정·해제</h2><p class="fine">관리자 계정은 변경할 수 없습니다. 사용자 '+DB.managedUsers().length+'명</p></div></div><input class="inp-n" type="search" value="'+esc(S.modQ)+'" placeholder="닉네임·아이디 검색" data-inp="mod-search"></div><div class="stack">'+(rows||'<div class="card">표시할 사용자가 없습니다.</div>')+'</div><p class="fine" style="margin-top:12px">운영자는 게시글·댓글 삭제와 일반 사용자 1일·2일 정지 기능을 사용할 수 있습니다. 운영자 지정·해제 권한은 관리자에게만 있습니다.</p>';
  }
 };
 ACT['moderation-open']=()=>{location.hash='#moderation';};
+ACT['admin-roles-open']=()=>{if(!AUTH.isAdmin()){toast('관리자만 이용할 수 있어요.');return;}location.hash='#admin-roles';};
 ACT['mod-op-grant']=async t=>{
  if(!AUTH.isAdmin()){toast('관리자만 운영자를 지정할 수 있어요.');return;}
  if(!window.confirm('이 계정을 운영자로 지정할까요?'))return;
@@ -3948,7 +3968,7 @@ ACT['mod-unban']=async t=>{
  try{await DB.removeBan(t.dataset.uid);toast('차단을 해제했어요.');}
  catch(error){toast(error.message||'차단 해제에 실패했어요.');}
 };
-INP['mod-search']=t=>{S.modQ=t.value;V.moderation.draw();};
+INP['mod-search']=t=>{S.modQ=t.value;if(S.view==='admin-roles')V.adminRoles.draw();else V.moderation.draw();};
 SUB['moderation-ban']=async form=>{
  const uid=form.dataset.uid,days=Number(form.elements.days.value),reason=form.elements.reason.value.trim();
  try{await DB.issueBan(uid,days,reason);closeModal();V.moderation.draw();toast(days+'일 동안 글쓰기 권한을 정지했어요.');}
