@@ -2624,6 +2624,7 @@ V.gallery={
       <span class="vote-pill up">${IC.thumbUp} ${fmt(p.likes)}</span>
       <span class="vote-pill dn">${IC.thumbDown} ${fmt(p.dislikes)}</span>
       <span class="vote-pill">${IC.chat} ${(p.comments||[]).length}</span>
+      ${AUTH.isAdmin()?`<button type="button" class="btn xs bad" data-act="del-post" data-t="g" data-id="${p.id}" aria-label="게시글 삭제">삭제</button>`:''}
      </div>
     </div>
    </article>
@@ -2802,8 +2803,11 @@ ACT['del-post']=async t=>{
  if(!u){toast('로그인이 필요해요.');return;}
  const list=ty==='g'?DB.gallery:DB.decks;
  const item=list.find(x=>x.id===id);if(!item)return;
- if(item.ownerUid!==u.id&&!AUTH.isAdmin()){toast('내가 작성한 게시글만 삭제할 수 있어요.');return;}
- try{await DB.deletePost(ty,id);}catch(e){toast('게시글을 삭제하지 못했어요.');return;}
+ if(item.ownerUid!==u.id&&!AUTH.isAdmin()){toast('관리자 또는 작성자만 삭제할 수 있어요.');return;}
+ const adminRemovingOther=AUTH.isAdmin()&&item.ownerUid!==u.id;
+ const confirmText=adminRemovingOther?'관리자 권한으로 다른 사용자의 게시글을 삭제할까요?':'이 게시글을 삭제할까요?';
+ if(!window.confirm(confirmText))return;
+ try{await DB.deletePost(ty,id);}catch(e){console.error('게시글 삭제 실패',e);toast('게시글을 삭제하지 못했어요. Firestore 관리자 삭제 규칙이 게시됐는지 확인해 주세요.');return;}
  closeModal();redraw(S.view);toast('게시글을 삭제했어요');
 };
 
@@ -2867,6 +2871,7 @@ V.decks={
       <span class="vote-pill up">${IC.thumbUp} ${fmt(d.likes)}</span>
       <span class="vote-pill dn">${IC.thumbDown} ${fmt(d.dislikes)}</span>
       <span class="vote-pill">${IC.chat} ${(d.comments||[]).length}</span>
+      ${AUTH.isAdmin()?`<button type="button" class="btn xs bad" data-act="del-post" data-t="d" data-id="${d.id}" aria-label="덱 게시글 삭제">삭제</button>`:''}
      </div>
     </div>
    </article>`;
