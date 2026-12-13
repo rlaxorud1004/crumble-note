@@ -2373,7 +2373,7 @@ V.home={
   <div class="hero-stats"><div class="stat"><b>${D.cookies.length}</b><span>쿠키 (스킬 계수 포함)</span></div><div class="stat"><b>${D.pets.length}</b><span>펫</span></div><div class="stat"><b>${D.syn.length}</b><span>시너지</span></div><div class="stat"><b>${DB.gallery.length+DB.decks.length}</b><span>커뮤니티 글·덱</span></div></div>
   <p class="official-credit">캐릭터 일러스트 및 로고 저작권: © Devsisters Corp. · 비공식 팬 사이트</p>
   </div></section>
-  <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · <a href="https://cookieruncrumble.com/ko" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></p></div></article></section>
+  <section class="sect"><div class="sect-h"><h2>지금 진행 중</h2></div><article class="card official-game-card"><img src="https://assets.devsisters.com/cc/world-intro/mode-crumble-dungeon.png" alt="크럼블 던전 공식 이미지" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">공식 게임 이미지</span><h2>크럼블 던전</h2><p class="lede">보유한 쿠키들의 힘을 모아 황금갓방울에 도전하는 콘텐츠입니다.</p><p class="official-credit">이미지 및 게임 콘텐츠 저작권: © Devsisters Corp. · 비공식 팬 사이트</p></div></article></section>
   <section class="sect"><div class="sect-h"><h2>쿠키 캐릭터 사진</h2><a href="#cookies">전체 도감 →</a></div><div class="cookie-photo-layout">
    <a class="cookie-photo-feature" href="https://cookierun.wiki/w/The_Greatest_Magician" target="_blank" rel="noopener noreferrer"><img src="https://cdn.wikimg.net/en/cookierunwiki/images/3/3a/EpStart3000010.png" alt="시나몬맛 쿠키의 마술사 일러스트" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true"><div><span class="eyebrow">v1.8 신규 합류</span><b>시나몬맛 쿠키</b><p class="fine">마술쇼 테마 일러스트</p></div></a>
    <div class="cookie-photo-grid">${photoCookies.map(c=>`<a class="cookie-photo-item" href="#cookie-${c.slug}">${avatar(c,82)}<b>${esc(c.name)}</b><span class="fine">${c.rarity} · ${EL[c.el].ko} · ${ROLE[c.role].ko}</span></a>`).join('')}</div>
@@ -3446,7 +3446,7 @@ function renderPlateTab(){
  '<div class="rune-stats"><div><b>'+st.materials.toLocaleString("ko-KR")+'</b><small>누적 초코강 소모</small></div><div><b>'+st.syrup.toLocaleString("ko-KR")+'</b><small>누적 시럽쇳물 소모</small></div><div><b>'+st.attempts.toLocaleString("ko-KR")+'</b><small>누적 강화 시도</small></div></div>'+
  '<div class="row" style="margin-top:12px"><button type="button" class="btn sm ghost" data-act="plate-clear-history">기록 지우기</button></div>'+
  (history?'<div class="plate-history"><b>강화 기록</b>'+history+'</div>':'')+
- '<p class="fine" style="margin-top:12px">공식 공시 확률표(+0~+24)를 기반으로 작동하는 브라우저 시뮬레이터입니다. 실제 게임 계정이나 재화와 연결되지 않습니다. 천장 단계·보호 비용·복구 비용은 현재 사이트에 등록된 게임 규칙 데이터 기준이며, 게임 내 안내가 바뀌면 값도 갱신해야 합니다.</p></div>';
+ '<p class="fine" style="margin-top:12px">공식 공시 확률표(+0~+24)를 기반으로 작동하는 브라우저 시뮬레이터입니다. 실제 게임 계정이나 재화와 연결되지 않습니다. 천장 단계·보호 비용·복구 비용은 공식 확률 공시에서 확인되지 않아 사이트에 등록된 참고 규칙으로 계산합니다. 이 부분은 실제 게임 내 안내와 다를 수 있으므로 게임 표기를 우선해 주세요.</p></div>';
 }
 function grVal(id,def){const el=document.getElementById(id);if(!el)return def;const n=Number(el.value);return Number.isFinite(n)?n:def;}
 function grChecked(id){const el=document.getElementById(id);return !!(el&&el.checked);}
