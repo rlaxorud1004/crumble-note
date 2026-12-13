@@ -2092,6 +2092,7 @@ const DB={
   return this.admins.some(x=>x.uid===uid)||(AUTH.isAdmin()&&AUTH.user()?.id===uid)||this.operators.some(x=>x.uid===uid);
  },
  isActiveBan(ban){return !!ban&&(ban.permanent===true||dateMillis(ban.expiresAt)>Date.now());},
+ isPermanentBan(ban){return !!ban&&ban.permanent===true;},
  async grantOperator(uid){
   if(!AUTH.isAdmin())throw new Error('관리자만 운영자를 지정할 수 있어요.');
   if(!uid||uid===AUTH.user()?.id||this.admins.some(x=>x.uid===uid))throw new Error('관리자 계정은 운영자로 지정할 수 없어요.');
