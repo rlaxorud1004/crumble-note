@@ -4040,7 +4040,7 @@ function loadStagePowerData(){
  });
  return stagePowerLoadPromise;
 }
-const STAGE_POWER_LEVELS=[5,15,35,55,100];
+const STAGE_POWER_LEVELS=[{label:5,ratio:0.1},{label:15,ratio:0.2},{label:35,ratio:0.4},{label:55,ratio:0.6},{label:100,ratio:1}];
 function stagePowerText(power){
  const n=Number(power);if(!Number.isFinite(n)||n<0)return "—";
  const units=[{value:1e15,name:"P"},{value:1e12,name:"T"},{value:1e9,name:"G"},{value:1e6,name:"M"},{value:1e3,name:"K"}];
@@ -4081,11 +4081,11 @@ function renderStageLive(){
   out.innerHTML='<div class="stage-empty">해당 스테이지를 찾지 못했어요.</div>';
   return;
  }
- const tiers=STAGE_POWER_LEVELS.map(function(percent){
-  const target=Math.ceil(power*percent/100);
-  return '<div class="stage-power-tier'+(percent===100?' is-base':'')+'"><span>'+percent+'%</span><strong>'+stagePowerText(target)+'</strong></div>';
+ const tiers=STAGE_POWER_LEVELS.map(function(tier){
+  const target=Math.ceil(power*tier.ratio);
+  return '<div class="stage-power-tier'+(tier.label===100?' is-base':'')+'"><span>'+tier.label+'%</span><strong>'+stagePowerText(target)+'</strong></div>';
  }).join("");
- out.innerHTML='<div class="stage-result"><span class="stage-result-stage">'+esc(key)+'</span><div class="stage-result-heading">권장 전투력</div><div class="stage-power-tiers">'+tiers+'</div><div class="stage-result-label">100%는 기준 전투력이며, 나머지는 해당 비율로 계산했어요. 소수점은 올림 처리합니다.</div></div>';
+ out.innerHTML='<div class="stage-result"><span class="stage-result-stage">'+esc(key)+'</span><div class="stage-result-heading">피해량별 필요 전투력</div><div class="stage-power-tiers">'+tiers+'</div><div class="stage-result-label">피해량 구간별 환산 기준: 5% → 기준 투력의 10%, 15% → 20%, 35% → 40%, 55% → 60%, 100% → 100%. 소수점은 올림 처리합니다.</div></div>';
 }
 function renderStageTab(){
  return '<div class="card stage-workbench"><div class="card-h"><h2>스테이지 전투력</h2></div><div class="stage-search"><div class="field"><label for="st-stage">스테이지</label><input class="inp-n" id="st-stage" type="text" inputmode="numeric" maxlength="8" placeholder="예: 1-1" autocomplete="off" data-inp="stage-live"></div></div><div id="stage-results" class="stage-results" aria-live="polite"><div class="stage-empty">스테이지를 입력해 주세요.</div></div></div>';
