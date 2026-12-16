@@ -2206,7 +2206,7 @@ const PORTRAIT_URLS={
 const hasPortrait=(k,slug)=>!!PORTRAIT_URLS[k+':'+slug];
 const imgTag=(k,slug,name='')=>{
  const src=PORTRAIT_URLS[k+':'+slug];
- if(src)return `<img class="av-img" src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async" onload="this.parentElement.classList.add('img-loaded')" onerror="this.parentElement.classList.remove('has-img','img-loaded');this.remove()">`;
+ if(src)return `<img class="av-img" src="${esc(src)}" alt="${esc(name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.parentElement.classList.add('img-loaded')" onerror="this.parentElement.classList.remove('has-img','img-loaded');this.remove()">`;
  return '';
 };
 const avatar=(c,sz=64,cls='')=>`<span class="av el-${c.el} rar-${c.rarity} ${cls}${hasPortrait('cookies',c.slug)?' has-img':''}" style="--sz:${sz}px"><span class="av-empty" aria-label="${esc(c.name)} 사진 미등록">🍪</span>${imgTag('cookies',c.slug,c.name)}</span>`;
