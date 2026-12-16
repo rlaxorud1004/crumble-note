@@ -4088,7 +4088,7 @@ function renderStageLive(){
  out.innerHTML='<div class="stage-result"><span class="stage-result-stage">'+esc(key)+'</span><div class="stage-result-heading">피해량별 필요 전투력</div><div class="stage-power-tiers">'+tiers+'</div><div class="stage-result-label">피해량 구간별 환산 기준: 5% → 기준 투력의 10%, 15% → 20%, 35% → 40%, 55% → 60%, 100% → 100%. 소수점은 올림 처리합니다.</div></div>';
 }
 function renderStageTab(){
- return '<div class="card stage-workbench"><div class="card-h"><h2>스테이지 전투력</h2></div><div class="stage-search"><div class="field"><label for="st-stage">스테이지</label><input class="inp-n" id="st-stage" type="text" inputmode="numeric" maxlength="8" placeholder="예: 1-1" autocomplete="off" data-inp="stage-live"></div></div><div id="stage-results" class="stage-results" aria-live="polite"><div class="stage-empty">스테이지를 입력해 주세요.</div></div></div>';
+ return '<div class="card stage-workbench"><div class="card-h"><h2>스테이지 전투력</h2></div><div class="stage-search"><div class="field"><label for="st-stage">스테이지</label><input class="inp-n" id="st-stage" type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="8" placeholder="예: 447-4" autocomplete="off" data-inp="stage-live"></div></div><div id="stage-results" class="stage-results" aria-live="polite"><div class="stage-empty">스테이지를 입력해 주세요.</div></div></div>';
 }
 V.grow={
  html(arg){
